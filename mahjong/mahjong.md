@@ -8,8 +8,6 @@
 ## Mahjong How to Use App
 - https://apexfoundryworks.com/mahjong/howtouseapp.html
 
-The old TinyURL short links (tinyurl.com/4hs6e6xk, /jhthtxjx, /2t4rfkxm) point to the retired kurt-crockett.github.io/ai/mahjong address and now give "404 Not Found". Don't share them. Make new short links at https://tinyurl.com if you want them.
-
 ## Flyer and QR code
 
 - **QR code:** `qr.png` in this folder opens https://apexfoundryworks.com/mahjong/
