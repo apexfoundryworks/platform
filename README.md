@@ -11,6 +11,7 @@ Source for https://apexfoundryworks.com: free card and tile game apps. GitHub Pa
 | `contact/` | Contact form (Web3Forms) |
 | `assets/` | Shared icon, images and `site.css` |
 | `mahjong/` | Mahjong Hand Finder, see its README |
+| `boltforge/` | BoltForge: bolt, nut and washer generator for 3D printing (STL and 3MF). Web app at `/boltforge/`, Mac app source and tests inside; see its README and VERSIONS.md |
 | `CNAME` | Custom domain. Don't delete it |
 
 Pinochle and Euchre each get their own folder when they're built.
