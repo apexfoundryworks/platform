@@ -30,6 +30,9 @@ cp "$BIN" "$APP/Contents/MacOS/$NAME"
 chmod +x "$APP/Contents/MacOS/$NAME"
 printf 'APPL????' > "$APP/Contents/PkgInfo"
 [ -f Resources/AppIcon.icns ] && cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
+# The app runs the web version, so it always has the same features.
+[ -f index.html ] || { echo "index.html (the web app) is missing" >&2; exit 1; }
+cp index.html "$APP/Contents/Resources/BoltForge.html"
 
 cat > "$APP/Contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>

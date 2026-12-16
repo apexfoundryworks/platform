@@ -1,6 +1,9 @@
 import SwiftUI
 import AppKit
 
+// The Mac app shows the BoltForge web app (index.html, bundled into the .app by build_app.sh)
+// in a native window, so the Mac and web versions always have the same features.
+
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Needed when launched from `swift run` / Xcode as a bare executable (no .app bundle).
@@ -17,8 +20,9 @@ struct BoltForgeApp: App {
 
     var body: some Scene {
         WindowGroup("BoltForge") {
-            ContentView()
-                .frame(minWidth: 1020, minHeight: 700)
+            WebAppView()
+                .frame(minWidth: 900, minHeight: 640)
         }
+        .defaultSize(width: 1280, height: 840)
     }
 }

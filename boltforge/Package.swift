@@ -8,10 +8,10 @@ let package = Package(
         .executable(name: "BoltForge", targets: ["BoltForge"])
     ],
     targets: [
-        // Pure-Swift geometry (no UI dependencies).
+        // Pure-Swift geometry from the original native app (kept with its tests; the app no longer uses it).
         .target(name: "FastenerKit"),
-        // SwiftUI + SceneKit macOS app.
-        .executableTarget(name: "BoltForge", dependencies: ["FastenerKit"]),
+        // macOS app: a native window that runs the BoltForge web app (index.html).
+        .executableTarget(name: "BoltForge"),
         .testTarget(name: "FastenerKitTests", dependencies: ["FastenerKit"]),
     ]
 )

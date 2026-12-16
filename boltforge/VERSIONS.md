@@ -3,6 +3,8 @@
 Current version: **4.6** (web and Mac) (shown next to the name in the web app, and as the version of BoltForge.app in Finder > Get Info).
 "Mac" = the Swift app. "Web" = BoltForge.html / index.html. A dash means not in that app.
 
+**Since Dec 16, 2026 the Mac app runs the web version**, so every row below, including the web-only ones, is in the Mac app too. The Mac column shows what the original native app had.
+
 | Version | Date | What it added | Mac | Web |
 |---|---|---|---|---|
 | 1.0 | Dec 2026 | Hex, socket cap and threaded rod bolts, hex and thin nuts, washers. Metric M2-M24, imperial #6 to 1/2", coarse or fine, custom size. Left-hand, partial thread, center hole. Live 3D preview, binary STL export | yes | yes |
@@ -21,9 +23,9 @@ Current version: **4.6** (web and Mac) (shown next to the name in the web app, a
 | 4.6 | Dec 2026 | Fit tested on the P1S with Sunlu PLA+ 2.0 and 0.4 mm nozzle: the 0.45 mm nut on the strip fit best, so PLA+ and the default clearance are now 0.45 mm | yes | yes |
 
 ## Not built
-Click-to-measure, print-in-place, web worker, precise print-time estimate, Mac port of the 4.5 shapes, other languages.
+Click-to-measure, print-in-place, web worker, precise print-time estimate, other languages.
 
 ## Known status
-- The Mac app's changes since 2.1 have not been compiled by the author (no Swift toolchain in the cloud). Build in Xcode and report errors.
+- The Mac app (web version in a native window) builds and runs on macOS with `./build_app.sh`.
 - Version 4.5 shapes (eye bolt, T-bolt, standoffs) are checked for closed, valid meshes by tests but not yet printed.
 - Nut clearance 0.45 mm is checked on a real printer (P1S, Sunlu PLA+ 2.0). Other materials still use estimated values; print the strip to tune them.
