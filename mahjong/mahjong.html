@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="app-build" content="20261215-1233">
+<meta name="theme-color" content="#0f5a3c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MJ Finder">
+<link rel="apple-touch-icon" href="mahjong_icon.png">
+<link rel="icon" type="image/png" href="mahjong_icon.png">
+<title>Mahjong Hand Finder</title>
+<meta name="claude:search" content="A phone-friendly helper for American mahjong. Tap in your tiles, and it ranks the hands from your own card by how many tiles you are away, with jokers counted only where allowed. Green felt table look with ivory tiles; a hand editor holds your card's patterns.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Noto+Serif+SC:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3efe4,#0d1712);--ink:light-dark(#18221c,#e9efe9);--mut:light-dark(#5d6b62,#9fb0a5);--felt:light-dark(#0f5a3c,#0b3d29);--card:light-dark(#fff,#15241c);--line:light-dark(#d9d2c0,#25392d);--acc:#c8371e;--ivory:#f8f3e4;--bam:#1e7a3f;--crak:#b8261a;--dot:#1d4fb8;--jok:#6b2fb3}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+h1,h2{line-height:1.05;margin:0}h2{font-size:clamp(20px,5.5vw,24px);margin-bottom:10px}
+.wrap{max-width:860px;margin:0 auto;padding-inline:max(14px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-right))}
+button,.btn{font:inherit;font-weight:600;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;-webkit-user-select:none;user-select:none}
+button:focus-visible,.btn:focus-within,textarea:focus-visible,.t:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.t{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:38px;aspect-ratio:3/4;border-radius:12%/9%;background:var(--ivory);border:1px solid #d6cdb3;box-shadow:0 3px 0 #cfc3a2;color:#222;line-height:1;padding:0;font-family:Figtree,sans-serif;flex:none;position:relative;-webkit-user-select:none;user-select:none;overflow:visible}
+.t b{font-size:21px;font-weight:800}.t i{font-style:normal;font-size:10px;font-weight:600;margin-top:3px;white-space:nowrap;letter-spacing:-.02em}
+.t.B{color:var(--bam)}.t.C{color:var(--crak)}.t.D{color:var(--dot)}.t.J{color:var(--jok)}.t.R b,.t.G b{font-family:'Noto Serif SC',serif}.t.R{color:var(--crak)}.t.G{color:var(--bam)}.t.Z{color:var(--dot)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--felt);color:#eef6f0;padding:calc(max(10px,env(safe-area-inset-top)) + 16px) 0 6px}
+header h1{font-size:clamp(28px,8vw,44px);font-weight:800}header .hwrap p{padding-right:62px}
+.hwrap{position:relative}#apptitle{-webkit-user-select:none;user-select:none;cursor:default}.hbtns{position:absolute;right:max(14px,3vw);bottom:0;display:flex;gap:6px}body.admin header .hwrap p{padding-right:150px}
+#adminjump{min-height:44px;padding:0 12px;background:#e8be46;border-color:#e8be46;color:#3c230a;font-weight:800}
+.sizebtn{min-height:44px;min-width:50px;padding:0 8px;background:#1b7650;border-color:#2c8d63;color:#fff;font-weight:800;font-size:15px;gap:1px;align-items:baseline}
+.sizebtn{align-items:center;justify-content:center}
+body.big{font-size:19px}body.big .t b{font-size:26px}body.big .t i{font-size:12px}
+body.big .picker .prow{grid-template-columns:repeat(5,minmax(0,1fr));max-width:520px}body.big .picker .t b{font-size:clamp(22px,7vw,32px)}body.big .picker .t i{font-size:clamp(10px,3vw,13px)}
+body.big .rack .t b{font-size:clamp(22px,6.4vw,30px)}body.big .rack .t i{font-size:clamp(9px,2.6vw,12px)}
+body.big .pat .t,body.big .need .t,body.big .deadbox .t{width:clamp(30px,8.6vw,40px)}body.big .pat .t b,body.big .need .t b,body.big .deadbox .t b{font-size:clamp(17px,4.9vw,21px)}
+body.big .pat .t i,body.big .need .t i,body.big .deadbox .t i{font-size:clamp(8px,2.3vw,10px)}
+body.big .cl{font-size:clamp(18px,5.2vw,22px)}body.big .hint,body.big .leg,body.big .meta{font-size:16px}body.big .hand .nm{font-size:20px}
+header p{margin:6px 0 0;color:#bfe0cc;max-width:60ch;font-size:clamp(15px,4vw,17px)}
+.dock{position:sticky;top:0;z-index:5;background:var(--felt);color:#fff;padding:8px 0 10px;padding-top:max(8px,env(safe-area-inset-top));box-shadow:0 6px 12px -8px #0008}
+.rack{background:#7a4a24;border-radius:12px;padding:8px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;min-height:calc((100vw - 28px - 46px)/7*4/3 + 16px);box-shadow:inset 0 -5px 0 #5d3618;align-content:center}
+.rack .t{width:100%;cursor:pointer}.rack .t b{font-size:clamp(15px,4.6vw,24px)}.rack .t i{font-size:clamp(8px,2.1vw,11px)}
+.rack .empty{grid-column:1/-1;color:#f1dcc2;font-size:15px;padding:0 6px;text-align:center}
+.dock .grip,.grip{background:transparent;border:0;box-shadow:none}.grip{display:flex;justify-content:center;align-items:center;width:100%;min-height:22px;margin:6px 0 -6px;padding:0;border:0;background:transparent;touch-action:none;cursor:grab}
+.grip span{width:46px;height:5px;border-radius:3px;background:#ffffff8c}.grip:active span,.grip[aria-expanded=true] span{background:#fff}
+body.peek header{position:fixed;top:0;left:0;right:0;z-index:6;box-shadow:0 6px 12px -8px #0008}
+body.peek .dock{top:var(--hh,0px);padding-top:8px}
+.bar{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-top:8px;align-items:center}
+.bar button,.bar .btn{padding:0 8px;white-space:nowrap}
+.bar .count{font-weight:800;font-size:18px;text-align:right;padding-left:4px;white-space:nowrap}
+.dock button,.dock .btn{background:#1b7650;border-color:#2c8d63;color:#fff}
+
+@media(min-width:700px){.rack{grid-template-columns:repeat(14,minmax(0,1fr));min-height:auto}}
+@media(max-height:560px){.dock{position:static}}
+</style>
+<div id="hph" hidden></div>
+<header><div class="wrap hwrap">
+  <div class="hbtns"><button type="button" id="adminjump" class="hbtn admin-only" aria-label="Go to the admin tabs">Admin</button><button type="button" id="setbtn" class="sizebtn hbtn" aria-haspopup="dialog" aria-label="Settings"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.2 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1l.4 2.6h4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button></div>
+  <h1 id="apptitle">Mahjong Hand Finder</h1>
+  <p>Tap in your tiles and get the hands on your card ranked by how close you are.</p>
+</div></header>
+<div class="dock"><div class="wrap">
+  <div class="rack" id="rack"></div>
+  <div class="bar">
+    <button id="undo">Undo</button><button id="clear">Clear</button>
+    <span class="count" id="count" aria-live="polite" aria-atomic="true">0 / 14</span>
+  </div>
+  <button type="button" id="grip" class="grip" aria-label="Show the title and settings" aria-expanded="false" hidden><span></span></button>
+</div></div>
+
+<style>
+.picker{padding-block:18px 6px}
+.prow{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:clamp(4px,1.4vw,8px);margin-bottom:12px;max-width:620px}
+.prow .lab{grid-column:1/-1;font-size:13px;font-weight:700;color:var(--mut);margin-bottom:-1px}
+.picker .t{width:100%;cursor:pointer}.picker .t b{font-size:clamp(15px,4.6vw,24px)}.picker .t i{font-size:clamp(7.5px,2.1vw,11px)}
+.picker .t:active{transform:translateY(2px);box-shadow:0 1px 0 #cfc3a2}
+.picker .t[disabled]{opacity:.35;cursor:default}
+.picker .t s{position:absolute;top:-5px;right:-3px;background:var(--acc);color:#fff;text-decoration:none;font-size:11px;font-weight:800;border-radius:9px;min-width:18px;height:18px;display:grid;place-items:center}
+.hint{font-size:14px;color:var(--mut);margin:0 0 12px}
+.gamerow{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.gamerow button{min-height:38px;font-size:15px}
+.jxbox{border-left-color:var(--jok)}.jxbox .t{filter:none;opacity:1}
+.mode button{flex:1 1 auto}.mode{display:inline-flex;max-width:100%;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:0 0 10px}
+.mode button{border:0;border-radius:0;min-height:40px;padding:0 16px;font-weight:700;background:var(--card);color:var(--ink)}
+.mode button.on{background:#0f5a3c;color:#fff}.mode #mdead.on{background:#5b5f66}.mode #mjx.on{background:var(--jok)}.mode button{padding:0 12px}
+.deadbox{background:var(--card);border:1px solid var(--line);border-left:5px solid #8a8f97;border-radius:12px;padding:10px 12px;margin:0 0 14px}
+.deadbox .dtop{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap}.deadbox .dtop strong{flex:1}.deadbox .meta{color:var(--mut);font-size:13px;flex:1 1 100%;order:3}
+.deadbox #dclear,.deadbox #jclear{min-height:32px;padding:0 12px;font-size:14px}
+.deadbox .tiles{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.deadbox .t{width:clamp(23px,6.6vw,30px);cursor:pointer;filter:grayscale(.55);opacity:.8}
+.deadbox .t b{font-size:clamp(13px,3.8vw,16px)}.deadbox .t i{font-size:clamp(6.5px,1.8vw,8px);margin-top:2px}
+.pk.dead .t{filter:grayscale(.35)}.picker .t s.d{background:#5b5f66}.picker .t s.d2{left:-3px;right:auto;background:#5b5f66}.picker .t s.j{background:var(--jok)}
+</style>
+<section class="wrap picker">
+  <div id="news" class="news" role="region" aria-labelledby="newstitle" hidden></div>
+  <h2>Tap tiles to add them</h2>
+  <div class="mode" role="group" aria-label="Tapping a tile adds it to"><button type="button" id="mrack" class="on" aria-pressed="true">My rack</button><button type="button" id="mdead" aria-pressed="false">Dead tiles</button><button type="button" id="mjx" aria-pressed="false">Their jokers</button></div>
+  <div class="gamerow"><button type="button" id="newgame">New game</button><button type="button" id="share">Share hand</button><button type="button" id="deal">Deal a practice hand</button></div>
+  <p class="hint" id="phint">Tap a tile on the rack to take it back.</p>
+  <div class="deadbox" id="deadbox" hidden><div class="dtop"><strong>Dead tiles</strong> <span class="meta">discarded or exposed by other players</span><button type="button" id="dclear">Clear</button></div><div class="tiles" id="dead"></div></div>
+  <div class="deadbox jxbox" id="jxbox" hidden><div class="dtop"><strong>Jokers on other racks</strong> <span class="meta">tap the tile each exposed joker stands for</span><button type="button" id="jclear">Clear</button></div><div class="tiles" id="jx"></div></div>
+  <div id="picker" class="pk"></div>
+</section>
+
+<style>
+.res{padding-block:10px 20px}
+.pass{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--acc);border-radius:12px;padding:12px 14px;margin-bottom:14px}
+.pass .tiles{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.hand{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.hand .top{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.hand .nm{font-weight:800;font-size:17px;flex:1}.hand .meta{color:var(--mut);font-size:13px;order:3;width:100%}
+.hand .away{margin-left:auto;font-weight:800;font-size:20px;color:#fff;background:#0f5a3c;padding:2px 12px;border-radius:999px;white-space:nowrap}
+.cl{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px;row-gap:2px;margin-top:6px;font-weight:800;font-size:clamp(15px,4.3vw,18px);line-height:1.25}
+.cl .pt{white-space:nowrap;letter-spacing:.01em}.cl .g{color:var(--cg)}.cl .r{color:var(--cr)}.cl .n{color:var(--cn)}
+.cl .or{color:var(--cn);font-weight:600;font-size:.75em;margin:0 -2px}
+.cl .ds{color:var(--cb);font-weight:600;font-size:.82em}
+.cl .end{flex:1 1 90px;display:flex;align-items:baseline;gap:4px}.cl .dots{flex:1 1 20px;align-self:flex-end;height:.9em;background:radial-gradient(circle,var(--cn) 1.2px,transparent 1.6px) 0 100%/7px 6px repeat-x;margin-bottom:.2em}
+.cl .vx{white-space:nowrap}.cl .xx{color:var(--cr)}.cl .cc{color:var(--cb)}.cl .pp{color:var(--cn)}
+:root{--cg:light-dark(#178a3a,#4cc46e);--cr:light-dark(#c8261a,#ff6b5e);--cn:light-dark(#16213f,#d6def2);--cb:light-dark(#1d4fb8,#82a6ff)}.crow em{font-size:13px;color:var(--mut)}
+.hand .away.win{color:#fff;background:var(--acc)}
+.pat{display:flex;flex-wrap:wrap;gap:8px 9px;margin-top:10px}
+.grp{display:flex;gap:2px}
+.pat .t{width:clamp(23px,6.6vw,32px);box-shadow:0 2px 0 #cfc3a2}.pat .t b{font-size:clamp(13px,3.8vw,17px)}.pat .t i{font-size:clamp(6.5px,1.8vw,8.5px);margin-top:2px}
+/* pass tiles: same size as the rack tiles (--tw is measured from the rack), tap to take off the rack */
+.pass .t{width:var(--tw,46px);cursor:pointer}.pass .t b{font-size:clamp(15px,4.6vw,24px)}.pass .t i{font-size:clamp(8px,2.1vw,11px)}
+body.big .pass .t b{font-size:clamp(22px,6.4vw,30px)}body.big .pass .t i{font-size:clamp(9px,2.6vw,12px)}
+.pass .t:active{transform:translateY(2px)}.pass .taphint{font-size:13px;color:var(--mut);margin:6px 0 0}
+@media(max-width:600px){.hand .nm{flex:1 0 100%}.hand .away{font-size:18px;margin-left:0}.hand .pinb{margin-left:auto}.hand{padding:12px}#more{width:100%}}
+.pat .t.no{opacity:.32}
+.pat .t.jk::after{content:"J";position:absolute;top:-6px;right:-5px;background:var(--jok);color:#fff;font-size:10px;font-weight:800;width:15px;height:15px;border-radius:8px;display:grid;place-items:center}
+.leg{font-size:13px;color:var(--mut);margin:0 0 12px}
+.none{color:var(--mut)}
+.news{background:var(--card);border:2px solid #e8be46;border-radius:14px;padding:12px 14px;margin:14px 0 16px;box-shadow:0 6px 16px -10px #0006}
+.news h3{margin:0;font-size:18px}.news .ntop{display:flex;justify-content:space-between;align-items:center}.news .cx{min-height:36px;min-width:36px;border:0;background:transparent;font-size:18px;color:var(--mut);padding:0}
+.news h4{margin:10px 0 0;font-size:15px;color:#0f5a3c}.news .nd{color:var(--mut);font-size:13px;margin:0 0 6px}
+.news ul{margin:6px 0 10px;padding-left:20px;line-height:1.4;font-size:15px}.news li{margin-bottom:5px}.news .off{color:var(--mut);font-size:13px;white-space:nowrap}
+.news .cbar{margin:0}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.gamelog{margin-top:14px}.gamelog summary{font-weight:800;font-size:17px;cursor:pointer}.gamelog .lgrid{display:grid;gap:6px;margin-top:10px}
+.gamelog .lrow{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.gamelog .lrow b{font-weight:800}.gamelog .when{color:var(--mut);font-size:13px;white-space:nowrap}.gamelog .pts{font-weight:800;white-space:nowrap}
+.gamelog h4{margin:12px 0 4px;font-size:15px}.gamelog .stat{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;font-size:15px}.gamelog .stat b{font-size:22px;display:block}
+.wonbtn{margin-top:10px;background:#e8be46;border-color:#e8be46;color:#3c230a;font-weight:800}.wonmsg{margin:8px 0 0;font-weight:700;color:var(--okc);font-size:14px}
+body.f-no-log #gamelog,body.f-no-log .wonbtn,body.f-no-share #share{display:none!important}
+#more{margin-top:4px}
+.cardpick{display:flex;align-items:center;gap:8px;font-weight:700;margin:0 0 10px}.cardpick select{font:inherit;font-weight:600;min-height:40px;border-radius:10px;border:1px solid var(--line);padding:0 10px;background:var(--card);color:var(--ink)}
+.tog{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;margin:0 0 12px;flex-wrap:wrap}.tog input{width:20px;height:20px;accent-color:#0f5a3c}.tog .meta{font-weight:400;color:var(--mut);font-size:13px}
+.pass .sub{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}
+.need{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:8px;font-size:14px;color:var(--mut);font-weight:700}
+.need .t{width:clamp(20px,5.6vw,26px);box-shadow:0 2px 0 #cfc3a2}.need .t b{font-size:clamp(12px,3.4vw,15px)}.need .t i{font-size:clamp(6px,1.6vw,7.5px);margin-top:1px}
+.need .x{font-weight:800;color:var(--ink);margin:0 4px 0 -2px;font-size:13px}.need .gone{outline:2px solid var(--cr);outline-offset:1px;border-radius:4px}
+.need .note{flex-basis:100%;font-weight:600;color:var(--cr);font-size:13px}
+.hand .away.dead{background:#8a8f97}
+.pinb{min-height:36px;padding:0 10px;font-size:14px}.hand.pinned{border:2px solid #e8be46;box-shadow:0 0 0 3px #e8be4633}.pinb[aria-pressed=true]{background:#e8be46;border-color:#e8be46;color:#3c230a}
+.pinlab{font-size:13px;font-weight:800;color:#9a6b00;margin-top:4px}
+.need .few{outline:2px solid #e3a008;outline-offset:1px;border-radius:4px}.need .note.fewn{color:#9a6b00}
+.callbox{background:var(--card);border:1px solid var(--line);border-left:5px solid #8a8f97;border-radius:12px;padding:10px 12px;margin-bottom:12px;display:grid;gap:8px}
+.callbox.yes{border-left-color:#0f5a3c;background:light-dark(#eaf6ef,#16301f)}.callbox.swap{border-left-color:var(--jok);background:light-dark(#f3edfb,#2a2238)}
+.callbox .ctop{display:flex;gap:10px;align-items:flex-start}.callbox .ctop>span:not(.t){flex:1;font-size:15px;line-height:1.35}.callbox .t{width:34px;flex:none}
+.callbox .cx{min-height:34px;min-width:34px;padding:0;border:0;background:transparent;font-size:18px;color:var(--mut)}
+.callbox>button{justify-self:start;min-height:40px}.hand.isdead{opacity:.72}
+</style>
+<section class="wrap res">
+  <h2>Best hands to go for</h2>
+  <label class="cardpick" id="cardpick" hidden>Card <select id="cardsel"></select></label>
+  <p class="leg">Faded tiles are ones you still need. A purple J means one of your jokers fills that spot. Hands that need scarce tiles rank lower. Tap Pin to keep your target hand on top.</p>
+  <label class="tog"><input type="checkbox" id="hidec"> Hide concealed (C) hands <span class="meta">for after you've exposed tiles</span></label>
+  <p id="srtop" class="sr-only" aria-live="polite"></p>
+  <div id="results"></div>
+  <details id="gamelog" class="gamelog"><summary>Game log <span id="logsum" class="meta"></span></summary><div id="logbody"></div></details>
+</section>
+
+<style>
+body:not(.admin) .card{padding-block:0 24px}
+.card{padding-block:6px 40px}
+textarea{width:100%;min-height:min(50vh,320px);font:16px/1.5 ui-monospace,Menlo,monospace;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:10px 0}
+summary{font-weight:700;cursor:pointer;min-height:32px}
+#edit textarea{margin-top:8px}
+.meta{color:var(--mut);font-weight:400;font-size:14px}
+details code{background:var(--bg);padding:1px 5px;border-radius:4px}
+body:not(.admin) .admin-only{display:none!important}
+.pbar{margin:4px 0 0}.pbar>*{flex:0 1 220px}
+.abar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0;padding:10px 12px;border-radius:10px;background:light-dark(#fff3d6,#3a2f14);border:1px solid light-dark(#ecd27a,#6b5520)}.abar strong{flex:1 1 100%}
+#admin{margin-top:6px}
+.atabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:light-dark(#e7e1d2,#2a2a26);padding:4px;border-radius:12px;margin:10px 0}
+.atab{min-height:46px;border:0;border-radius:9px;background:transparent;font-size:15px;font-weight:700;color:var(--ink)}
+.atab[aria-selected=true]{background:var(--card);box-shadow:0 1px 3px #0003;color:#0f5a3c}
+.apanel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.apanel>h3{margin:0 0 6px;font-size:19px}
+.apanel .gh{margin-top:0;padding-top:0;border-top:0}
+.ghneed{margin:0}.gh.on .ghneed{display:none}.gh:not(.on) .ghon{display:none}
+#builder .bgrid{display:grid;gap:12px;margin-top:10px}
+.bf{display:grid;gap:4px;font-size:14px;font-weight:700}
+.bf input,.bf select{font:inherit;font-weight:400;font-size:16px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.brow2{display:flex;gap:10px;flex-wrap:wrap}.brow2>.bf{flex:1 1 160px}.brow2>.bsm{flex:0 1 110px}
+.bhint{margin:-4px 0 0;font-size:13px;color:var(--mut)}
+.dd{position:relative}
+.ddbtn{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto 18px;align-items:center;gap:10px;font:inherit;font-size:16px;font-weight:400;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-align:left}
+.ddbtn #ddname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ddpg{color:var(--mut);font-size:14px}.ddarr{font-size:13px;color:var(--mut)}
+.ddlist{margin-top:6px;border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:0 10px 24px -10px #0005;overflow:hidden;max-height:60vh;overflow-y:auto}
+.ddhead,.ddrow{display:grid;grid-template-columns:minmax(0,1fr) 64px;align-items:center;padding:0 14px}
+.ddhead{font-size:12px;font-weight:800;color:var(--mut);padding-top:8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.ddrow{width:100%;min-height:46px;font:inherit;font-size:16px;font-weight:400;color:var(--ink);background:var(--card);border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left;cursor:pointer}
+.ddrow:last-child{border-bottom:0}.ddrow span:last-child,.ddhead span:last-child{text-align:center}
+.ddrow.on{background:light-dark(#fff3d6,#3a2f14);font-weight:700}.ddrow.new{color:var(--okc);font-weight:700}
+.ddrow:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+.renbox{display:grid;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}#renrow{margin:-2px 0 2px}
+#bren{min-height:36px;padding:0 14px;font-size:14px}
+.bpghint{align-self:end;margin:0 0 10px;flex:1 1 180px}
+.bchips{display:flex;flex-wrap:wrap;gap:8px}.bchips:empty{display:none}
+.chip{min-height:44px;padding:0 14px;font-size:20px;font-weight:800;letter-spacing:.04em;border-radius:10px;border:2px solid var(--line);background:#fbfaf5}
+.chip.g{color:#178a3a}.chip.r{color:#c8261a}.chip.b{color:#1d4fb8}.chip.n{color:#16213f}
+.chip.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.chip.bad{border-style:dashed;border-color:var(--acc)}
+.chip small{font-size:11px;font-weight:700;margin-left:6px;color:#8a8370}
+.chipor{align-self:center;font-weight:700;color:var(--mut)}
+.bchipedit{display:grid;gap:10px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{min-height:40px;font-size:14px;padding:0 12px}
+.seg button.on{background:var(--felt);border-color:var(--felt);color:#fff}
+.seg .cg.on{background:#178a3a;border-color:#178a3a}.seg .cr.on{background:#c8261a;border-color:#c8261a}.seg .cb.on{background:#1d4fb8;border-color:#1d4fb8}
+.digs{display:flex;gap:6px;flex-wrap:wrap}.digs button{min-width:44px;font-size:18px;font-weight:800}.digs button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.bprev{padding:12px;border-radius:12px;background:#fbfaf5;color:#16213f;--cg:#178a3a;--cr:#c8261a;--cn:#16213f;--cb:#1d4fb8;display:grid;gap:6px}
+.bprev .cl{margin:0}.bcount{font-size:13px;font-weight:800;color:#8a8370}.bcount.ok{color:#1f8a57}.bcount.bad{color:#c8261a}
+.bprev code{font-size:12px;color:#8a8370;overflow-wrap:anywhere}
+.bmsg{margin:0;min-height:1.3em;font-weight:600;font-size:14px}.bmsg.err{color:var(--acc)}.bmsg.ok{color:var(--okc)}
+.cbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.cbar>*{flex:1 1 140px}
+#cardmsg{margin:8px 0 0;min-height:1.5em}
+.gh{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);display:grid;gap:10px}.gh h4{margin:6px 0 0;font-size:16px}.gh>div{display:grid;gap:10px}
+.ghhow summary{font-weight:700;font-size:14px;cursor:pointer;color:var(--okc)}.ghhow ol{margin:8px 0;padding-left:20px;font-size:14px;line-height:1.45}.ghhow li{margin-bottom:4px}
+.errs{color:var(--acc);font-size:14px;margin:8px 0 0;padding-left:18px}
+.ok{color:var(--okc);font-weight:600;font-size:14px}
+:root{--okc:light-dark(#1f8a57,#6ee0a6)}
+.sample{font-size:13px;color:var(--mut);margin:0 0 8px}
+</style>
+<section class="wrap card">
+  <h2 class="admin-only">Your card</h2>
+  <p class="sample admin-only" id="cardsrc">Loading hands from mahjong_hands.json…</p>
+    <p id="cardmsg" class="admin-only"></p>
+  <div class="admin-only abar"><strong>Admin mode</strong><button id="adminpw">Change admin password</button><button id="adminout">Sign out</button></div>
+  <div id="admin" class="admin-only">
+  <div class="atabs" role="tablist" aria-label="Admin"><button type="button" role="tab" id="atab-builder" class="atab" data-t="builder" aria-controls="apanel-builder" aria-selected="false" tabindex="-1">Builder</button><button type="button" role="tab" id="atab-hands" class="atab" data-t="hands" aria-controls="apanel-hands" aria-selected="false" tabindex="-1">Hands</button><button type="button" role="tab" id="atab-publish" class="atab" data-t="publish" aria-controls="apanel-publish" aria-selected="false" tabindex="-1">Publish</button><button type="button" role="tab" id="atab-cards" class="atab" data-t="cards" aria-controls="apanel-cards" aria-selected="false" tabindex="-1">Cards</button><button type="button" role="tab" id="atab-backups" class="atab" data-t="backups" aria-controls="apanel-backups" aria-selected="false" tabindex="-1">Backups</button><button type="button" role="tab" id="atab-help" class="atab" data-t="help" aria-controls="apanel-help" aria-selected="false" tabindex="-1">Help</button></div>
+  <div class="apanel" id="apanel-builder" role="tabpanel" aria-labelledby="atab-builder" hidden>
+    <h3>Hand builder</h3>
+  <div id="builder">
+    <div class="bgrid">
+      <div class="bf"><span id="bseclbl">Section</span>
+        <select id="bsec" hidden></select>
+        <div class="dd"><button type="button" id="ddbtn" class="ddbtn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="bseclbl ddbtn"><span id="ddname"></span><span id="ddpage" class="ddpg"></span><span class="ddarr" aria-hidden="true">▾</span></button>
+          <div id="ddlist" class="ddlist" role="listbox" aria-labelledby="bseclbl" hidden></div></div>
+      </div>
+      <div class="brow2"><label class="bf bsm">Page<input id="bsecpage" type="number" min="1" max="9" value="1" inputmode="numeric"></label><p class="bhint bpghint">Change the number to move the whole section to another page.</p></div>
+      <div id="renrow"><button type="button" id="bren" class="small">Rename section</button></div>
+      <div id="renbox" class="renbox" hidden><label class="bf">New name for this section<input id="brenname" autocomplete="off"></label>
+        <div class="cbar"><button type="button" id="brensave" class="primary">Save name</button><button type="button" id="brencancel">Cancel</button></div></div>
+      <label class="bf" id="bnewsec" hidden>New section name<input id="bsecname" placeholder="e.g. 2468"></label>
+      <label class="bf">Hand in this section<select id="bedit"></select></label>
+      <label class="bf">Hand name<input id="bname" placeholder="e.g. Evens two suits"></label>
+      <label class="bf">Hand as printed on the card<input id="bprint" placeholder="FF 2026 2222 6666" autocapitalize="characters" autocorrect="off" spellcheck="false"></label>
+      <p class="bhint">Type it like the card, with spaces between groups. Use <b>0</b> for Soap, <b>D</b> for a dragon, <b>-or-</b> between two versions. Then tap each group below to set its color.</p>
+      <div id="bchips" class="bchips"></div>
+      <div id="bchipedit" class="bchipedit" hidden></div>
+      <div class="brow2">
+        <label class="bf">Any-number start<select id="bn"><option value="">Any 1–9</option><option value="1,3,5,7,9">Odd only</option><option value="2,4,6,8">Even only</option><option value="custom">Custom…</option></select></label>
+        <label class="bf" id="bncustomwrap" hidden>Start numbers<input id="bncustom" placeholder="e.g. 1,2,3" inputmode="numeric"></label>
+      </div>
+      <div class="brow2" id="bpqwrap" hidden>
+        <label class="bf">Changing number can be<input id="bp" placeholder="e.g. 3,6,9 (blank = any)" inputmode="numeric"></label>
+        <label class="bf">Second number can be<input id="bq" placeholder="blank = any" inputmode="numeric"></label>
+      </div>
+      <label class="bf">Description<input id="bdesc" placeholder="e.g. Any 2 Suits"></label>
+      <div class="brow2">
+        <div class="bf"><span>Exposed or concealed</span><div class="seg"><button type="button" id="bx" class="on">X Exposed</button><button type="button" id="bc">C Concealed</button></div></div>
+        <label class="bf bsm">Points<input id="bpts" type="number" min="0" step="5" value="25" inputmode="numeric"></label>
+      </div>
+      <div class="bprev"><div class="bcount" id="bcount"></div><div id="bpreview"></div><code id="bpat"></code></div>
+      <p id="bmsg" class="bmsg" aria-live="polite"></p>
+      <div class="cbar"><button id="bsave" class="primary">Add hand</button><button id="bclear">Clear</button><button id="bdel" hidden>Delete hand</button></div>
+    </div>
+  </div>
+  </div>
+  <div class="apanel" id="apanel-hands" role="tabpanel" aria-labelledby="atab-hands" hidden>
+    <h3>Edit hands <span id="hcount" class="meta"></span></h3>
+  <div id="edit">
+  <textarea id="cardtxt" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
+  <div class="cbar"><button id="save">Save card</button><label class="btn"><input id="jsonfile" type="file" accept=".json,application/json" hidden>Open JSON file</label><button id="copyjson">Copy as JSON</button><button id="lockbtn">Lock with password</button><button id="reset">Reload mahjong_hands.json</button></div>
+  <ul class="errs" id="errs"></ul>
+
+  </div>
+  </div>
+  <div class="apanel" id="apanel-publish" role="tabpanel" aria-labelledby="atab-publish" hidden>
+    <h3>Publish to GitHub</h3>
+  <div class="gh">
+    <div id="ghsetup">
+      <p class="bhint">Publish sends your hands to GitHub so every player gets them. It needs a GitHub access token, saved only on this device.</p>
+      <label class="bf">GitHub access token<input id="ghtok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></label>
+      <div class="cbar"><button id="ghsave" type="button" class="primary">Save token</button></div>
+      <details class="ghhow"><summary>How to make a token</summary><ol>
+        <li>On github.com, tap your picture → <b>Settings</b> → <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b>.</li>
+        <li>Name it <b>MJ Finder</b> and pick an expiration (for example 1 year).</li>
+        <li>Repository access: <b>Only select repositories</b> → <b>apexfoundryworks/platform</b>.</li>
+        <li>Permissions → Repository permissions → <b>Contents</b>: <b>Read and write</b>.</li>
+        <li>Tap <b>Generate token</b>, copy it, and paste it above.</li></ol>
+        <p class="bhint">If this device is lost, delete the token on that same GitHub page.</p></details>
+    </div>
+    <div id="ghready" hidden>
+      <p class="bhint">Token saved on this device. Publish locks your hands with the card password and replaces <code>mahjong_hands.json</code> on GitHub. The old file is saved as a backup first.</p>
+      <label class="bf">Card password<input id="ghpw" type="password" autocomplete="off"></label>
+      <label class="bf" id="ghpw2row" hidden>New card password again<input id="ghpw2" type="password" autocomplete="off"></label>
+      <div class="cbar"><button id="ghpub" type="button" class="primary">Publish to GitHub</button></div>
+      <p id="ghmsg" class="bmsg" aria-live="polite"></p>
+      <div class="cbar"><button id="ghforget" type="button">Forget token on this device</button></div>
+    </div>
+  </div>
+  </div>
+  <div class="apanel" id="apanel-cards" role="tabpanel" aria-labelledby="atab-cards" hidden>
+    <h3>Cards</h3>
+  <div class="gh"><p class="bhint ghneed">Save a GitHub access token in the <b>Publish</b> tab first.</p><div class="ghon">
+      <p class="bhint" id="ghcards"></p>
+      <div class="cbar"><button id="ghdefault" type="button" hidden>Make this the players' default card</button></div>
+      <label class="bf">Card password<input id="ghcpw" type="password" autocomplete="off"></label>
+      <label class="bf">Start a new card for year<input id="ghyear" inputmode="numeric" maxlength="4" placeholder="2027"></label>
+      <div class="cbar"><button id="ghnew" type="button">Start new card</button></div>
+      <p class="bhint">The new card starts as a copy of the hands open now, locked with the card password. Players keep the default card until you change it.</p>
+      <p id="ghcmsg" class="bmsg" aria-live="polite"></p>
+  </div></div>
+  </div>
+  <div class="apanel" id="apanel-backups" role="tabpanel" aria-labelledby="atab-backups" hidden>
+    <h3>Restore a backup</h3>
+  <div class="gh"><p class="bhint ghneed">Save a GitHub access token in the <b>Publish</b> tab first.</p><div class="ghon">
+      <label class="bf">Backups<select id="ghbk"><option value="">Tap "Show backups"</option></select></label>
+      <div class="cbar"><button id="ghlist" type="button">Show backups</button><button id="ghrest" type="button" disabled>Restore</button></div>
+      <p id="ghrmsg" class="bmsg" aria-live="polite"></p>
+  </div></div>
+  </div>
+  <div class="apanel" id="apanel-help" role="tabpanel" aria-labelledby="atab-help" hidden>
+    <h3>How to write a hand</h3>
+    <p>The card loads from <code>mahjong_hands.json</code>. Each hand there looks like <code>{"name": "Year mix", "pattern": "FF 2026/1 2222/2 6666/3", "concealed": false, "points": 25}</code>, grouped into sections. Use "Open JSON file" to load your own file from your phone, or edit the text below.</p><p>In the text box: one hand per line, <code>Name | pattern | X or C | points</code>. A line starting with <code>#</code> starts a new section (like a card heading).</p>
+    <p>The pattern is groups separated by spaces, 14 tiles in all. A suit tag after a slash says which suit a group uses: groups tagged <code>/1</code> share one suit, and <code>/1</code>, <code>/2</code>, <code>/3</code> are always different suits. The app tries every suit.</p>
+    <ul>
+      <li><code>1</code>–<code>9</code> fixed numbers, e.g. <code>222/1</code></li>
+      <li><code>a b c d e f g h i</code> consecutive numbers: if <code>a</code> is 4, <code>b</code> is 5… e.g. <code>aaa/1 bbbb/1</code>. Limit the start with <code>n=1,3,5</code>. Shown on the card as 1 2 3…</li>
+      <li><code>p</code> and <code>q</code> "any number", the same everywhere it appears, e.g. kongs that match a pair: <code>FF 369p/1 pppp/2 pppp/3 p=3,6,9</code>. <code>p</code> and <code>q</code> are always different numbers: <code>ppppp/1 qqqqq/1 DDDD/2</code></li>
+      <li><code>D</code> the dragon that matches the group's suit (Crak→Red, Bam→Green, Dot→Soap). For an opposite dragon, give it a different suit tag than the numbers: <code>99/1 DDDD/2</code></li>
+      <li><code>y</code> any one dragon, <code>w</code> any one wind, e.g. <code>FFF wwww FFF yyyy</code></li>
+      <li><code>R</code> red, <code>G</code> green, <code>0</code> soap (also the zero in a year, e.g. <code>2026/1</code>)</li>
+      <li><code>N E W S</code> winds, <code>F</code> flower. Quints like <code>11111/1</code> work; the fifth tile has to be a joker.</li>
+      <li><code>-or-</code> between two patterns makes one hand with two ways to make it, e.g. <code>222/1 444/1 6666/1 8888/1 -or- 222/1 444/1 6666/2 8888/2</code>. Use this for "Any 1 or 2 Suits".</li>
+    </ul>
+    <p><strong>Hand builder:</strong> the easiest way to add or change hands. Type the hand as it is printed on the card, tap each group to set its color and whether its numbers can change, then tap Add hand. It writes the pattern for you.</p>
+    <p><strong>Admin mode:</strong> tap the title or the gear 5 times quickly to sign in. Only signed-in admins see the admin tabs (Builder, Hands, Publish, Cards, Backups and Help); players just see the card name. The admin password is saved into the card file when you use Copy as JSON or Lock with password.</p>
+    <p><strong>Locking with a password:</strong> "Lock with password" makes a scrambled copy of your hands that can only be read with the password. Save it as <code>mahjong_hands.json</code> and share it. Whoever opens it is asked for the password once per browser session. Edits made while a locked card is open last only for that session.</p>
+    <p><strong>Page and section order:</strong> each section has a <code>"page"</code> (which panel of the card it is on) and a <code>"sectionorder"</code> (its place in the list of sections, 1 = first). In the text box the page goes on the heading line, like <code># 2026 | page 1</code>, and the section order is the order of the headings.</p>
+    <p><strong>Total rows:</strong> each section has a <code>"totalrows"</code>, the number of hands under that heading. Copy as JSON fills it in for you.</p>
+    <p><strong>Row:</strong> each hand has a <code>"row"</code>, its line number within its section on the card (1 = first hand under the heading). Hands are shown in row order, and the text box keeps them in that order.</p>
+    <p><strong>Description:</strong> each hand can have a <code>"description"</code>, like <code>"Any 2 Suits"</code>. It shows in blue after the pattern. In the text box it is the 5th field: <code>Year mix | FF 2026/1 2222/2 6666/3 | X | 25 | Any 3 Suits</code></p>
+    <p>Jokers only count in groups of 3 or more of the same tile, so singles, pairs and mixed groups like <code>NEWS</code> or <code>2026</code> need real tiles.</p>
+  </div>
+  </div>
+</section>
+
+<style>
+.view{min-height:36px;padding:0 12px;font-size:14px}
+.modal{position:fixed;inset:0;z-index:30;background:#000a;display:grid;place-items:end center}
+.modal[hidden]{display:none}
+.mbox{width:min(100%,760px);max-height:94dvh;overflow:auto;background:var(--card);color:var(--ink);border-radius:18px 18px 0 0;padding:14px 14px max(16px,env(safe-area-inset-bottom))}
+@media(min-width:700px){.modal{place-items:center}.mbox{border-radius:18px}}
+.mhead{display:flex;gap:10px;align-items:flex-start}.mhead>div{flex:1}.mhead h3{margin:0;font-size:21px;line-height:1.15}
+#mclose{min-width:44px;padding:0;font-size:20px}
+.mhead{display:flex;justify-content:flex-end;gap:8px;margin-bottom:8px}
+@media(min-width:1000px){.mbox{width:min(100%,1240px)}}
+.sim{background:#fbfaf5;color:#16213f;border-radius:12px;padding:16px 12px 12px;box-shadow:0 2px 0 #e3dccb,0 10px 30px -12px #0006;
+  --cg:#178a3a;--cr:#c8261a;--cn:#16213f;--cb:#1d4fb8}
+.sim h2{margin:0 0 10px;text-align:center;font-weight:800;font-size:clamp(20px,6vw,30px);letter-spacing:.08em;color:#c8261a}
+.pages{display:grid;grid-auto-flow:column;grid-auto-columns:100%;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.pages::-webkit-scrollbar{display:none}
+.pgc{scroll-snap-align:start;min-width:0;display:flex;flex-direction:column}.pgc .pg{flex:1 1 auto}
+.pg{max-height:62dvh;overflow-y:auto;background:#fff;border:1px solid #e6e0d0;border-radius:8px;padding:10px 10px 14px}
+.pgno{text-align:center;font-size:13px;font-weight:700;color:#8a8370;margin:0 0 6px;letter-spacing:.04em}
+.pg h3{margin:12px 0 6px;text-align:center;font-weight:800;font-size:clamp(16px,4.4vw,20px);letter-spacing:.06em;text-transform:uppercase;color:#16213f}
+.pg h3:first-of-type{margin-top:0}
+.cnote{margin:0 0 10px;text-align:center;font-weight:700;font-size:14px;line-height:1.3;letter-spacing:.01em;white-space:nowrap;overflow:hidden}.cnote .nb{color:var(--cb)}.cnote .nr{color:var(--cr)}
+.pg h3.hv{display:grid;grid-template-columns:1fr auto 1fr;align-items:baseline;gap:6px}.pg h3.hv .vl{justify-self:end;color:var(--cb);font-size:.8em;letter-spacing:.04em}
+.pg .cl{font-size:clamp(14px,3.9vw,17px)}
+.srow{position:relative;padding:4px 2px;transition:filter .2s,opacity .2s;cursor:default}
+.sim .cl .ds{position:absolute;left:6px;top:calc(100% - 2px);z-index:6;max-width:calc(100% - 12px);background:#16213f;color:#fff;font-size:13px;font-weight:600;line-height:1.3;padding:5px 9px;border-radius:7px;box-shadow:0 4px 12px #0004;opacity:0;visibility:hidden;transition:opacity .15s;pointer-events:none}
+.sim .srow:hover .ds,.sim .srow.tip .ds{opacity:1;visibility:visible}
+.sim .srow:hover,.sim .srow.tip{z-index:5}
+.pg{scrollbar-width:thin;scrollbar-color:#c9bd9c transparent}
+.pg::-webkit-scrollbar{width:6px}.pg::-webkit-scrollbar-track{background:transparent}.pg::-webkit-scrollbar-thumb{background:#c9bd9c;border-radius:6px}
+.pg .fade{position:sticky;bottom:-14px;height:34px;margin:-34px -10px -14px;background:linear-gradient(#fff0,#fff 85%);pointer-events:none;opacity:0;transition:opacity .2s}
+.pg.more .fade{opacity:1}
+.cl .br{display:none}.sim .cl .br{display:block;flex-basis:100%;height:0}
+.sim .cl .end{flex:1 1 auto;gap:3px}.sim .cl .dots{flex:1 1 6px;min-width:6px}
+.sim .srow.on{padding-right:58px}
+.srow .cl{margin:0}
+.blur .srow.off{filter:blur(2.4px);opacity:.6;user-select:none}
+.srow.on{position:relative;background:#fff6d6;border-radius:8px;padding:6px 64px 6px 8px;margin:4px -6px;box-shadow:0 0 0 2px #ecd27a;min-height:50px}
+.srow.cur{background:#fff0b3;box-shadow:0 0 0 3px #d9a400}
+.rk{position:absolute;top:5px;right:6px;display:flex;flex-direction:column;align-items:center;gap:1px;width:52px}
+.rk b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;color:#fff;font-size:15px;font-weight:800;background:#0f5a3c}
+.rk.r1 b{background:#c8961a}.rk.r2 b{background:#8a94a3}.rk.r3 b{background:#a8683a}
+.rk small{font-size:10.5px;font-weight:700;color:#16213f;white-space:nowrap;line-height:1.1}
+.pnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+.pnav span{font-weight:700;font-size:14px;color:#5b5544}
+.pnav button{background:#fff;color:#16213f;border-color:#e0d9c6}
+@media(min-width:1000px){.pages{grid-auto-columns:calc((100% - 28px)/3)}.pnav{display:none}.pg{max-height:70dvh}}
+</style>
+<div id="modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mtitle">
+  <div class="mbox">
+    <div class="mhead"><button id="mblur" aria-pressed="false">Show all rows</button><button id="mclose" aria-label="Close">✕</button></div>
+    <div class="sim" id="mcard">
+      <h2 id="mtitle">AMERICAN MAHJONG</h2>
+      <p class="cnote"><span class="nb">NOTE:</span> <span class="nr">WHITE DRAGON IS USED AS ZERO "0". IT MAY BE USED WITH ANY SUIT.</span></p>
+      <div class="pages" id="mpages"></div>
+      <div class="pnav"><button id="pprev" aria-label="Previous page">‹ Prev</button><span id="pnum"></span><button id="pnext" aria-label="Next page">Next ›</button></div>
+    </div>
+  </div>
+</div>
+
+<style>
+.shead{display:flex;align-items:center;gap:10px;margin-bottom:8px}.shead h3{flex:1;margin:0;font-size:20px}
+.shead button{min-width:44px;padding:0;font-size:20px}
+.primary{background:var(--felt)!important;border-color:var(--felt)!important;color:#fff!important}
+.primary:disabled,button:disabled{opacity:.45;cursor:not-allowed}
+#lock{z-index:45}
+#lock .mbox{max-width:460px}
+.lf{display:grid;gap:6px;margin:10px 0}.lf label{font-weight:700;font-size:14px}
+.lf input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+#lmatch{min-height:1.4em;margin:2px 0 0;font-size:14px;font-weight:600;color:var(--mut)}#lmatch.ok{color:var(--okc)}
+#lock .shead h3{text-align:center;padding-left:54px}
+#lerr:empty,#lmatch:empty{min-height:0;margin:0}
+.updbar{position:fixed;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:12px;padding:10px 10px 10px 16px;border-radius:14px;background:#1f2a24;color:#fff;font-weight:700;font-size:15px;box-shadow:0 10px 24px -8px #0008;width:max-content;max-width:calc(100% - 28px)}
+.updbar button{font:inherit;font-size:15px;font-weight:800;padding:8px 14px;border-radius:10px;border:0;background:#e8be46;color:#3c230a}
+.setdlg{position:fixed;inset:0;z-index:70;background:#0008;display:grid;align-items:end;justify-items:center;padding-top:max(20px,env(safe-area-inset-top))}
+.setsheet{background:var(--bg);width:min(560px,100%);max-height:100%;overflow:auto;border-radius:18px 18px 0 0;padding:16px 18px max(20px,env(safe-area-inset-bottom));box-shadow:0 -10px 30px #0006}
+@media(min-width:700px){.setdlg{align-items:center}.setsheet{border-radius:18px;max-height:90vh}}
+.sethead{display:flex;align-items:center;justify-content:space-between}.sethead h2{margin:0}.setsheet .cx{min-height:40px;min-width:40px;border:0;background:transparent;font-size:20px}
+.setnote{font-size:14px;color:var(--mut);margin:4px 0 10px}
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.presets button{flex-direction:column;align-items:flex-start;text-align:left;padding:10px 12px;min-height:72px;gap:2px}
+.presets small{font-weight:400;font-size:13px;color:var(--mut);line-height:1.25}.presets button[aria-pressed=true]{border:2px solid #0f5a3c;background:light-dark(#eaf6ef,#16301f)}
+.stabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:light-dark(#e7e1d2,#2a2a26);padding:4px;border-radius:12px;margin:8px 0 6px}
+.stab{min-height:52px;flex-direction:column;gap:1px;padding:4px 2px;border:0;border-radius:9px;background:transparent;font-size:13px;font-weight:700;line-height:1.1;text-align:center;color:var(--ink)}
+.stab .cnt{font-size:11px;font-weight:600;color:var(--mut)}.stab[aria-selected=true]{background:var(--card);box-shadow:0 1px 3px #0003;color:#0f5a3c}.stab[aria-selected=true] .cnt{color:#0f5a3c}
+#spanel{min-height:0}.setver{text-align:center;font-size:13px;margin-top:12px}.helpgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.helpgrid .btn,#shareapp{font-size:15px}.helpgrid .btn{text-decoration:none;text-align:center;padding:6px 10px;line-height:1.2}#sharemsg:empty{display:none}#setsrc{margin-top:14px}
+.setgrp{margin:14px 0 4px;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+.sw{display:flex;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid var(--line);cursor:pointer}.sw span{flex:1}.sw b{display:block;font-size:16px}.sw small{display:block;color:var(--mut);font-size:13px;line-height:1.3}
+.sw input{appearance:none;-webkit-appearance:none;width:50px;height:30px;border-radius:15px;background:#c9c3b3;position:relative;flex:none;cursor:pointer;transition:background .15s;margin:0}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:left .15s}
+.sw input:checked{background:#0f5a3c}.sw input:checked::after{left:23px}.sw input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.setadmin{margin-top:16px;padding-top:6px;border-top:2px solid var(--line)}.setadmin h3{margin:10px 0 0;font-size:17px}
+body.f-no-dead #mdead,body.f-no-dead #deadbox,body.f-no-jx #mjx,body.f-no-jx #jxbox,body.f-no-deal #deal,body.f-no-conc .tog,body.f-no-pin .pinb,body.f-no-pin .pinlab{display:none!important}
+body.f-no-dead.f-no-jx .mode{display:none!important}
+.guru{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.guru.talk{animation:gurubob .5s ease-in-out 5}@keyframes gurubob{50%{transform:scale(1.08) rotate(-3deg)}}
+.lguru{text-align:center;margin:2px 0 10px}.lguru img{display:block;margin:0 auto 8px;width:120px;height:120px;border-radius:27px;box-shadow:0 6px 16px -6px #0006}.lguru p{margin:0;font-weight:700;font-size:16px;color:var(--ink)}
+.lhelp{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);display:grid;gap:8px}.lhelp strong{font-size:15px}
+.lhelp a{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none}
+.lhelp a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lh-ic{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:var(--felt);color:#fff;font-size:13px}
+.lhelp b{display:block;font-size:15px}.lhelp small{display:block;font-size:13px;color:var(--mut)}
+#lerr{color:var(--acc);font-weight:600;min-height:1.4em;margin:4px 0}
+#lout{width:100%;min-height:90px;font:12px/1.4 ui-monospace,Menlo,monospace}
+</style>
+<style>
+#lockcover{position:fixed;inset:0;z-index:44;background:radial-gradient(120% 80% at 50% 0%,#2f8a60,#0f5a3c 60%,#0b4a31);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));overflow:auto}
+#lockcover img{width:150px;height:150px;border-radius:34px;box-shadow:0 12px 30px -10px #000a;margin-bottom:22px}
+#lockcover h2{margin:0;font-size:clamp(28px,8vw,38px);line-height:1.1}
+#lockcover>p{margin:10px 0 24px;color:#cfe8da;font-size:17px;font-weight:600}
+#lcunlock{min-height:54px;width:min(100%,320px);border:0;border-radius:14px;background:#c8371e;color:#fff;font-size:19px;font-weight:800}
+#lockcover .lhelp{width:min(100%,360px);margin-top:26px;border-top-color:#ffffff33;text-align:left}
+#lockcover .lhelp strong{color:#fff}
+#lockcover .lhelp a{background:#ffffff14;border-color:#ffffff33;color:#fff}
+#lockcover .lhelp small{color:#cfe8da}
+#lockcover .lh-ic{background:#e8be46;color:#3c230a}
+</style>
+<div id="setdlg" class="setdlg" hidden role="dialog" aria-modal="true" aria-labelledby="settitle"><div class="setsheet">
+  <div class="sethead"><h2 id="settitle">Settings</h2><button type="button" id="setclose" class="cx" aria-label="Close settings">✕</button></div>
+  <p class="setnote">Choose the features you want. Saved on this phone.</p>
+  <div class="presets" role="group" aria-label="Presets"><button type="button" id="psimple" aria-pressed="false"><b>Simple</b><small>Your rack, ranked hands and what you still need</small></button><button type="button" id="pall" aria-pressed="false"><b>Everything</b><small>All the helpers turned on</small></button></div>
+  <div id="setlist"></div>
+  <p class="setnote" id="setsrc"></p>
+  <div class="cbar"><button type="button" id="setnews">See what's new</button></div>
+  <div class="cbar"><button type="button" id="setreset" hidden>Use the card's starting settings</button></div>
+  <p class="setgrp">Help and sharing</p>
+  <div class="helpgrid">
+    <a class="btn" href="https://apexfoundryworks.com/mahjong/howtouseapp.html" target="_blank" rel="noopener">How to use (video)</a>
+    <a class="btn" href="https://apexfoundryworks.com/mahjong/installapp.html" target="_blank" rel="noopener">How to install (video)</a>
+    <a class="btn" href="https://apexfoundryworks.com/mahjong/flyer.pdf" target="_blank" rel="noopener">Printable flyer (PDF)</a>
+    <button type="button" id="shareapp">Share the app</button>
+  </div>
+  <p id="sharemsg" class="bmsg" aria-live="polite"></p>
+  <p class="setnote setver" id="setver"></p>
+  <div class="admin-only setadmin"><h3>Starting settings for players</h3>
+    <p class="setnote">Players who haven't changed their own settings get these. They're saved in the card file, so they reach players when you publish the card.</p>
+    <p class="setnote" id="setdef"></p>
+    <div class="cbar"><button type="button" id="setmkdef" class="primary">Use my settings for players</button></div><p id="setmsg" class="bmsg" aria-live="polite"></p></div>
+</div></div>
+<audio id="gurusnd" preload="auto" src="mahjong_guru_voice.mp3" playsinline></audio>
+<div id="lockcover" hidden>
+  <img class="guru" src="mahjong_guru_128.png" alt="The Mahjong Guru" draggable="false">
+  <h2>Mahjong Hand Finder is Locked</h2>
+  <p>See the Mahjong Guru for password.</p>
+  <button id="lcunlock">Unlock</button>
+  <div class="lhelp">
+    <strong>Need help?</strong>
+    <a href="installapp.html"><span class="lh-ic">▶</span><span><b>How to install MJ Finder</b><small>Add the app to your Home Screen</small></span></a>
+    <a href="howtouseapp.html"><span class="lh-ic">▶</span><span><b>How to use MJ Finder</b><small>Tap in tiles and find your best hands</small></span></a>
+  </div>
+</div>
+<div id="lock" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="ltitle">
+  <div class="mbox">
+    <div class="shead"><h3 id="ltitle"></h3><button id="lclose" aria-label="Close">✕</button></div>
+    <div id="lguru" class="lguru" hidden><img class="guru" src="mahjong_guru_128.png" alt="The Mahjong Guru" width="120" height="120" draggable="false"><p>See the Mahjong Guru for password.</p></div>
+    <p class="hint" id="lhint"></p>
+    <form id="lform" autocomplete="off">
+      <div class="lf"><label for="lpw">Password</label><input id="lpw" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+      <div class="lf" id="lpw2row"><label for="lpw2">Type it again</label><input id="lpw2" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+      <p id="lmatch" aria-live="polite"></p>
+      <p id="lerr" role="alert"></p>
+      <div class="cbar"><button type="submit" class="primary" id="lgo"></button></div>
+    </form>
+    <div id="lhelp" class="lhelp" hidden>
+      <strong>Need help?</strong>
+      <a href="installapp.html"><span class="lh-ic">▶</span><span><b>How to install MJ Finder</b><small>Add the app to your Home Screen</small></span></a>
+      <a href="howtouseapp.html"><span class="lh-ic">▶</span><span><b>How to use MJ Finder</b><small>Tap in tiles and find your best hands</small></span></a>
+    </div>
+    <div id="ldone" hidden>
+      <p class="ok" id="ldmsg"></p>
+      <textarea id="lout" readonly></textarea>
+      <div class="cbar"><button id="lcopy">Copy locked JSON</button><button id="ldl">Download file</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const SUITS=['B','C','D'],SN={B:'Bam',C:'Crak',D:'Dot'},DRAG={B:'G',C:'R',D:'0'};
+const ROWS=[['Bams',[1,2,3,4,5,6,7,8,9].map(n=>n+'B')],['Craks',[1,2,3,4,5,6,7,8,9].map(n=>n+'C')],['Dots',[1,2,3,4,5,6,7,8,9].map(n=>n+'D')],['Winds',['N','E','W','S']],['Other',['R','G','0','F','J']]];
+const ORDER=ROWS.flatMap(r=>r[1]);
+const HON={N:['N','North'],E:['E','East'],W:['W','West'],S:['S','South'],R:['中','Red'],G:['發','Green'],'0':['0','Soap'],F:['F','Flower'],J:['J','Joker']};
+const maxOf=t=>t==='F'||t==='J'?8:4;
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+function tile(t,cls='',attrs=''){
+  let big,small,c;
+  if(/^\d[BCD]$/.test(t)){big=t[0];small=SN[t[1]];c=t[1]}else{[big,small]=HON[t];c=t==='0'?'Z':t}
+  return `<span class="t ${c} ${cls}" ${attrs}><b>${big}</b><i>${small}</i></span>`;
+}
+
+let hand=[];try{hand=JSON.parse(store.get('mj.hand')||'[]').filter(t=>ORDER.includes(t))}catch(e){hand=[]}
+let dead=[];try{dead=JSON.parse(store.get('mj.dead')||'[]').filter(t=>ORDER.includes(t)&&t!=='J')}catch(e){dead=[]}
+let jx=[];try{jx=JSON.parse(store.get('mj.jx')||'[]').filter(t=>ORDER.includes(t)&&t!=='J')}catch(e){jx=[]}
+let mode='rack',history=[],lastDisc=store.get('mj.lastdisc')||'';
+const $=id=>document.getElementById(id);
+
+/* Pull-down bar on the rack: when the title has scrolled away, pull (or tap) to show the title, gear and Admin button above the rack */
+const hdr=document.querySelector('header');let peekY=0,peekT=0;
+function setPeek(on){if(on===document.body.classList.contains('peek'))return;const de=document.documentElement,y0=scrollY;de.style.overflowAnchor='none';requestAnimationFrame(()=>requestAnimationFrame(()=>{de.style.overflowAnchor=''}));
+  if(on){const h=hdr.offsetHeight;$('hph').style.height=h+'px';$('hph').hidden=false;document.documentElement.style.setProperty('--hh',h+'px');peekY=scrollY;peekT=Date.now()}
+  else $('hph').hidden=true;
+  document.body.classList.toggle('peek',on);void document.body.offsetHeight;if(Math.abs(scrollY-y0)>1){scrollTo(0,y0);peekY=y0}$('grip').setAttribute('aria-expanded',String(on));$('grip').setAttribute('aria-label',on?'Hide the title and settings':'Show the title and settings')}
+new IntersectionObserver(es=>{const vis=es[0].isIntersecting;if(document.body.classList.contains('peek'))return;$('grip').hidden=vis},{threshold:0}).observe(hdr);
+addEventListener('scroll',()=>{if(!document.body.classList.contains('peek'))return;if(Date.now()-peekT<500){peekY=scrollY;return}if(scrollY<5||Math.abs(scrollY-peekY)>80)setPeek(false)},{passive:true});
+{let y0=null,moved=false;const g=$('grip');
+  g.addEventListener('pointerdown',e=>{y0=e.clientY;moved=false;g.setPointerCapture(e.pointerId)});
+  g.addEventListener('pointermove',e=>{if(y0===null)return;const dy=e.clientY-y0;if(Math.abs(dy)>8)moved=true;if(dy>24){setPeek(true);y0=null}else if(dy<-24){setPeek(false);y0=null}});
+  g.addEventListener('pointerup',()=>{y0=null});g.addEventListener('pointercancel',()=>{y0=null});
+  g.addEventListener('click',()=>{if(moved){moved=false;return}setPeek(!document.body.classList.contains('peek'))})}
+let tileMeasured=false;
+function measureTile(){const r=$('rack');if(!r)return;tileMeasured=r.clientWidth>0;const cs=getComputedStyle(r),cols=cs.gridTemplateColumns.split(' ').length||7,gap=parseFloat(cs.columnGap)||5;
+  const w=(r.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-gap*(cols-1))/cols;if(w>0)document.documentElement.style.setProperty('--tw',w.toFixed(1)+'px')}
+addEventListener('resize',()=>measureTile());
+function sortT(a){a.sort((x,y)=>ORDER.indexOf(x)-ORDER.indexOf(y))}
+function sortHand(){sortT(hand)}
+function counts(arr){const o={};arr.forEach(t=>o[t]=(o[t]||0)+1);return o}
+
+function renderRack(){
+  sortHand();
+  $('rack').innerHTML=hand.length?hand.map((t,i)=>tile(t,'',`role="button" tabindex="0" data-i="${i}" aria-label="Remove ${tname(t)} from your rack"`)).join(''):'<span class="empty">Your tiles will show here</span>';
+  $('count').textContent=hand.length+' / 14';$('count').setAttribute('aria-label',hand.length+' of 14 tiles');
+  const c=counts(hand),dc=counts(dead);
+  const xc=counts(jx),deadMode=mode==='dead';$('picker').classList.toggle('dead',deadMode);
+  $('picker').innerHTML=ROWS.map(([lab,ts])=>`<div class="prow"><span class="lab">${lab}</span>${ts.map(t=>{const n=c[t]||0,d=dc[t]||0,x=xc[t]||0;
+    const full=mode==='rack'?(n+d>=maxOf(t)||hand.length>=14):mode==='dead'?(n+d>=maxOf(t)||t==='J'):(t==='J'||x>=maxOf(t));
+    const badge=mode==='dead'?(d?`<s class="d">${d}</s>`:''):mode==='jx'?(x?`<s class="j">${x}</s>`:''):(n?`<s>${n}</s>`:'');
+    return tile(t,'',`role="button" tabindex="0" data-t="${t}" ${full?'disabled aria-disabled="true"':''} aria-label="${mode==='dead'?'Mark dead':mode==='jx'?'Joker stands for':'Add'} ${tname(t)}${mode==='rack'&&n?', '+n+' on your rack':''}"`).replace('</span>',badge+'</span>')}).join('')}</div>`).join('');
+  sortT(dead);sortT(jx);$('deadbox').hidden=!dead.length&&!deadMode;$('jxbox').hidden=!jx.length&&mode!=='jx';
+  $('jx').innerHTML=jx.length?jx.map((t,i)=>tile(t,'',`role="button" tabindex="0" data-i="${i}" aria-label="Remove the joker that stands for ${tname(t)}"`)).join(''):'<span class="none">None yet. When another player exposes a group with a joker, tap the tile that joker stands for.</span>';
+  store.set('mj.jx',JSON.stringify(jx));
+  $('dead').innerHTML=dead.length?dead.map((t,i)=>tile(t,'',`role="button" tabindex="0" data-i="${i}" aria-label="Remove dead ${tname(t)}"`)).join(''):'<span class="none">None yet. Tap tiles below as they are discarded or exposed.</span>';
+  store.set('mj.hand',JSON.stringify(hand));store.set('mj.dead',JSON.stringify(dead));if(!tileMeasured)measureTile();
+  renderResults();
+}
+
+/* ---------- card parsing ---------- */
+function parseHand(s){
+  const opts={},alts=[];
+  for(const part of s.split(/\s*-or-\s*/i)){
+    const groups=[];
+    for(const tok of part.split(/\s+/)){
+      if(!tok)continue;
+      const om=/^([npq])=(.+)$/i.exec(tok);
+      if(om){opts[om[1].toLowerCase()]=om[2].split(',').map(Number).filter(v=>v>=1&&v<=9);continue}
+      const [body,sv]=tok.split('/');
+      if(!/^[0-9a-iDRGNEWSFpqwy]+$/.test(body))throw Error(`can't read "${tok}"`);
+      if(/[1-9a-ipqD]/.test(body)&&!sv)throw Error(`"${tok}" needs a suit tag like /1`);
+      groups.push({body,sv:sv||null,jok:body.length>=3&&new Set(body).size===1});
+    }
+    if(!groups.length)throw Error('empty pattern'+(alts.length?' after -or-':''));
+    const total=groups.reduce((a,g)=>a+g.body.length,0);
+    if(total!==14)throw Error(`${alts.length?'the pattern after -or- ':''}has ${total} tiles, needs 14`);
+    const svs=[...new Set(groups.map(g=>g.sv).filter(Boolean))];
+    if(svs.length>3)throw Error('more than 3 suit tags');
+    alts.push({groups,svs});
+  }
+  return{alts,nset:opts.n||null,pset:opts.p||null,qset:opts.q||null};
+}
+function perms(k){const out=[];const rec=a=>{if(a.length===k){out.push(a);return}for(const s of SUITS)if(!a.includes(s))rec([...a,s])};rec([]);return out}
+const WINDS=['N','E','W','S'],DRAGONS=['R','G','0'],NUMS=[1,2,3,4,5,6,7,8,9];
+function variants(h){
+  const out=[],seen=new Set();
+  for(const alt of h.alts){
+    const body=alt.groups.map(g=>g.body).join('');
+    let maxOff=-1;for(const c of body)if(/[a-i]/.test(c))maxOff=Math.max(maxOff,c.charCodeAt(0)-97);
+    const ns=maxOff<0?[0]:NUMS.slice(0,9-maxOff).filter(n=>!h.nset||h.nset.includes(n));
+    const ps=body.includes('p')?NUMS.filter(v=>!h.pset||h.pset.includes(v)):[0];
+    const qs=body.includes('q')?NUMS.filter(v=>!h.qset||h.qset.includes(v)):[0];
+    const ws=body.includes('w')?WINDS:['-'],ys=body.includes('y')?DRAGONS:['-'];
+    for(const pm of perms(alt.svs.length))for(const n of ns)for(const pv of ps)for(const qv of qs){
+      if(pv&&qv&&pv===qv)continue;
+      for(const wv of ws)for(const yv of ys){
+        const m={};alt.svs.forEach((v,i)=>m[v]=pm[i]);
+        const groups=alt.groups.map(g=>{const s=m[g.sv];return{jok:g.jok,tiles:[...g.body].map(c=>
+          /[1-9]/.test(c)?c+s:/[a-i]/.test(c)?(n+c.charCodeAt(0)-97)+s:c==='p'?pv+s:c==='q'?qv+s:c==='D'?DRAG[s]:c==='w'?wv:c==='y'?yv:c)}});
+        const key=groups.flatMap(g=>g.tiles.map(t=>t+(g.jok?'*':''))).sort().join();if(seen.has(key))continue;seen.add(key);
+        const nat={},all={};groups.forEach(g=>g.tiles.forEach(t=>{all[t]=(all[t]||0)+1;if(!g.jok)nat[t]=(nat[t]||0)+1}));
+        if(Object.entries(nat).some(([t,k])=>k>maxOf(t))||Object.entries(all).some(([t,k])=>k>maxOf(t)+8))continue;
+        out.push(groups);
+      }
+    }
+  }
+  return out;
+}
+function descOf(p){return p.slice(4).filter(x=>x&&!parseBox(x)).join(' / ')}
+function parseBox(s){if(!s)return null;const b=s.split(',').map(Number);return b.length===4&&b.every(n=>isFinite(n))&&b[2]>0&&b[3]>0?b:null}
+function parseCard(txt){
+  const hands=[],errs=[],secs=[];let sec='',row=0,page=1,si=-1;
+  txt.split('\n').forEach((raw,i)=>{
+    const l=raw.trim();if(!l)return;
+    if(l.startsWith('#')){const hp=l.replace(/^#+/,'').split('|');sec=hp[0].trim();const m=/(\d+)/.exec(hp[1]||'');if(m)page=+m[1];secs.push({name:sec,page});si=secs.length-1;row=0;return}
+    const p=l.split('|').map(s=>s.trim());row++;
+    if(p.length<2){errs.push(`Line ${i+1}: write it as "Name | pattern | X or C | points"`);return}
+    try{const h=parseHand(p[1]);Object.assign(h,{name:p[0]||'Hand',sec,conc:/^c/i.test(p[2]||''),pts:parseInt(p[3])||0,pat:p[1],line:i,row,si,page,desc:descOf(p)});h.vars=variants(h);
+      if(!h.vars.length)throw Error('no possible tiles (too many of one tile?)');hands.push(h)}
+    catch(e){errs.push(`Line ${i+1}: ${e.message}`)}
+  });
+  return{hands,errs,secs};
+}
+
+/* ---------- card-style line: pattern, (description), dots, X/C points ---------- */
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function printed(h){
+  const base=h.nset&&h.nset.length?h.nset[0]:1,pd=h.pset&&h.pset.length?h.pset[0]:1,qd=(h.qset&&h.qset.length?h.qset:NUMS).find(v=>v!==pd)||2;
+  const show=g=>{let t=[...g.body].map(c=>/[a-i]/.test(c)?String(base+c.charCodeAt(0)-97):c==='p'?String(pd):c==='q'?String(qd):c==='w'?'N':c==='y'?'D':c.toUpperCase());if(/[pq]/.test(g.body)&&t.every(x=>/\d/.test(x)))t.sort((a,b)=>a-b);return t.join('')};
+  return h.alts.map(a=>a.groups.map(show).join(' ')).join(' -or- ');
+}
+function cardLine(h){
+  const col={'1':'g','2':'r','3':'n'},base=h.nset&&h.nset.length?h.nset[0]:1;
+  const pd=h.pset&&h.pset.length?h.pset[0]:1,qd=(h.qset&&h.qset.length?h.qset:NUMS).find(v=>v!==pd)||2;
+  const show=g=>{const vars=/[pq]/.test(g.body);let t=[...g.body].map(c=>/[a-i]/.test(c)?String(base+c.charCodeAt(0)-97):c==='p'?String(pd):c==='q'?String(qd):c==='w'?'N':c==='y'?'D':c.toUpperCase());
+    if(vars&&t.every(x=>/\d/.test(x)))t.sort((a,b)=>a-b);return t.join('')};
+  const pat=h.alts.map(a=>a.groups.map(g=>`<span class="pt ${col[g.sv]||'n'}">${show(g)}</span>`).join('')).join('<span class="or">-or-</span><span class="br"></span>');
+  return `<div class="cl">${pat}${h.desc?`<span class="ds">(${esc(h.desc)})</span>`:''}<span class="end"><span class="dots"></span><span class="vx">${h.conc?'<span class="cc">C</span>':'<span class="xx">X</span>'} <span class="pp">${h.pts}</span></span></span></div>`;
+}
+
+/* ---------- scoring ---------- */
+// quick distance for a variation from tile counts only (same result as score().miss)
+function need(groups){if(groups._n)return groups._n;const nat={},jok={};for(const g of groups){const o=g.jok?jok:nat;for(const t of g.tiles)o[t]=(o[t]||0)+1}
+  return groups._n=[Object.entries(nat),Object.entries(jok)]}
+function fastMiss(groups,have){const[nat,jok]=need(groups);let miss=0,mj=0;const used={};
+  for(const[t,n]of nat){const h=have[t]||0,g=h<n?h:n;miss+=n-g;used[t]=g}
+  for(const[t,n]of jok){const h=(have[t]||0)-(used[t]||0),g=h<n?h:n;mj+=n-g;used[t]=(used[t]||0)+g}
+  const jk=have.J||0;return miss+(mj>jk?mj-jk:0)}
+function score(groups,have){
+  const left={...have};let jk=left.J||0;delete left.J;
+  const marks=groups.map(g=>g.tiles.map(()=>'no'));
+  // real tiles go to singles and pairs first, since jokers can't fill those
+  for(const pass of [false,true])groups.forEach((g,gi)=>{if(g.jok!==pass)return;g.tiles.forEach((t,ti)=>{if(left[t]>0){left[t]--;marks[gi][ti]='ok'}})});
+  let ju=0;groups.forEach((g,gi)=>{if(!g.jok)return;g.tiles.forEach((t,ti)=>{if(marks[gi][ti]==='no'&&jk>0){jk--;ju++;marks[gi][ti]='jk'}})});
+  const miss=marks.flat().filter(m=>m==='no').length;
+  const unused=[];Object.entries(left).forEach(([t,k])=>{for(let i=0;i<k;i++)unused.push(t)});for(let i=0;i<jk;i++)unused.push('J');
+  return{miss,ju,marks,unused};
+}
+
+let card={hands:[],errs:[]};
+function deadCheck(groups,s,have,dc){const nat={};
+  groups.forEach((g,gi)=>g.tiles.forEach((t,ti)=>{if(s.marks[gi][ti]==='no'&&!g.jok)nat[t]=(nat[t]||0)+1}));
+  const short=Object.keys(nat).filter(t=>nat[t]>maxOf(t)-(have[t]||0)-(dc[t]||0));return short}
+// how hard the missing tiles are to get: few left of a tile, or few jokers left, makes a hand less likely
+function chance(groups,s,have,dc,liveJ){const nat={},jk={};
+  groups.forEach((g,gi)=>g.tiles.forEach((t,ti)=>{if(s.marks[gi][ti]==='no'){const o=g.jok?jk:nat;o[t]=(o[t]||0)+1}}));
+  let pen=0;const few=[];
+  new Set([...Object.keys(nat),...Object.keys(jk)]).forEach(t=>{const L=Math.max(0,maxOf(t)-(have[t]||0)-(dc[t]||0)),n=nat[t]||0,m=jk[t]||0,sp=L-n;
+    if(n&&sp>=0)pen+=n*(sp===0?.5:sp===1?.25:sp===2?.1:0);
+    if(m){const pool=Math.max(0,sp)+liveJ,x=pool-m;pen+=m*(x<0?1.2:x===0?.4:x<=2?.15:0)}
+    if(L<=1&&sp>=0)few.push([t,L])});
+  return{pen,few}}
+const handKey=h=>h.sec+'|'+h.pat;
+function renderResults(){
+  const el=$('results');
+  if(!hand.length){el.innerHTML='<p class="none">Add your tiles above to see which hands you\'re closest to.</p>';return}
+  if(!card.hands.length){el.innerHTML='<p class="none">Add some hands to your card below.</p>';return}
+  const have=counts(hand),dc=F.dead?counts(dead):{},hideC=F.conc&&$('hidec').checked,pin=F.pin?store.get('mj.pin')||'':'';
+  const liveJ=Math.max(0,8-(have.J||0)-(F.jx?jx.length:0));
+  // score every variation, then run the slower dead/chance checks only on ones within 2 tiles of the closest
+  const pick=(h,hv)=>{const all=h.vars.map(g=>[g,fastMiss(g,hv)]);let m=99;for(const[,x]of all)if(x<m)m=x;
+    let best=null,bg=null;for(const [g,x] of all){if(x>m+2)continue;const s=score(g,hv);const sh=F.dead?deadCheck(g,s,hv,dc):[];s.dead=sh.length>0;s.short=sh;
+      if(F.chance){const c=chance(g,s,hv,dc,liveJ);s.eff=s.miss+c.pen;s.few=c.few}else{s.eff=s.miss;s.few=[]}
+      if(!best||(+s.dead)-(+best.dead)<0||(s.dead===best.dead&&(s.eff<best.eff-1e-9||(Math.abs(s.eff-best.eff)<1e-9&&s.ju<best.ju)))){best=s;bg=g}}
+    if(best.dead){for(const [g,x] of all){if(x<=m+2)continue;const s=score(g,hv),sh=F.dead?deadCheck(g,s,hv,dc):[];if(!sh.length){s.dead=false;s.short=[];s.eff=s.miss;s.few=[];best=s;bg=g;break}}}
+    return{s:best,g:bg}};
+  const ranked=card.hands.filter(h=>!(hideC&&h.conc)).map(h=>({h,...pick(h,have)}))
+    .sort((a,b)=>(+(handKey(b.h)===pin))-(+(handKey(a.h)===pin))||(+a.s.dead)-(+b.s.dead)||a.s.eff-b.s.eff||a.s.miss-b.s.miss||b.h.pts-a.h.pts);
+  lastRanked=ranked;
+  if(!ranked.length){el.innerHTML='<p class="none">Every hand on the card is concealed. Untick "Hide concealed (C) hands" to see them.</p>';return}
+  const live=ranked.filter(r=>!r.s.dead||handKey(r.h)===pin),top=live.slice(0,3);
+  const passT=hand.filter(t=>t!=='J'&&top.length&&top.every(r=>r.s.unused.includes(t)));
+  const passUnique=[];const pc=counts(passT);const tc=top.map(r=>counts(r.s.unused));
+  Object.keys(pc).forEach(t=>{const k=Math.min(...tc.map(c=>c[t]||0));for(let i=0;i<k;i++)passUnique.push(t)});
+  // Charleston: try taking out each tile and see how much further the top 5 live hands get; pass the 3 that hurt least
+  const ch=F.pass3&&hand.length>=9&&live.length?charleston(live.slice(0,5),have):[];sortT(ch);
+  const sortedPass=passUnique.sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b));
+  const pt=t=>tile(t,'',`role="button" tabindex="0" data-t="${t}" aria-label="Take ${tname(t)} off your rack"`),tapH='<p class="taphint">Tap a tile to take it off your rack. Undo puts it back.</p>';
+  const passHTML=!F.pass3&&!F.safe?'':!F.safe?(ch.length===3?`<div class="pass"><strong>Best 3 to pass</strong> <span class="meta">(Charleston: least useful to your top hands)</span><div class="tiles">${ch.map(pt).join('')}</div>${tapH}</div>`:''):`<div class="pass">${ch.length===3?`<strong>Best 3 to pass</strong> <span class="meta">(Charleston: least useful to your top hands)</span><div class="tiles">${ch.map(pt).join('')}</div><div class="sub">`:'<div>'}<strong>Safe to pass or discard</strong> <span class="meta">(not used by any of your top 3 hands)</span><div class="tiles">${sortedPass.length?sortedPass.map(pt).join(''):'<span class="none">Every tile helps at least one of your top hands.</span>'}</div></div>${tapH}</div>`;
+  // call helper: should I call the last discard?
+  let callHTML='';
+  if(!F.call||!F.dead);
+  else if(lastDisc&&dead.includes(lastDisc)&&hand.length>=14)callHTML=`<div class="callbox no"><div class="ctop">${tile(lastDisc)}<span><strong>Last discard</strong><br>You have 14 tiles. Take your own discard off the rack first, then the app can tell you whether to call.</span><button type="button" class="cx" id="calldone" aria-label="Dismiss">✕</button></div></div>`;
+  else if(lastDisc&&dead.includes(lastDisc)){const t=lastDisc,h2={...have,[t]:(have[t]||0)+1};let verdict=null,helpsPair=null,helpsConc=null;
+    for(const r of live.slice(0,8)){const b=pick(r.h,h2);if(b.s.miss===0){verdict={kind:'mj',r};break}
+      if(b.s.miss>=r.s.miss)continue;
+      const gi=b.g.findIndex((gr,k)=>gr.jok&&gr.tiles.includes(t)&&b.s.marks[k].every(m=>m!=='no')&&gr.tiles.some((x,ti)=>x===t&&b.s.marks[k][ti]==='ok'));
+      if(gi>=0&&!r.h.conc){if(!verdict)verdict={kind:'grp',r,b,gi}}else if(gi>=0){if(!helpsConc)helpsConc=r}else if(!helpsPair)helpsPair=r}
+    const nm=r=>esc(r.h.sec||r.h.name);
+    const msg=verdict?verdict.kind==='mj'?`<b>Call it for Mahjong!</b> It completes ${nm(verdict.r)}.`
+      :`<b>Call it.</b> It completes ${verdict.b.g[verdict.gi].tiles.length} of a kind for ${nm(verdict.r)} (then ${verdict.b.s.miss} away). You'll expose that group.`
+      :helpsConc?`<b>Don't call it.</b> It would complete a group for ${nm(helpsConc)}, but that hand is concealed (C), so you can only call for Mahjong.`:helpsPair?`<b>Don't call it.</b> It helps ${nm(helpsPair)}, but only in a pair, a single or an unfinished group, and those can't be called.`:`<b>Don't call it.</b> It doesn't complete a group for your top hands.`;
+    callHTML=`<div class="callbox ${verdict?'yes':'no'}"><div class="ctop">${tile(t)}<span><strong>Last discard</strong><br>${msg}</span><button type="button" class="cx" id="calldone" aria-label="Dismiss">✕</button></div>${verdict?`<button type="button" id="callit" class="primary">I called it</button>`:''}</div>`}
+  // joker swap: a joker on another rack stands for a tile I hold
+  const swaps=F.jx?[...new Set(jx)].filter(t=>have[t]>0):[];
+  const nu=top[0]?natUse(top[0].h,have):{};
+  const swapHTML=swaps.map(t=>`<div class="callbox swap"><div class="ctop">${tile(t)}<span><strong>Joker swap</strong><br><b>Swap your ${tname(t)} for the joker</b> on the other rack, on your turn.${(nu[t]||0)>=have[t]?` Careful: your top hand needs this ${tname(t)} in a pair or single, where a joker can't go.`:''}</span></div><button type="button" class="swapit" data-t="${t}">I swapped it</button></div>`).join('');
+  const needHTML=(r)=>{if(!F.need)return'';const {g,s}=r,nd={};g.forEach((gr,gi)=>gr.tiles.forEach((t,ti)=>{if(s.marks[gi][ti]==='no')nd[t]=(nd[t]||0)+1}));
+    const ts=Object.keys(nd).sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b));if(!ts.length)return'';
+    const short=new Set(s.short||[]),fewM=new Map(s.few||[]),left=t=>Math.max(0,maxOf(t)-(have[t]||0)-(dc[t]||0));
+    const fewL=[...fewM].filter(([t])=>!short.has(t));
+    return`<div class="need">Still need: ${ts.map(t=>tile(t,short.has(t)?'gone':fewM.has(t)?'few':'')+(nd[t]>1?`<span class="x">×${nd[t]}</span>`:'')).join('')}${short.size?`<span class="note">Not enough left for a pair or single, which jokers can't fill: ${[...short].map(t=>`${tname(t)} (need ${(()=>{let n=0;g.forEach((gr,gi)=>gr.tiles.forEach((x,ti)=>{if(x===t&&!gr.jok&&s.marks[gi][ti]==='no')n++}));return n})()}, ${left(t)} left)`).join(', ')}</span>`:''}${fewL.length?`<span class="note fewn">${fewL.map(([t,L])=>`${tname(t)}: ${L?'only 1':'none'} left`).join(', ')}${fewL.some(([,L])=>!L)?' (a joker must fill it)':''}</span>`:''}</div>`};
+  const cardHTML=r=>{const {h,s,g}=r,pinned=handKey(h)===pin;const away=s.dead?'Dead':s.miss===0?'Mahjong!':s.miss+' away';
+    return `<div class="hand ${s.dead?'isdead':''} ${pinned?'pinned':''}"><div class="top"><span class="nm"></span><span class="away ${s.dead?'dead':s.miss===0?'win':''}">${away}</span><button class="pinb" data-i="${ranked.indexOf(r)}" aria-pressed="${pinned}" aria-label="${pinned?'Unpin this hand':'Pin this hand to the top'}">${pinned?'Unpin':'Pin'}</button><button class="view" data-i="${ranked.indexOf(r)}">View</button></div>
+    ${pinned?'<div class="pinlab">Pinned: your target hand</div>':''}${cardLine(h)}
+    <div class="pat" aria-hidden="true">${g.map((gr,gi)=>`<span class="grp">${gr.tiles.map((t,ti)=>tile(t,s.marks[gi][ti])).join('')}</span>`).join('')}</div><p class="sr-only">You have ${14-s.miss} of the 14 tiles${s.ju?`, with ${s.ju} joker${s.ju>1?'s':''}`:''}.</p>${needHTML(r)}${s.miss===0&&!s.dead&&hand.length===14?`<button type="button" class="wonbtn" data-i="${ranked.indexOf(r)}">I won with this hand</button>`:''}</div>`};
+  const show=n=>{el.innerHTML=callHTML+swapHTML+passHTML+ranked.slice(0,n).map(cardHTML).join('')+(ranked.length>n?`<button id="more">Show all ${ranked.length} hands</button>`:'');
+    el.querySelectorAll('.hand').forEach((d,i)=>{const h=ranked[i].h;d.querySelector('.nm').textContent=h.sec||h.name;});
+    el.querySelectorAll('.view').forEach(b=>b.onclick=()=>openView(ranked[+b.dataset.i]));
+    el.querySelectorAll('.pinb').forEach(b=>b.onclick=()=>{const k=handKey(ranked[+b.dataset.i].h);store.set('mj.pin',store.get('mj.pin')===k?'':k);renderResults()});
+    const cd=$('calldone');if(cd)cd.onclick=()=>{setDisc('');renderResults()};
+    const ci=$('callit');if(ci)ci.onclick=()=>{const t=lastDisc;snap();const k=dead.lastIndexOf(t);if(k>=0)dead.splice(k,1);hand.push(t);setDisc('');renderRack();
+      $('phint').textContent=`Moved ${tname(t)} to your rack. Expose the group, then discard a tile and take it off your rack.`};
+    el.querySelectorAll('.swapit').forEach(b=>b.onclick=()=>{const t=b.dataset.t;snap();hand.splice(hand.indexOf(t),1);hand.push('J');jx.splice(jx.indexOf(t),1);dead.push(t);renderRack()});
+    const takeOff=b=>{const t=b.dataset.t,k=hand.indexOf(t);if(k<0)return;snap();hand.splice(k,1);renderRack()};
+    el.querySelectorAll('.pass .t[data-t]').forEach(b=>{b.onclick=()=>takeOff(b);b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();takeOff(b)}}});
+    el.querySelectorAll('.wonbtn').forEach(b=>b.onclick=()=>{logWin(ranked[+b.dataset.i].h);b.outerHTML='<p class="wonmsg" role="status">Saved to your game log. Tap New game for the next hand.</p>'});
+    const mb=$('more');if(mb)mb.onclick=()=>show(ranked.length)};
+  show(8);
+  const tp=ranked[0];const say=tp?`Best hand: ${tp.h.sec||tp.h.name}, ${tp.s.dead?'dead':tp.s.miss===0?'Mahjong':tp.s.miss+' away'}.`:'';if($('srtop').textContent!==say)$('srtop').textContent=say;
+}
+function minMiss(h,hv){let m=99;for(const g of h.vars){const x=fastMiss(g,hv);if(x<m)m=x;if(!m)break}return m}
+function natUse(h,hv){let best=null,bg=null;for(const g of h.vars){const x=score(g,hv);if(!best||x.miss<best.miss){best=x;bg=g}}const o={};
+  bg.forEach((gr,gi)=>{if(!gr.jok)gr.tiles.forEach((t,ti)=>{if(best.marks[gi][ti]==='ok')o[t]=(o[t]||0)+1})});return o}
+function charleston(top,have){const W=[5,4,3,2,1],w=top.map((r,i)=>W[i]*3/(1+r.s.miss));let cur={...have};const picks=[];
+  let base=top.map(r=>minMiss(r.h,cur));
+  for(let k=0;k<3;k++){let best=null;const nu=top.map(r=>natUse(r.h,cur));
+    for(const t of Object.keys(cur)){if(t==='J'||!(cur[t]>0))continue;const nx={...cur,[t]:cur[t]-1};const m=top.map(r=>minMiss(r.h,nx));
+      // tie-break: keep tiles that sit in a pair or single (a joker can never replace them)
+      const cost=m.reduce((a,v,i)=>a+w[i]*(v-base[i])+(cur[t]-(nu[i][t]||0)<1?w[i]*.01:0),0);
+      if(!best||cost<best.cost-1e-9||(Math.abs(cost-best.cost)<1e-9&&ORDER.indexOf(t)>ORDER.indexOf(best.t)))best={t,cost,nx,m}}
+    if(!best)break;picks.push(best.t);cur=best.nx;base=best.m}
+  return picks}
+/* ---------- game log (saved on this phone) ---------- */
+function getLog(){try{const l=JSON.parse(store.get('mj.log')||'[]');return Array.isArray(l)?l:[]}catch(e){return[]}}
+function logWin(h){const l=getLog();l.push({t:Date.now(),sec:h.sec||'',name:h.name,pat:printed(h),pts:h.pts,conc:!!h.conc,card:cardTitle});while(l.length>500)l.shift();store.set('mj.log',JSON.stringify(l));drawLog()}
+let logArm=false;
+function drawLog(){const l=getLog(),pts=l.reduce((a,x)=>a+(x.pts||0),0);$('logsum').textContent=l.length?`(${l.length} win${l.length>1?'s':''}, ${pts} points)`:'(no wins yet)';
+  if(!l.length){$('logbody').innerHTML='<p class="none">When a hand shows Mahjong!, tap <b>I won with this hand</b> to save it here.</p>';return}
+  const c={};l.forEach(x=>{const k=(x.sec?x.sec+' · ':'')+x.pat;c[k]=(c[k]||0)+1});const most=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const wk=l.filter(x=>Date.now()-x.t<7*864e5).length;
+  $('logbody').innerHTML=`<div class="stat"><span><b>${l.length}</b>wins</span><span><b>${pts}</b>points</span><span><b>${Math.round(pts/l.length)}</b>points per win</span><span><b>${wk}</b>this week</span></div>
+    <h4>Hands you make most</h4>${most.map(([k,n])=>`<div class="lrow"><span class="pts">${n}×</span><span>${esc(k)}</span><span></span></div>`).join('')}
+    <h4>Recent wins</h4>${l.slice(-20).reverse().map(x=>`<div class="lrow"><span class="when">${esc(new Date(x.t).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span><span><b>${esc(x.sec||x.name)}</b> ${esc(x.pat)}</span><span class="pts">${x.pts}</span></div>`).join('')}
+    <div class="cbar"><button type="button" id="logundo">Remove the last win</button><button type="button" id="logclear">Clear the log</button></div>`;
+  $('logundo').onclick=()=>{const k=getLog();k.pop();store.set('mj.log',JSON.stringify(k));drawLog()};
+  $('logclear').onclick=()=>{if(!logArm){logArm=true;$('logclear').textContent='Tap again to clear all wins';return}logArm=false;store.set('mj.log','[]');drawLog()}}
+/* ---------- What's new: shown once after an update (not on a first visit) ---------- */
+const NEWS={id:'2026-12-13-all',date:'December 13, 2026',intro:'Everything MJ Finder can do:',groups:[
+  ['Entering tiles',[
+    ['','<b>Tap tiles</b> to add them to your rack; tap a rack tile to take it back. <b>Undo</b> and <b>Clear</b> are under the rack.'],
+    ['dead','<b>Dead tiles</b> switch: mark tiles other players discard or expose.'],
+    ['jx','<b>Their jokers</b> switch: mark the tile each exposed joker stands for.'],
+    ['','<b>New game</b> clears everything in one tap; Undo brings the game back.'],
+    ['deal','<b>Deal a practice hand</b>: 14 random tiles for practice.'],
+    ['share','<b>Share hand</b>: send a link to your rack by Messages or email.']]],
+  ['Best hands',[
+    ['','Every hand on the card, <b>ranked by how close you are</b>: <i>N away</i> or <i>Mahjong!</i>'],
+    ['chance','Hands that need tiles that are <b>nearly gone</b> rank lower.'],
+    ['dead','<b>Dead</b>: a hand that can no longer be made moves to the bottom.'],
+    ['need','<b>Still need</b> lists the exact tiles each hand is missing.'],
+    ['pin','<b>Pin</b> keeps your target hand at the top.'],
+    ['conc','<b>Hide concealed (C) hands</b> after you\'ve exposed tiles.'],
+    ['','<b>View</b> shows the whole card with your top 3 hands highlighted.'],
+    ['','<b>Card</b> menu to switch cards when there is more than one (for example 2026 and 2027).']]],
+  ['Helpers',[
+    ['pass3','<b>Best 3 to pass</b> for the Charleston. Tap a tile to take it off your rack.'],
+    ['safe','<b>Safe to pass or discard</b>: tiles none of your top hands use.'],
+    ['call','<b>Call helper</b>: says whether to call the last discard, and why.'],
+    ['jx','<b>Joker swap</b>: tells you when you can trade a tile for a joker on another rack.'],
+    ['log','<b>Game log</b>: tap <i>I won with this hand</i> to track wins, points and the hands you make most.']]],
+  ['Settings and more',[
+    ['','<b>Settings</b> (the gear): <i>Simple</i>, <i>Everything</i>, or features one by one. <b>Bigger tiles</b> are there too.'],
+    ['','Scrolled down? <b>Pull the bar under the rack</b> to see the title and gear.'],
+    ['','<b>Works without internet</b> once opened, and <b>updates itself</b> when a new version or card is published.'],
+    ['','Works with <b>VoiceOver</b>: tiles are read by name.'],
+    ['','<b>Help and sharing</b> at the bottom of Settings: the how-to videos, a printable flyer, and <b>Share the app</b>.'],
+    ['guru','<b>Mahjong Guru</b>: double-tap the Guru on the lock screen.']]]]};
+const firstVisit=!store.get('mj.lastfile')&&!store.get('mj.hand')&&!store.get('mj.seennews');
+if(firstVisit)store.set('mj.seennews',NEWS.id);
+function showNews(force){if(!force&&store.get('mj.seennews')===NEWS.id){$('news').hidden=true;return}
+  $('news').innerHTML=`<div class="ntop"><h3 id="newstitle">What's new</h3><button type="button" class="cx" id="newsx" aria-label="Close What's new">✕</button></div><p class="nd">${NEWS.date} · ${NEWS.intro}</p>`
+    +NEWS.groups.map(([g,items])=>`<h4>${g}</h4><ul>${items.map(([k,t])=>`<li>${t}${k&&!F[k]?' <span class="off">(turn on in Settings)</span>':''}</li>`).join('')}</ul>`).join('')
+    +`<div class="cbar"><button type="button" id="newsok" class="primary">Got it</button></div>`;
+  $('news').hidden=false;const done=()=>{store.set('mj.seennews',NEWS.id);$('news').hidden=true};$('newsok').onclick=done;$('newsx').onclick=done}
+function tname(t){return /^\d[BCD]$/.test(t)?t[0]+' '+SN[t[1]]:HON[t][1]}
+
+/* ---------- card editor ---------- */
+function loadCard(txt){
+  card=parseCard(txt);
+  $('errs').innerHTML=card.errs.map(e=>`<li></li>`).join('');
+  [...$('errs').children].forEach((li,i)=>li.textContent=card.errs[i]);
+  $('cardmsg').innerHTML=`<span class="ok">${card.hands.length} hands loaded</span>`;
+  $('hcount').textContent=`(${card.hands.length} hands${card.errs.length?', '+card.errs.length+' with problems':''})`;
+  if(card.errs.length&&document.body.classList.contains('admin'))adminTab('hands');
+  renderResults();
+  if(typeof bFillSelects==='function'&&$('bsec'))bFillSelects();
+}
+/* ---------- mahjong_hands.json <-> text ---------- */
+function jsonToText(j){
+  if(!j||!Array.isArray(j.sections))throw Error('expected a "sections" list');
+  return j.sections.map((x,i)=>[x,i]).sort((a,b)=>(a[0].sectionorder??a[1]+1)-(b[0].sectionorder??b[1]+1)).map(([sec])=>['# '+(sec.name||'Section')+(sec.page!=null?' | page '+sec.page:''),...(sec.hands||[]).slice().sort((a,b)=>(a.row??1e9)-(b.row??1e9)).map(h=>{
+    if(!h.pattern)throw Error(`hand "${h.name||'?'}" has no pattern`);
+    const f=[h.name||'Hand',h.pattern,h.concealed?'C':'X',h.points||0];const d=String(h.description||'').replace(/\|/g,'/').trim();
+    if(d)f.push(d);
+    return f.join(' | ')})].join('\n')).join('\n\n');
+}
+function textToJson(txt){
+  const out={card:cardTitle,year:2026,sections:[]};let sec=null;
+  txt.split('\n').forEach(raw=>{const l=raw.trim();if(!l)return;
+    if(l.startsWith('#')){const hp=l.replace(/^#+/,'').split('|');const pg=/(\d+)/.exec(hp[1]||'');sec={name:hp[0].trim(),page:pg?+pg[1]:null,hands:[]};out.sections.push(sec);return}
+    const p=l.split('|').map(x=>x.trim());if(p.length<2)return;
+    if(!sec){sec={name:'Hands',hands:[]};out.sections.push(sec)}
+    const d=descOf(p);sec.hands.push({row:sec.hands.length+1,name:p[0],description:d,pattern:p[1],concealed:/^c/i.test(p[2]||''),points:parseInt(p[3])||0})});
+  if(adminHash)out.admin=adminHash;
+  if(defSet)out.settings=defSet;
+  let lastPage=1;out.sections=out.sections.map((x,i)=>{if(x.page!=null)lastPage=x.page;return{name:x.name,totalrows:x.hands.length,page:x.page??lastPage,sectionorder:i+1,hands:x.hands}});
+  return out;
+}
+let cardTitle='My card';
+/* Several cards (e.g. 2026 and 2027) are listed in mahjong_cards.json: {"default":file,"cards":[{"file","label"}]}. Without it there is one card. */
+const DEFAULT_FILE='mahjong_hands.json',REAL_DEFAULT='mahjong_'+'hands.json';
+let cardFile=DEFAULT_FILE,cardIndex=null;
+const repoName=f=>f===DEFAULT_FILE?REAL_DEFAULT:f, localName=f=>f===REAL_DEFAULT?DEFAULT_FILE:f;
+const cardLabel=f=>{const c=cardIndex&&cardIndex.cards.find(x=>x.file===repoName(f));return c?c.label+' card':''};
+async function useJson(j,src,fromRepo){
+  if(fromRepo)store.set('mj.filesig',fileSig(j));
+  if(j&&typeof j.admin==='string'){adminHash=j.admin;store.set('mj.adminhash',adminHash)}
+  if(j&&j.settings&&typeof j.settings==='object'){defSet=j.settings;store.set('mj.defset',JSON.stringify(defSet));if(typeof applyF==='function')applyF()}
+  if(j&&j.encrypted){const plain=await askUnlock(j,src);if(!plain){$('cardsrc').textContent=`${src} is locked. Reload the page to enter the password.`;return}
+    lockedMode=true;store.set('mj.locked',JSON.stringify(j));try{localStorage.removeItem('mj.card')}catch(e){}applyPlain(plain,src+' (locked)');return}
+  lockedMode=false;try{localStorage.removeItem('mj.locked')}catch(e){}applyPlain(j,src);
+}
+function saveText(txt,dirty=true){if(lockedMode)sess.set('mj.card',txt);else store.set('mj.card',txt);
+  if(dirty)(lockedMode?sess:store).set('mj.dirty','1');else{try{localStorage.removeItem('mj.dirty');sessionStorage.removeItem('mj.dirty')}catch(e){}}}
+const fileSig=j=>j&&j.encrypted?'e:'+j.encrypted.data:'p:'+JSON.stringify(j);
+function applyPlain(j,src){
+  const txt=jsonToText(j);cardTitle=j.card||cardTitle;
+  $('cardtxt').value=txt;saveText(txt,false);store.set('mj.title',cardTitle);
+  $('cardsrc').textContent=`${cardTitle} · from ${src}`;loadCard(txt);
+}
+async function loadDefault(fresh){
+  if(fresh===true||(fresh&&fresh.type==='click')){try{const j=await ghGetFile();if(j){await useJson(j.json,repoName(cardFile)+' on GitHub',true);return}}catch(e){}}
+  try{const r=await fetch(cardFile,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);await useJson(await r.json(),cardFile,true)}
+  catch(e){$('cardsrc').textContent=`Couldn't read ${cardFile} (${e.message}). Check your connection and reload the page.`}
+}
+$('save').onclick=()=>{saveText($('cardtxt').value);$('cardsrc').textContent=lockedMode?`${cardTitle} · edited for this session only (locked card)`:`${cardTitle} · edited on this phone`;loadCard($('cardtxt').value)};
+$('reset').onclick=loadDefault;
+$('jsonfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+  try{await useJson(JSON.parse(await f.text()),f.name)}catch(err){$('cardmsg').textContent=`Couldn't use ${f.name}: ${err.message}`}e.target.value=''};
+$('copyjson').onclick=async()=>{const js=JSON.stringify(textToJson($('cardtxt').value),null,2);
+  try{await navigator.clipboard.writeText(js);$('cardmsg').innerHTML='<span class="ok">Copied. Paste it into a mahjong_hands.json file.</span>'}
+  catch(e){$('cardmsg').textContent='Copy was blocked here. Select the text in the box instead.'}};
+
+/* ---------- tile input ---------- */
+const act=(e,fn)=>{const t=e.target.closest('.t');if(t&&!t.hasAttribute('disabled'))fn(t)};
+const snap=()=>history.push({h:hand.slice(),d:dead.slice(),x:jx.slice(),l:lastDisc});
+function setDisc(t){lastDisc=t;store.set('mj.lastdisc',t)}
+const addT=t=>{snap();const v=t.dataset.t;if(mode==='dead'){dead.push(v);setDisc(v)}else if(mode==='jx')jx.push(v);else hand.push(v);renderRack()};
+const remX=t=>{snap();jx.splice(+t.dataset.i,1);renderRack()};
+const remT=t=>{snap();hand.splice(+t.dataset.i,1);renderRack()};
+const remD=t=>{snap();dead.splice(+t.dataset.i,1);renderRack()};
+$('picker').addEventListener('click',e=>act(e,addT));
+$('rack').addEventListener('click',e=>act(e,remT));
+$('dead').addEventListener('click',e=>act(e,remD));
+$('jx').addEventListener('click',e=>act(e,remX));
+[['picker',addT],['rack',remT],['dead',remD],['jx',remX]].forEach(([id,fn])=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act(e,fn)}}));
+$('undo').onclick=()=>{if(history.length){const x=history.pop();hand=x.h;dead=x.d;jx=x.x||[];setDisc(x.l||'');renderRack()}};
+$('clear').onclick=()=>{if(hand.length){snap();hand=[];renderRack()}};
+$('dclear').onclick=()=>{if(dead.length){snap();dead=[];setDisc('');renderRack()}};
+$('jclear').onclick=()=>{if(jx.length){snap();jx=[];renderRack()}};
+const HINT={rack:'Tap a tile on the rack to take it back.',dead:'Tap each tile as another player discards or exposes it. The last one you tap is treated as the current discard. Tap a dead tile above to take it back.',jx:'When another player exposes a group with a joker in it, tap the tile that joker stands for. If you hold that tile, the app tells you to swap it for the joker.'};
+function setMode(m){mode=m;[['mrack','rack'],['mdead','dead'],['mjx','jx']].forEach(([id,v])=>{$(id).classList.toggle('on',v===m);$(id).setAttribute('aria-pressed',String(v===m))});
+  $('phint').textContent=HINT[m];renderRack()}
+$('mrack').onclick=()=>setMode('rack');$('mdead').onclick=()=>setMode('dead');$('mjx').onclick=()=>setMode('jx');
+$('newgame').onclick=()=>{if(!hand.length&&!dead.length&&!jx.length&&!store.get('mj.pin'))return;snap();hand=[];dead=[];jx=[];setDisc('');store.set('mj.pin','');setMode('rack');
+  $('phint').textContent='New game started. Undo brings back the last game.'};
+const WALL=ORDER.flatMap(t=>Array(maxOf(t)).fill(t));
+/* ---------- share the app (Settings > Help and sharing) ---------- */
+$('shareapp').onclick=async()=>{const url='https://apexfoundryworks.com/mahjong/',m=$('sharemsg');m.textContent='';
+  try{if(navigator.share){await navigator.share({title:'Mahjong Hand Finder',text:'Tap in your mahjong tiles and see the best hands on the card.',url});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(url);m.textContent='Link copied. Paste it in a message to share the app.'}catch(e){m.textContent='Share this link: '+url}};
+/* ---------- share a hand: a link with the rack (and dead tiles) after # ---------- */
+function handLink(){let u=location.origin+location.pathname+'#hand='+hand.join('.');if(F.dead&&dead.length)u+='&dead='+dead.join('.');return u}
+$('share').onclick=async()=>{if(!hand.length){$('phint').textContent='Add your tiles first, then tap Share hand.';return}
+  const url=handLink(),text=`My mahjong hand (${hand.length} tiles) in MJ Finder`;
+  try{if(navigator.share){await navigator.share({title:'My mahjong hand',text,url});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(url);$('phint').textContent='Link copied. Paste it in a message to share your hand.'}catch(e){$('phint').textContent='Copy this link: '+url}};
+function openShared(){const m=/^#hand=([^&]*)(?:&dead=([^&]*))?/.exec(location.hash);if(!m)return;
+  const read=v=>(v||'').split('.').filter(t=>ORDER.includes(t));const h=read(m[1]).slice(0,14),d=read(m[2]).filter(t=>t!=='J');
+  const ok=a=>Object.entries(counts(a)).every(([t,n])=>n<=maxOf(t));
+  try{window.history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  if(!h.length||!ok(h)||!ok(h.concat(d)))return;snap();hand=h;dead=d;jx=[];setDisc('');setMode('rack');
+  $('phint').textContent=`Opened a shared hand (${h.length} tiles). Undo brings back your own tiles.`}
+addEventListener('hashchange',openShared);
+$('deal').onclick=()=>{snap();const w=WALL.slice();for(let i=w.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[w[i],w[j]]=[w[j],w[i]]}
+  hand=w.slice(0,14);dead=[];jx=[];setDisc('');store.set('mj.pin','');setMode('rack');$('phint').textContent='Practice hand dealt (14 tiles, as East). Pass 3 using Best 3 to pass, or tap Deal again for a new one.'};
+/* ---------- settings: which features are on ---------- */
+const FEATS=[['Display',[['big','Bigger tiles and text','5 tiles per row in the picker, larger results'],['conc','Hide concealed (C) hands option','A checkbox above the results, for after you\'ve exposed tiles']]],
+  ['Charleston',[['pass3','Best 3 to pass','Suggests the 3 tiles your top hands need least'],['safe','Safe to pass or discard','Tiles none of your top 3 hands use']]],
+  ['During play',[['need','Still need','Lists the exact tiles each hand is missing'],['chance','Rank by real chances','Hands needing tiles that are nearly gone rank lower'],['pin','Pin a target hand','Keeps your chosen hand at the top'],
+    ['dead','Dead tiles','Mark discards and exposures; hands that can\'t be made are marked Dead'],['call','Call helper','Says whether to call the last discard (needs Dead tiles)'],['jx','Their jokers and joker swap','Tells you when you can swap a tile for a joker on another rack']]],
+  ['Extras',[['share','Share hand','A button that sends a link to your rack'],['log','Game log','Save your wins and see the hands you make most'],['deal','Deal a practice hand','A button that deals 14 random tiles'],['guru','Mahjong Guru sound','Double-tap the Guru on the lock screen']]]];
+const FKEYS=FEATS.flatMap(g=>g[1].map(f=>f[0])),ALL=Object.fromEntries(FKEYS.map(k=>[k,k!=='big']));
+const SIMPLE=Object.fromEntries(FKEYS.map(k=>[k,['need','conc','guru'].includes(k)]));
+const NEEDS={call:'dead'};
+let defSet=null;try{defSet=JSON.parse(store.get('mj.defset')||'null')}catch(e){}
+function ownSet(){try{return JSON.parse(store.get('mj.settings')||'null')}catch(e){return null}}
+const presetOf=o=>o&&o.preset==='simple'?SIMPLE:ALL;
+const baseSet=()=>Object.fromEntries(FKEYS.map(k=>[k,defSet&&k in defSet?!!defSet[k]:presetOf(defSet)[k]]));
+function curSet(){const o=ownSet()||{},b=o.preset?presetOf(o):baseSet();const c=Object.fromEntries(FKEYS.map(k=>[k,k in o?!!o[k]:b[k]]));c.big=store.get('mj.big')==='1';return c}
+let F=curSet();
+function applyF(){F=curSet();FKEYS.forEach(k=>document.body.classList.toggle('f-no-'+k,!F[k]));document.body.classList.toggle('big',F.big);tileMeasured=false;
+  if(!F.conc&&$('hidec').checked){$('hidec').checked=false}
+  if((mode==='dead'&&!F.dead)||(mode==='jx'&&!F.jx))setMode('rack');else renderRack()}
+function setF(next,changed){Object.entries(NEEDS).forEach(([k,need])=>{if(next[k]&&!next[need]){if(changed===need)next[k]=false;else next[need]=true}});
+  store.set('mj.big',next.big?'1':'0');const b=baseSet(),mine={};FKEYS.forEach(k=>{if(k!=='big')mine[k]=!!next[k]});
+  if(same(mine,SIMPLE))mine.preset='simple';else if(same(mine,ALL))mine.preset='all';
+  if(FKEYS.some(k=>k!=='big'&&mine[k]!==b[k]))store.set('mj.settings',JSON.stringify(mine));else try{localStorage.removeItem('mj.settings')}catch(e){}
+  applyF();drawSet()}
+const same=(a,b)=>FKEYS.every(k=>k==='big'||!!a[k]===!!b[k]);
+let setTab=0;
+function drawSet(){const c=curSet();
+  const on=g=>g[1].filter(([k])=>c[k]).length;
+  $('setlist').innerHTML=`<div class="stabs" role="tablist" aria-label="Setting groups">${FEATS.map((g,i)=>`<button type="button" role="tab" id="stab${i}" class="stab" aria-selected="${i===setTab}" aria-controls="spanel" tabindex="${i===setTab?0:-1}" data-i="${i}">${g[0]}<span class="cnt">${on(g)}/${g[1].length}</span></button>`).join('')}</div>`
+    +`<div role="tabpanel" id="spanel" aria-labelledby="stab${setTab}">`+FEATS[setTab][1].map(([k,t,d])=>`<label class="sw"><span><b>${t}</b><small>${d}</small></span><input type="checkbox" role="switch" data-f="${k}" ${c[k]?'checked':''}></label>`).join('')+'</div>';
+  $('psimple').setAttribute('aria-pressed',String(same(c,SIMPLE)));$('pall').setAttribute('aria-pressed',String(same(c,ALL)));
+  const own=!!ownSet();$('setreset').hidden=!own;
+  $('setsrc').textContent=own?'You changed these on this phone.':defSet?'These are the starting settings from the card.':'Everything is on (the standard setup).';
+  $('setdef').textContent=defSet?'Players start with: '+(same(defSet,SIMPLE)?'Simple':same({...ALL,...defSet},ALL)?'Everything':'a custom set')+'.':'Players start with Everything (no starting settings saved in the card yet).'}
+$('setlist').addEventListener('click',e=>{const t=e.target.closest('.stab');if(!t)return;setTab=+t.dataset.i;drawSet();$('stab'+setTab).focus()});
+$('setlist').addEventListener('keydown',e=>{if(!e.target.closest('.stab'))return;const n=FEATS.length;let i=setTab;
+  if(e.key==='ArrowRight')i=(i+1)%n;else if(e.key==='ArrowLeft')i=(i+n-1)%n;else if(e.key==='Home')i=0;else if(e.key==='End')i=n-1;else return;
+  e.preventDefault();setTab=i;drawSet();$('stab'+i).focus()});
+$('setlist').addEventListener('change',e=>{const i=e.target.closest('input[data-f]');if(!i)return;setF({...curSet(),[i.dataset.f]:i.checked},i.dataset.f)});
+$('psimple').onclick=()=>setF({...SIMPLE,big:F.big});$('pall').onclick=()=>setF({...ALL,big:F.big});
+$('setreset').onclick=()=>{try{localStorage.removeItem('mj.settings')}catch(e){}applyF();drawSet()};
+$('setmkdef').onclick=()=>{const c=curSet();delete c.big;if(same(c,SIMPLE))c.preset='simple';else if(same(c,ALL))c.preset='all';defSet=c;store.set('mj.defset',JSON.stringify(c));saveText($('cardtxt').value,true);drawSet();
+  $('setmsg').className='bmsg ok';$('setmsg').textContent='Saved for the card. Publish the card (Admin → Publish tab) to send these to players.'};
+let setOpener=null;
+function openSet(){setOpener=document.activeElement;drawSet();$('setmsg').textContent='';$('setdlg').hidden=false;document.body.style.overflow='hidden';$('setclose').focus()}
+function closeSet(){$('setdlg').hidden=true;document.body.style.overflow='';if(setOpener)setOpener.focus()}
+{let taps=0,timer=0;$('setbtn').onclick=()=>{taps++;clearTimeout(timer);
+  if(taps>=5){taps=0;adminSignIn();return}
+  timer=setTimeout(()=>{taps=0;openSet()},taps===1?350:600)}}$('setclose').onclick=closeSet;
+$('setdlg').addEventListener('click',e=>{if(e.target===$('setdlg'))closeSet()});
+document.addEventListener('keydown',e=>{if($('setdlg').hidden)return;if(e.key==='Escape'){closeSet();return}
+  if(e.key==='Tab'){const f=[...$('setdlg').querySelectorAll('button,input,select,[tabindex="0"]')].filter(x=>!x.disabled&&x.offsetParent!==null);if(!f.length)return;
+    const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
+applyF();drawLog();openShared();showNews();
+$('setnews').onclick=()=>{closeSet();showNews(true);setTimeout(()=>{const y=$('news').getBoundingClientRect().top+scrollY-document.querySelector('.dock').offsetHeight-8;scrollTo({top:Math.max(0,y)});$('newsok').focus({preventScroll:true})},50)};
+$('hidec').checked=store.get('mj.hidec')==='1';$('hidec').onchange=()=>{store.set('mj.hidec',$('hidec').checked?'1':'0');renderResults()};
+
+
+/* ---------- full card viewer popup ---------- */
+let blurOn=true;
+let lastRanked=[];
+function openView(r){
+  const h=r.h,rk=new Map();lastRanked.slice(0,3).forEach((x,i)=>rk.set(x.h,{n:i+1,miss:x.s.miss}));
+  if(!rk.has(h)){const i=lastRanked.indexOf(r);rk.set(h,{n:i+1,miss:r.s.miss})}
+  const badge=x=>{const b=rk.get(x);return b?`<span class="rk r${Math.min(b.n,4)}"><b>${b.n}</b><small>${b.miss===0?'Mahjong!':b.miss+' away'}</small></span>`:''};const pages=[...new Set(card.secs.map(x=>x.page))].sort((a,b)=>a-b);
+  $('mpages').innerHTML=pages.map(pn=>{let firstDone=false;return `<div class="pgc"><div class="pgno">Page ${pn}</div><section class="pg" data-p="${pn}">${
+    card.secs.map((sc,si)=>[sc,si]).filter(([sc])=>sc.page===pn).map(([sc,si])=>{
+      const rows=card.hands.filter(x=>x.si===si).sort((a,b)=>a.row-b.row);if(!rows.length)return'';
+      const first=!firstDone;firstDone=true;
+      return (first?`<h3 class="hv"><span></span><span>${esc(sc.name)}</span><span class="vl">VALUES</span></h3>`:`<h3>${esc(sc.name)}</h3>`)+rows.map(x=>`<div class="srow ${rk.has(x)?'on':'off'} ${x===h?'cur':''}">${badge(x)}${cardLine(x)}</div>`).join('')}).join('')}<div class="fade"></div></section></div>`}).join('');
+  setBlur(true);
+  $('modal').hidden=false;document.body.style.overflow='hidden';
+  const on=$('mpages').querySelector('.srow.cur'),pg=on&&on.closest('.pg'),box=$('mpages');
+  if(pg){box.scrollLeft=pg.parentElement.offsetLeft-box.offsetLeft;pg.scrollTop=on.offsetTop-pg.offsetTop-pg.clientHeight/2+on.offsetHeight/2}
+  fitNote();pageNum();moreState();$('mclose').focus();
+}
+function fitNote(){const n=document.querySelector('.cnote');let f=14;n.style.fontSize=f+'px';while(n.scrollWidth>n.clientWidth&&f>7){f-=.5;n.style.fontSize=f+'px'}}
+addEventListener('resize',()=>{if(!$('modal').hidden)fitNote()});
+function setBlur(v){blurOn=v;$('mcard').classList.toggle('blur',v);$('mblur').textContent=v?'Show all rows':'Blur other rows';$('mblur').setAttribute('aria-pressed',String(!v))}
+function pageNum(){const b=$('mpages'),n=b.children.length,i=Math.round(b.scrollLeft/(b.clientWidth+14));$('pnum').textContent=n?`Page ${Math.min(n,i+1)} of ${n}`:'';$('pprev').disabled=i<=0;$('pnext').disabled=i>=n-1}
+function goPage(d){const b=$('mpages');const i=Math.round(b.scrollLeft/(b.clientWidth+14))+d;const t=b.children[i];if(t)b.scrollTo({left:t.offsetLeft-b.offsetLeft,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+$('mpages').addEventListener('scroll',()=>requestAnimationFrame(pageNum));
+$('pprev').onclick=()=>goPage(-1);$('pnext').onclick=()=>goPage(1);
+function moreState(){$('mpages').querySelectorAll('.pg').forEach(p=>p.classList.toggle('more',p.scrollTop+p.clientHeight<p.scrollHeight-6))}
+$('mpages').addEventListener('scroll',()=>requestAnimationFrame(moreState),true);
+addEventListener('resize',()=>{if(!$('modal').hidden)moreState()});
+$('mblur').onclick=()=>setBlur(!blurOn);
+$('mpages').addEventListener('click',e=>{const r=e.target.closest('.srow');const was=r&&r.classList.contains('tip');$('mpages').querySelectorAll('.srow.tip').forEach(x=>x.classList.remove('tip'));if(r&&!was)r.classList.add('tip')});
+document.addEventListener('keydown',e=>{if($('modal').hidden)return;if(e.key==='ArrowLeft')goPage(-1);if(e.key==='ArrowRight')goPage(1)});
+function closeView(){$('modal').hidden=true;document.body.style.overflow=''}
+$('mclose').onclick=closeView;
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeView()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden)closeView()});
+
+
+/* ---------- password-locked JSON (AES-GCM, key from PBKDF2-SHA256) ---------- */
+const sess={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}};
+let lockedMode=false,adminHash=store.get('mj.adminhash')||'';
+const b64=u=>{u=new Uint8Array(u);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
+const ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function keyFrom(pw,salt,iter){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function lockJson(obj,pw){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),iter=250000;
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await keyFrom(pw,salt,iter),new TextEncoder().encode(JSON.stringify(obj)));
+  return{locked:true,...(adminHash?{admin:adminHash}:{}),...(defSet?{settings:defSet}:{}),encrypted:{v:1,alg:'AES-GCM',kdf:'PBKDF2-SHA256',iter,salt:b64(salt),iv:b64(iv),data:b64(ct)}}}
+async function unlockJson(j,pw){const e=j.encrypted;const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(e.iv)},await keyFrom(pw,ub64(e.salt),e.iter||250000),ub64(e.data));return JSON.parse(new TextDecoder().decode(pt))}
+let lockResolve=null,lockMode='';
+function lockDlg(mode,src){
+  lockMode=mode;$('lerr').textContent='';$('lpw').value='';$('lpw2').value='';$('lform').hidden=false;$('ldone').hidden=true;
+  const M={unlock:['This App is Locked',`You won't be asked again until you close this browser.`,'Unlock'],
+    lock:['Lock with a password','This makes a locked copy of your hands. Nobody can read it, even in a text editor, without the password. There is no way to recover a forgotten password.','Lock'],
+    admin:['Administrator','Enter the admin password to show the card editor.','Sign in'],
+    adminset:['Set admin password',adminHash?'Choose a new admin password.':'No admin password is set yet. Choose one. It is saved into your card file when you use Copy as JSON or Lock, so it works everywhere you share that file.','Save password']}[mode];
+  $('ltitle').textContent=M[0];$('lhint').textContent=M[1];$('lgo').textContent=M[2];
+  $('lpw2row').hidden=!(mode==='lock'||mode==='adminset');$('lhint').style.textAlign=mode==='unlock'?'center':'';$('lhelp').hidden=mode!=='unlock';$('lguru').hidden=mode!=='unlock';
+  $('lock').hidden=false;document.body.style.overflow='hidden';lcheck();setTimeout(()=>$('lpw').focus(),50);
+}
+function closeLock(v){$('lock').hidden=true;document.body.style.overflow='';
+  if(lockMode==='unlock'){$('lockcover').hidden=!!v;if(!v)document.body.style.overflow='hidden'}
+  if(lockResolve){const r=lockResolve;lockResolve=null;r(v)}}
+let pendingLocked=null,lastLockedSrc='';
+$('lcunlock').onclick=()=>{const j=pendingLocked,src=lastLockedSrc;if(!j)return;
+  askUnlock(j,src).then(p=>{if(!p)return;lockedMode=true;store.set('mj.locked',JSON.stringify(j));try{localStorage.removeItem('mj.card')}catch(e){}applyPlain(p,src+' (locked)')})};
+function askUnlock(j,src){if(!crypto.subtle){$('cardsrc').textContent='This page must be opened from an https address to unlock the card.';return Promise.resolve(null)}
+  pendingLocked=j;lastLockedSrc=src;lockDlg('unlock',src);return new Promise(r=>lockResolve=r)}
+$('lform').onsubmit=async e=>{e.preventDefault();if($('lgo').disabled)return;const pw=$('lpw').value;if(!pw){$('lerr').textContent='Enter a password.';return}
+  const goTxt=$('lgo').textContent;$('lgo').disabled=true;$('lerr').textContent='';$('lgo').textContent={unlock:'Unlocking…',lock:'Locking…',admin:'Checking…',adminset:'Saving…'}[lockMode];
+  try{
+    if(lockMode==='admin'){if(await checkPw(pw,adminHash)){setAdmin(true);closeLock(true)}else $('lerr').textContent='That password is not right.';return}
+    if(lockMode==='adminset'){adminHash=await makePw(pw);store.set('mj.adminhash',adminHash);setAdmin(true);closeLock(true);
+      $('cardmsg').innerHTML='<span class="ok">Admin password saved on this device. Publish the card (Publish tab) so it applies everywhere.</span>';return}
+    if(lockMode==='unlock'){let plain;try{plain=await unlockJson(pendingLocked,pw)}catch(err){$('lerr').textContent='That password is not right.';return}closeLock(plain)}
+    else{if(pw.length<6){$('lerr').textContent='Use at least 6 characters.';return}if(pw!==$('lpw2').value){$('lerr').textContent='The two passwords don\'t match.';return}
+      const locked=await lockJson(textToJson($('cardtxt').value),pw);$('lout').value=JSON.stringify(locked,null,2);
+      $('lform').hidden=true;$('ldone').hidden=false;$('ldmsg').textContent='Locked. Save this as mahjong_hands.json and share it with the password.';}
+  }finally{$('lgo').textContent=goTxt;lcheck()}};
+function lcheck(){const a=$('lpw').value,b=$('lpw2').value,m=$('lmatch');m.className='';
+  if(lockMode==='unlock'||lockMode==='admin'){m.textContent='';$('lgo').disabled=!a;return}
+  let ok=false;if(!a&&!b)m.textContent='';else if(a.length<6)m.textContent='At least 6 characters';else if(!b)m.textContent='Type the password again';else if(a!==b)m.textContent='Passwords don\'t match yet';else{m.textContent='✓ Passwords match';m.className='ok';ok=true}
+  $('lgo').disabled=!ok}
+$('lpw').addEventListener('input',()=>{$('lerr').textContent='';lcheck()});$('lpw2').addEventListener('input',()=>{$('lerr').textContent='';lcheck()});
+$('lclose').onclick=()=>closeLock(null);
+$('lcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('lout').value);$('ldmsg').textContent='Copied. Paste it into mahjong_hands.json.'}catch(e){$('lout').select();$('ldmsg').textContent='Copy was blocked here. The text is selected so you can copy it.'}};
+$('ldl').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('lout').value],{type:'application/json'}));a.download='mahjong_hands.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}catch(e){$('ldmsg').textContent='Download is blocked here. Use Copy instead.'}};
+$('lockbtn').onclick=()=>lockDlg('lock');
+
+/* ---------- GitHub publish, backups and restore (admin; token kept only in this browser) ---------- */
+const GH={owner:'apexfoundryworks',repo:'platform',dir:'mahjong',get file(){return repoName(cardFile)},branch:'main'};
+const ghTok=()=>store.get('mj.ghtoken')||'';
+const ghUrl=path=>`https://api.github.com/repos/${GH.owner}/${GH.repo}/contents/${path}`;
+async function ghApi(path,opt={}){const h={Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};if(ghTok())h.Authorization='Bearer '+ghTok();
+  const r=await fetch(ghUrl(path)+(opt.method?'':`?ref=${GH.branch}&t=${Date.now()}`),{cache:'no-store',...opt,headers:{...h,...(opt.headers||{})}});
+  if(!r.ok){const e=Error({401:'GitHub did not accept the token. It may have expired; paste a new one.',403:'The token is not allowed to change apexfoundryworks/platform. Check it has Contents: Read and write.',404:'GitHub could not find that file, or the token cannot see the repo.',409:'GitHub was busy with another change. Try again.',422:'GitHub rejected the upload. Try again.'}[r.status]||('GitHub error '+r.status));e.status=r.status;throw e}
+  return r.json()}
+const txt64=t=>b64(new TextEncoder().encode(t)),un64=s=>new TextDecoder().decode(ub64(s.replace(/\s/g,'')));
+async function ghGetFile(){const f=await ghApi(`${GH.dir}/${GH.file}`);return{sha:f.sha,b64:f.content.replace(/\s/g,''),json:JSON.parse(un64(f.content))}}
+const ghPut=(path,content64,msg,sha)=>ghApi(path,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg,content:content64,branch:GH.branch,...(sha?{sha}:{})})});
+const ghStamp=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return`${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}`};
+const BKRE=/^(mahjong_hands(?:_\d{4})?)_(\d{8}-\d{6})\.json$/;
+async function ghBackup(cur,why,file=GH.file){const name=`${file.replace(/\.json$/,'')}_${ghStamp()}.json`;await ghPut(`${GH.dir}/backups/${name}`,cur.b64,`mahjong: backup before ${why}`);return name}
+async function ghPrune(keep=20){try{const all=(await ghApi(`${GH.dir}/backups`)).filter(f=>BKRE.test(f.name)).sort((a,b)=>b.name.localeCompare(a.name)),seen={};
+  const old=all.filter(f=>{const st=f.name.match(BKRE)[1];seen[st]=(seen[st]||0)+1;return seen[st]>keep});
+  for(const f of old)await ghApi(f.path,{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:`mahjong: remove old backup ${f.name}`,sha:f.sha,branch:GH.branch})})}catch(e){}}
+function ghDiff(oldJ,newJ){const key=(sn,h)=>[sn,h.pattern,h.concealed?'C':'X',h.points,h.description||''].join('|');
+  const bag=j=>{const m=new Map();(j.sections||[]).forEach(sc=>(sc.hands||[]).forEach(h=>{const k=key(sc.name,h);m.set(k,(m.get(k)||[]).concat(sc.name))}));return m};
+  const a=bag(oldJ),b=bag(newJ),add=[],rem=[];
+  b.forEach((v,k)=>{const n=v.length-((a.get(k)||[]).length);for(let i=0;i<n;i++)add.push(v[0])});
+  a.forEach((v,k)=>{const n=v.length-((b.get(k)||[]).length);for(let i=0;i<n;i++)rem.push(v[0])});
+  const pg=j=>Object.fromEntries((j.sections||[]).map(x=>[x.name,x.page])),po=pg(oldJ),pn=pg(newJ);
+  const moved=Object.keys(pn).filter(k=>k in po&&po[k]!==pn[k]).map(k=>`${k} moved to page ${pn[k]}`);
+  const newSecs=Object.keys(pn).filter(k=>!(k in po)),goneSecs=Object.keys(po).filter(k=>!(k in pn));
+  const list=x=>{const c={};x.forEach(n=>c[n]=(c[n]||0)+1);return Object.entries(c).map(([n,k])=>k>1?`${n} ×${k}`:n).join(', ')};
+  const parts=[];if(add.length)parts.push(`${add.length} hand${add.length>1?'s':''} added or changed (${list(add)})`);if(rem.length)parts.push(`${rem.length} old version${rem.length>1?'s':''} removed (${list(rem)})`);
+  if(newSecs.length)parts.push(`new section${newSecs.length>1?'s':''}: ${newSecs.join(', ')}`);if(goneSecs.length)parts.push(`section${goneSecs.length>1?'s':''} gone: ${goneSecs.join(', ')}`);parts.push(...moved);
+  if(JSON.stringify(oldJ.settings||null)!==JSON.stringify(newJ.settings||null))parts.push('players\' starting settings changed');
+  return parts}
+function ghCardsInfo(){const cs=cardIndex?cardIndex.cards:[{file:REAL_DEFAULT,label:'Current'}],def=cardIndex?cardIndex.default:REAL_DEFAULT;
+  $('ghcards').innerHTML=cs.map(c=>`<b>${esc(c.label)}</b> <code>${esc(c.file)}</code>${c.file===def?' · players\' default':''}${c.file===repoName(cardFile)?' · open now':''}`).join('<br>');
+  $('ghdefault').hidden=!cardIndex||cardIndex.cards.length<2||cardIndex.default===repoName(cardFile)}
+async function ghIndex(){try{const f=await ghApi(`${GH.dir}/mahjong_cards.json`);return{sha:f.sha,json:JSON.parse(un64(f.content))}}catch(e){if(e.status===404)return null;throw e}}
+function ghShow(){const t=!!ghTok();$('ghsetup').hidden=t;$('ghready').hidden=!t;document.querySelectorAll('#admin .gh').forEach(g=>g.classList.toggle('on',t))}
+ghShow();
+$('ghsave').onclick=()=>{const t=$('ghtok').value.trim();if(!/^(github_pat_|ghp_)\w{20,}/.test(t)){$('ghtok').focus();$('cardmsg').textContent='That does not look like a GitHub token. It starts with github_pat_.';return}
+  store.set('mj.ghtoken',t);$('ghtok').value='';$('cardmsg').textContent='';ghShow()};
+$('ghdefault').onclick=async()=>{const b=$('ghdefault');b.disabled=true;
+  try{const ix=await ghIndex();if(!ix)throw Error('There is only one card.');ix.json.default=repoName(cardFile);
+    await ghPut(`${GH.dir}/mahjong_cards.json`,txt64(JSON.stringify(ix.json,null,2)+'\n'),`mahjong: make ${repoName(cardFile)} the default card`,ix.sha);cardIndex=ix.json;ghCardsInfo();
+    ghSay('ghcmsg',`Players now get the ${cardLabel(cardFile)} by default (within about a minute). Anyone who picked a card keeps their pick.`,true)}
+  catch(e){ghSay('ghcmsg',e.message,false)}finally{b.disabled=false}};
+$('ghnew').onclick=async()=>{const b=$('ghnew'),yr=$('ghyear').value.trim(),pw=$('ghcpw').value||$('ghpw').value;if(b.disabled)return;
+  if(!/^20\d\d$/.test(yr))return ghSay('ghcmsg','Type a year like 2027.',false);
+  if(pw.length<6)return ghSay('ghcmsg','Type the card password first.',false);
+  const file=`mahjong_hands_${yr}.json`;b.disabled=true;
+  try{ghSay('ghcmsg','Checking…');const ix=await ghIndex(),cur=await ghGetFile();let old=cur.json;
+    if(cur.json.encrypted){try{old=await unlockJson(cur.json,pw)}catch(e){throw Error('That is not the card password. The new card uses the same password, so type the current one.')}}
+    const idx=ix?ix.json:{default:REAL_DEFAULT,cards:[{file:REAL_DEFAULT,label:String(old.year||'Current')}]};
+    if(idx.cards.some(c=>c.file===file||c.label===yr))throw Error(`There is already a ${yr} card.`);
+    const plain=textToJson($('cardtxt').value);plain.year=+yr;if(plain.card)plain.card=String(plain.card).replace(/20\d\d/,yr);
+    ghSay('ghcmsg','Creating the new card…');await ghPut(`${GH.dir}/${file}`,txt64(JSON.stringify(await lockJson(plain,pw),null,2)+'\n'),`mahjong: start the ${yr} card`);
+    idx.cards.push({file,label:yr});await ghPut(`${GH.dir}/mahjong_cards.json`,txt64(JSON.stringify(idx,null,2)+'\n'),`mahjong: add the ${yr} card to the card list`,ix?ix.sha:undefined);
+    ghSay('ghcmsg',`Created the ${yr} card as a copy of these hands. Switching to it now: edit it and publish. Players keep the default card until you make ${yr} the default.`,true);
+    store.set('mj.cardfile',file);setTimeout(()=>location.reload(),2500)}
+  catch(e){ghSay('ghcmsg',e.message||String(e),false)}finally{b.disabled=false}};
+$('ghforget').onclick=()=>{try{localStorage.removeItem('mj.ghtoken')}catch(e){}$('ghmsg').textContent='';ghShow()};
+let ghNewPw=false,ghArm='';
+$('cardtxt').addEventListener('input',()=>ghDisarm());$('ghpw2').addEventListener('input',()=>ghDisarm());
+function ghDisarm(){if(ghArm){ghArm='';$('ghpub').textContent='Publish to GitHub'}}
+$('ghpw').addEventListener('input',()=>{ghNewPw=false;ghDisarm();$('ghpw2row').hidden=true;$('ghmsg').textContent='';$('ghmsg').className='bmsg'});
+function ghSay(id,t,ok){$(id).textContent=t;$(id).className='bmsg '+(ok===true?'ok':ok===false?'err':'')}
+$('ghpub').onclick=async()=>{const btn=$('ghpub');if(btn.disabled)return;const pw=$('ghpw').value;
+  const plain=textToJson($('cardtxt').value),n=plain.sections.reduce((a,x)=>a+x.hands.length,0);
+  if(!n)return ghSay('ghmsg','There are no hands to publish.',false);
+  if(card.errs&&card.errs.length)return ghSay('ghmsg',`Fix the ${card.errs.length} problem${card.errs.length>1?'s':''} listed above first, then tap Save card.`,false);
+  if(pw.length<6)return ghSay('ghmsg','Enter the card password (at least 6 characters).',false);
+  const armKey=JSON.stringify([$('cardtxt').value,pw,ghNewPw]),confirmed=ghArm===armKey;
+  btn.disabled=true;let label=btn.textContent;btn.textContent=confirmed?'Publishing…':'Checking…';
+  try{ghSay('ghmsg','Reading the current file on GitHub…');const cur=await ghGetFile();let old=cur.json.encrypted?null:cur.json;
+    if(cur.json.encrypted&&!ghNewPw){let ok=true;try{old=await unlockJson(cur.json,pw)}catch(e){ok=false}
+      if(!ok){ghNewPw=true;$('ghpw2row').hidden=false;$('ghpw2').value='';$('ghpw2').focus();return ghSay('ghmsg','That is not the password of the file on GitHub. To use it as a NEW card password, type it again below and tap Publish. Players will need the new password.',false)}}
+    if(ghNewPw&&$('ghpw2').value!==pw)return ghSay('ghmsg','The two passwords don\'t match.',false);
+    if(!confirmed){const parts=old?ghDiff(old,plain):null;ghArm=armKey;label='Confirm publish';
+      return ghSay('ghmsg',`Ready to publish ${n} hands. `+(parts===null?'The file on GitHub uses a different password, so the changes can\'t be listed. ':parts.length?`Changes from the GitHub version: ${parts.join('; ')}. `:'No changes from the GitHub version. ')+'Tap Confirm publish to send it.')}
+    ghArm='';label='Publish to GitHub';
+    ghSay('ghmsg','Saving a backup of the old file…');const bk=await ghBackup(cur,'publish');
+    ghSay('ghmsg','Locking and uploading your hands…');const locked=await lockJson(plain,pw);
+    await ghPut(`${GH.dir}/${GH.file}`,txt64(JSON.stringify(locked,null,2)+'\n'),`mahjong: publish ${n} hands from the app`,cur.sha);
+    lockedMode=true;store.set('mj.locked',JSON.stringify(locked));store.set('mj.filesig',fileSig(locked));try{localStorage.removeItem('mj.card')}catch(e){}saveText($('cardtxt').value,false);$('ghpw').value='';$('ghpw2').value='';$('ghpw2row').hidden=true;ghNewPw=false;
+    ghSay('ghmsg',`Published ${n} hands. Players get them within about a minute. Old file saved as backups/${bk}.`,true);ghPrune();
+  }catch(e){ghSay('ghmsg',e.message||String(e),false)}
+  finally{btn.disabled=false;btn.textContent=label}};
+let ghRestArm=false;
+$('ghlist').onclick=async()=>{ghSay('ghrmsg','Loading backups…');$('ghrest').disabled=true;ghRestArm=false;
+  try{let l=[];try{l=await ghApi(`${GH.dir}/backups`)}catch(e){if(e.status!==404)throw e}
+    l=(Array.isArray(l)?l:[]).filter(f=>BKRE.test(f.name)).sort((a,b)=>b.name.match(BKRE)[2].localeCompare(a.name.match(BKRE)[2]));
+    if(!l.length){$('ghbk').innerHTML='<option value="">No backups yet</option>';return ghSay('ghrmsg','No backups yet. One is made every time you publish.')}
+    const many=cardIndex&&cardIndex.cards.length>1;
+    $('ghbk').innerHTML=l.map(f=>{const m=f.name.match(/_(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)(\d\d)\.json$/),d=new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5],+m[6]),lab=cardLabel(localName(f.name.match(BKRE)[1]+'.json'));
+      return`<option value="${esc(f.path)}">${many&&lab?esc(lab)+' · ':''}${esc(d.toLocaleString([], {month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}))}</option>`}).join('');
+    $('ghrest').disabled=false;ghSay('ghrmsg',`${l.length} backup${l.length>1?'s':''}, newest first. Each is the file as it was just before a publish or restore. The newest 20 are kept.`)}
+  catch(e){ghSay('ghrmsg',e.message,false)}};
+$('ghbk').onchange=()=>{ghRestArm=false;$('ghrest').textContent='Restore'};
+$('ghrest').onclick=async()=>{const path=$('ghbk').value,btn=$('ghrest');if(!path||btn.disabled)return;
+  if(!ghRestArm){ghRestArm=true;btn.textContent='Tap again to restore';return ghSay('ghrmsg','This replaces the card on GitHub with the chosen backup. The current file is backed up first.')}
+  ghRestArm=false;btn.textContent='Restore';btn.disabled=true;
+  try{ghSay('ghrmsg','Restoring…');const target=path.split('/').pop().match(BKRE)[1]+'.json';const f=await ghApi(path);
+    const c=await ghApi(`${GH.dir}/${target}`),cur={sha:c.sha,b64:c.content.replace(/\s/g,'')},bk=await ghBackup(cur,'restore',target);
+    await ghPut(`${GH.dir}/${target}`,f.content.replace(/\s/g,''),`mahjong: restore ${path.split('/').pop()}`,cur.sha);ghPrune();
+    if(target===GH.file){ghSay('ghrmsg',`Restored. The file before the restore was saved as backups/${bk}. Loading it now…`,true);await loadDefault(true)}
+    else ghSay('ghrmsg',`Restored the ${cardLabel(localName(target))||target}. The file before the restore was saved as backups/${bk}. Switch to that card to see it.`,true)}
+  catch(e){ghSay('ghrmsg',e.message,false)}finally{btn.disabled=false}};
+async function makePw(pw){const salt=crypto.getRandomValues(new Uint8Array(16)),it=150000;
+  const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
+  const h=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:it,hash:'SHA-256'},k,256);return`p2$${it}$${b64(salt)}$${b64(h)}`}
+async function checkPw(pw,stored){try{const[,it,salt,h]=stored.split('$');
+  const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
+  return b64(await crypto.subtle.deriveBits({name:'PBKDF2',salt:ub64(salt),iterations:+it,hash:'SHA-256'},k,256))===h}catch(e){return false}}
+const ATABS=['builder','hands','publish','cards','backups','help'];
+function adminTab(k,focus){if(!ATABS.includes(k))k='builder';ATABS.forEach(t=>{const on=t===k;$('atab-'+t).setAttribute('aria-selected',String(on));$('atab-'+t).tabIndex=on?0:-1;$('apanel-'+t).hidden=!on});
+  sess.set('mj.atab',k);if(focus)$('atab-'+k).focus()}
+document.querySelector('.atabs').addEventListener('click',e=>{const b=e.target.closest('.atab');if(b)adminTab(b.dataset.t)});
+document.querySelector('.atabs').addEventListener('keydown',e=>{const b=e.target.closest('.atab');if(!b)return;let i=ATABS.indexOf(b.dataset.t);
+  if(e.key==='ArrowRight')i=(i+1)%ATABS.length;else if(e.key==='ArrowLeft')i=(i+ATABS.length-1)%ATABS.length;else if(e.key==='Home')i=0;else if(e.key==='End')i=ATABS.length-1;else return;e.preventDefault();adminTab(ATABS[i],true)});
+$('adminjump').onclick=()=>{const y=$('admin').getBoundingClientRect().top+scrollY-document.querySelector('.dock').offsetHeight-8;scrollTo({top:y,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});$('atab-'+(sess.get('mj.atab')||'builder')).focus({preventScroll:true})};
+adminTab(sess.get('mj.atab')||'builder');
+function setAdmin(on){document.body.classList.toggle('admin',on);if(on)sess.set('mj.admin','1');else try{sessionStorage.removeItem('mj.admin')}catch(e){}}
+if(sess.get('mj.admin')==='1')setAdmin(true);
+/* Admin sign-in: tap the title or the gear 5 times quickly. One tap on the gear (or a pause) opens Settings. */
+function adminSignIn(){if(document.body.classList.contains('admin'))return;if(!crypto.subtle){$('cardmsg').textContent='Admin sign-in needs the page opened from an https address.';return}lockDlg(adminHash?'admin':'adminset')}
+{let taps=0,t0=0;$('apptitle').addEventListener('click',()=>{const now=Date.now();if(now-t0>2500){taps=0;t0=now}taps++;if(taps>=5){taps=0;adminSignIn()}})}
+$('adminout').onclick=()=>{setAdmin(false);$('cardmsg').textContent=''};
+$('adminpw').onclick=()=>lockDlg('adminset');
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('lock').hidden)closeLock(null)});
+
+/* ---------- hand builder (admin): type the hand as printed, color the groups, the app writes the pattern ---------- */
+const B={chips:[],sel:-1,edit:-1,conc:false,del:false};
+const needsSuit=r=>/[1-9D]/.test(r);
+function bChips(){
+  const toks=$('bprint').value.replace(/-or-/gi,' | ').toUpperCase().split(/\s+/).filter(Boolean),old=B.chips;
+  B.chips=toks.map((t,i)=>{if(t==='|')return{or:true};const o=old[i];
+    if(o&&!o.or&&o.raw===t)return o;
+    return{raw:t,color:o&&!o.or&&o.color!==undefined&&needsSuit(t)===needsSuit(o.raw)?o.color:(needsSuit(t)?'g':null),mode:o&&!o.or?o.mode:'fixed',pmask:[...t].map(()=>true)}});
+  if(B.sel>=B.chips.length||(B.chips[B.sel]||{}).or)B.sel=-1;
+  bRender();
+}
+function bPattern(){
+  const ch=B.chips,dg=[];ch.forEach(c=>{if(!c.or&&c.mode==='any')[...c.raw].forEach(x=>{if(/[1-9]/.test(x))dg.push(+x)})});
+  const mn=dg.length?Math.min(...dg):1,parts=[[]];let usesP=false,usesQ=false,usesA=false;
+  for(const c of ch){
+    if(c.or){parts.push([]);continue}
+    const body=[...c.raw].map((x,k)=>{
+      if(/[1-9]/.test(x)){if(c.mode==='any'){usesA=true;return String.fromCharCode(97+ +x-mn)}if(c.mode==='p'&&c.pmask[k]){usesP=true;return'p'}if(c.mode==='q'){usesQ=true;return'q'}return x}
+      if(x==='D'&&c.mode==='y')return'y';if('NEWS'.includes(x)&&c.mode==='w')return'w';return x}).join('');
+    const sv={g:'1',r:'2',b:'3'}[c.color];parts[parts.length-1].push(body+(sv?'/'+sv:''));
+  }
+  let opts='';const nv=$('bn').value==='custom'?$('bncustom').value.replace(/[^\d,]/g,''):$('bn').value;
+  if(usesA&&nv)opts+=' n='+nv;
+  const pv=$('bp').value.replace(/[^\d,]/g,''),qv=$('bq').value.replace(/[^\d,]/g,'');
+  if(usesP&&pv)opts+=' p='+pv;if(usesQ&&qv)opts+=' q='+qv;
+  $('bpqwrap').hidden=!(usesP||usesQ);
+  return parts.map(p=>p.join(' ')).join(' -or- ')+opts;
+}
+function bRender(){
+  $('bchips').innerHTML=B.chips.map((c,i)=>c.or?'<span class="chipor">-or-</span>':`<button type="button" class="chip ${c.color||'n'} ${i===B.sel?'sel':''} ${/^[0-9FNEWSDRG]+$/.test(c.raw)?'':'bad'}" data-i="${i}">${esc(c.raw)}${c.mode!=='fixed'?`<small>${{any:'any',p:'changes',q:'2nd',y:'any D',w:'any wind'}[c.mode]}</small>`:''}</button>`).join('')||'';
+  const c=B.chips[B.sel];const ed=$('bchipedit');ed.hidden=!c;
+  if(c){
+    const hasNum=/[1-9]/.test(c.raw),hasD=c.raw.includes('D'),hasW=/[NEWS]/.test(c.raw);
+    const modes=[['fixed','As printed']].concat(hasNum?[['any','Any number / run'],['p','Changing number'],['q','Second number']]:[]).concat(hasD?[['y','Any dragon']]:[]).concat(hasW?[['w','Any wind']]:[]);
+    ed.innerHTML=`<div class="bf"><span>Color of “${esc(c.raw)}” on the card</span><div class="seg">${[['g','Green','cg'],['r','Red','cr'],['b','Blue','cb'],['','No color','']].map(([v,l,k])=>`<button type="button" class="${k} ${(c.color||'')===v?'on':''}" data-color="${v}">${l}</button>`).join('')}</div></div>
+      <div class="bf"><span>Numbers in this group</span><div class="seg">${modes.map(([v,l])=>`<button type="button" class="${c.mode===v?'on':''}" data-mode="${v}">${l}</button>`).join('')}</div></div>
+      ${c.mode==='p'?`<div class="bf"><span>Tap the numbers that change (red = changes)</span><div class="digs">${[...c.raw].map((x,k)=>/[1-9]/.test(x)?`<button type="button" class="${c.pmask[k]?'on':''}" data-k="${k}">${x}</button>`:'').join('')}</div></div>`:''}`;
+  }
+  const pat=bPattern();$('bpat').textContent=pat?'Pattern: '+pat:'';
+  const alts=pat.split(/\s*-or-\s*/).map(a=>a.split(/\s+/).filter(t=>t&&!/^[npq]=/.test(t)).reduce((s,t)=>s+t.split('/')[0].length,0));
+  const okCount=alts.every(n=>n===14);
+  $('bcount').className='bcount '+(pat?(okCount?'ok':'bad'):'');$('bcount').textContent=pat?alts.map(n=>n+' / 14 tiles').join('  ·  ')+(okCount?' ✓':''):'';
+  let h=null;try{if(pat){h=parseHand(pat);Object.assign(h,{conc:B.conc,pts:parseInt($('bpts').value)||0,desc:$('bdesc').value.trim()})}}catch(e){h=null}
+  $('bpreview').innerHTML=h?cardLine(h):'';
+  return{pat,h};
+}
+function secPage(name){const s=card.secs.find(x=>x.name===name);return s?s.page:1}
+function bShowPage(){const v=$('bsec').value;$('bnewsec').hidden=v!=='__new';$('renrow').hidden=v==='__new'||!v;$('renbox').hidden=true;if(v!=='__new')$('bsecpage').value=secPage(v);ddRender()}
+function ddRender(){const v=$('bsec').value,seen=new Set(),secs=card.secs.filter(s=>!seen.has(s.name)&&seen.add(s.name));
+  $('ddname').textContent=v==='__new'?'＋ New section…':v;$('ddpage').textContent=v==='__new'||!v?'':'Page '+secPage(v);
+  $('ddlist').innerHTML='<div class="ddhead" aria-hidden="true"><span>Section</span><span>Page</span></div>'+secs.map(s=>`<button type="button" role="option" aria-selected="${s.name===v}" class="ddrow ${s.name===v?'on':''}" data-v="${esc(s.name)}"><span>${esc(s.name)}</span><span>${s.page}</span></button>`).join('')+`<button type="button" role="option" aria-selected="${v==='__new'}" class="ddrow new ${v==='__new'?'on':''}" data-v="__new"><span>＋ New section…</span><span></span></button>`}
+function ddOpen(on){$('ddlist').hidden=!on;$('ddbtn').setAttribute('aria-expanded',String(on));if(on){const c=$('ddlist').querySelector('.on')||$('ddlist').querySelector('.ddrow');if(c)c.focus()}}
+document.querySelectorAll('img.guru').forEach(g=>{let last=0;
+  g.addEventListener('pointerup',e=>{const now=Date.now();if(now-last<400){last=0;e.preventDefault();if(!F.guru)return;const a=$('gurusnd');a.currentTime=0;a.play().catch(()=>{});g.classList.remove('talk');void g.offsetWidth;g.classList.add('talk')}else last=now});
+  g.addEventListener('dblclick',e=>e.preventDefault())});
+$('ddbtn').onclick=()=>ddOpen($('ddlist').hidden);
+$('ddlist').onclick=e=>{const r=e.target.closest('.ddrow');if(!r)return;$('bsec').value=r.dataset.v;ddOpen(false);$('ddbtn').focus();$('bsec').onchange()};
+$('ddlist').addEventListener('keydown',e=>{const rows=[...$('ddlist').querySelectorAll('.ddrow')],i=rows.indexOf(document.activeElement);
+  if(e.key==='ArrowDown'){e.preventDefault();(rows[i+1]||rows[0]).focus()}else if(e.key==='ArrowUp'){e.preventDefault();(rows[i-1]||rows[rows.length-1]).focus()}else if(e.key==='Escape'){ddOpen(false);$('ddbtn').focus()}});
+document.addEventListener('click',e=>{if(!$('ddlist').hidden&&!e.target.closest('.dd'))ddOpen(false)});
+function bFillSelects(){
+  const secs=[...new Set(card.secs.map(s=>s.name))],cur=$('bsec').value;
+  $('bsec').innerHTML=secs.map(s=>`<option>${esc(s)}</option>`).join('')+'<option value="__new">New section…</option>';
+  if(secs.includes(cur)||cur==='__new')$('bsec').value=cur;
+  bShowPage();
+  const sec=$('bsec').value;
+  $('bedit').innerHTML='<option value="-1">＋ New hand</option>'+card.hands.map((h,i)=>[h,i]).filter(([h])=>h.sec===sec).map(([h,i])=>`<option value="${i}">Row ${h.row} - ${esc(printed(h))}</option>`).join('');
+  $('bedit').value=String(B.edit);
+}
+function bReset(keepSec){B.chips=[];B.sel=-1;B.edit=-1;B.del=false;['bname','bprint','bdesc','bp','bq','bncustom'].forEach(id=>$(id).value='');$('bn').value='';$('bncustomwrap').hidden=true;$('bpts').value=25;setConc(false);
+  $('bsave').textContent='Add hand';$('bdel').hidden=true;$('bdel').textContent='Delete hand';bFillSelects();bRender()}
+function setConc(c){B.conc=c;$('bx').classList.toggle('on',!c);$('bc').classList.toggle('on',c);bRender()}
+function bLoad(i){
+  const h=card.hands[i];if(!h)return bReset();B.edit=i;B.del=false;
+  const toks=h.pat.split(/\s+/),opt=k=>{const t=toks.find(t=>t.toLowerCase().startsWith(k+'='));return t?t.slice(2):''};
+  const nv=opt('n'),pv=opt('p'),qv=opt('q');
+  $('bn').value=['','1,3,5,7,9','2,4,6,8'].includes(nv)?nv:'custom';$('bncustom').value=$('bn').value==='custom'?nv:'';$('bncustomwrap').hidden=$('bn').value!=='custom';
+  $('bp').value=pv;$('bq').value=qv;
+  const base=h.nset&&h.nset.length?h.nset[0]:1,pd=h.pset&&h.pset.length?h.pset[0]:1,qd=(h.qset&&h.qset.length?h.qset:NUMS).find(v=>v!==pd)||2;
+  B.chips=[];
+  h.pat.split(/\s*-or-\s*/i).forEach((alt,ai)=>{if(ai)B.chips.push({or:true});
+    alt.split(/\s+/).filter(t=>t&&!/^[npq]=/i.test(t)).forEach(t=>{const[body,sv]=t.split('/');
+      const mode=/[a-i]/.test(body)?'any':/p/.test(body)?'p':/q/.test(body)?'q':/y/.test(body)?'y':/w/.test(body)?'w':'fixed';
+      const raw=[...body].map(c=>/[a-i]/.test(c)?String(base+c.charCodeAt(0)-97):c==='p'?String(pd):c==='q'?String(qd):c==='y'?'D':c==='w'?'N':c).join('');
+      B.chips.push({raw,color:{1:'g',2:'r',3:'b'}[sv]||null,mode,pmask:[...body].map(c=>c==='p'||mode!=='p')})})});
+  $('bprint').value=B.chips.map(c=>c.or?'-or-':c.raw).join(' ');
+  $('bname').value=h.name;$('bdesc').value=h.desc||'';$('bpts').value=h.pts;setConc(h.conc);
+  $('bsec').value=h.sec;bShowPage();bFillSelects();$('bsave').textContent='Save changes';$('bdel').hidden=false;$('bdel').textContent='Delete hand';B.sel=-1;bRender();
+  $('bmsg').className='bmsg';$('bmsg').textContent='Editing '+h.name+'. Change anything, then tap Save changes.';
+}
+function bWrite(lines,msg){const txt=lines.join('\n');$('cardtxt').value=txt;saveText(txt);loadCard(txt);bFillSelects();$('bmsg').className='bmsg ok';$('bmsg').textContent=msg}
+$('bprint').addEventListener('input',bChips);
+['bpts','bdesc','bp','bq','bncustom'].forEach(id=>$(id).addEventListener('input',bRender));
+$('bn').onchange=()=>{$('bncustomwrap').hidden=$('bn').value!=='custom';bRender()};
+$('bx').onclick=()=>setConc(false);$('bc').onclick=()=>setConc(true);
+$('bsec').onchange=()=>{const v=$('bsec').value;if(B.edit>=0){bReset();$('bsec').value=v}bShowPage();bFillSelects()};
+$('bsecpage').addEventListener('change',()=>{const sec=$('bsec').value;if(sec==='__new')return;const pg=Math.max(1,Math.min(9,parseInt($('bsecpage').value)||1));
+  if(pg===secPage(sec))return;const lines=$('cardtxt').value.split('\n');const hi=lines.findIndex(l=>/^\s*#/.test(l)&&l.replace(/^\s*#+/,'').split('|')[0].trim()===sec);
+  if(hi<0)return;lines[hi]=`# ${sec} | page ${pg}`;const keep=B.edit;bWrite(lines,`Moved the ${sec} section to page ${pg}.`);$('bsec').value=sec;bShowPage();
+  if(keep>=0){const i=card.hands.findIndex(h=>h.line===(card.hands[keep]||{}).line);B.edit=keep;$('bedit').value=String(keep)}});
+$('bren').onclick=()=>{const v=$('bsec').value;if(!v||v==='__new')return;$('brenname').value=v;$('renbox').hidden=false;$('renrow').hidden=true;$('brenname').focus();$('brenname').select()};
+$('brencancel').onclick=()=>{$('renbox').hidden=true;$('renrow').hidden=false};
+$('brenname').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('brensave').click()}else if(e.key==='Escape')$('brencancel').click()});
+$('brensave').onclick=()=>{const old=$('bsec').value,nn=$('brenname').value.trim().replace(/\s+/g,' ');const say=(t,ok)=>{$('bmsg').className='bmsg '+(ok?'ok':'err');$('bmsg').textContent=t};
+  if(!nn)return say('Type a name for the section.');if(/[|#]/.test(nn))return say('A section name can\'t contain | or #.');
+  if(nn===old){$('brencancel').click();return}if(card.secs.some(x=>x.name===nn))return say(`There is already a section called ${nn}.`);
+  const lines=$('cardtxt').value.split('\n').map(l=>{if(!/^\s*#/.test(l))return l;const parts=l.replace(/^\s*#+/,'').split('|');if(parts[0].trim()!==old)return l;parts[0]=' '+nn+' ';return '#'+parts.join('|').replace(/\s+$/,'')});
+  const keep=B.edit;bWrite(lines,`Renamed ${old} to ${nn}.`);$('bsec').value=nn;bShowPage();if(keep>=0){B.edit=keep;$('bedit').value=String(keep)}};
+$('bedit').onchange=()=>{const v=+$('bedit').value;if(v<0)bReset();else bLoad(v)};
+$('bchips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const i=+b.dataset.i;B.sel=B.sel===i?-1:i;bRender()};
+$('bchipedit').onclick=e=>{const c=B.chips[B.sel];if(!c)return;const b=e.target.closest('button');if(!b)return;
+  if('color'in b.dataset)c.color=b.dataset.color||null;else if(b.dataset.mode){c.mode=b.dataset.mode;if(c.mode==='p')c.pmask=[...c.raw].map(()=>true)}else if(b.dataset.k)c.pmask[+b.dataset.k]=!c.pmask[+b.dataset.k];bRender()};
+$('bclear').onclick=()=>{bReset();$('bmsg').textContent=''};
+$('bsave').onclick=()=>{
+  const{pat,h}=bRender();const m=$('bmsg');m.className='bmsg err';
+  if(!pat){m.textContent='Type the hand as printed first.';return}
+  if(B.chips.some(c=>!c.or&&!/^[0-9FNEWSDRG]+$/.test(c.raw))){m.textContent='A group has letters the app does not know. Use numbers, 0, F, N, E, W, S and D.';return}
+  if(B.chips.some(c=>!c.or&&needsSuit(c.raw)&&!c.color&&c.mode!=='y')){m.textContent='Give every group with numbers or a dragon a color.';return}
+  try{parseHand(pat)}catch(e){m.textContent='This hand '+e.message+'.';return}
+  const name=($('bname').value.trim()||'Hand').replace(/\|/g,'/'),desc=$('bdesc').value.trim().replace(/\|/g,'/');
+  const line=[name,pat,B.conc?'C':'X',parseInt($('bpts').value)||0].concat(desc?[desc]:[]).join(' | ');
+  const lines=$('cardtxt').value.split('\n');
+  if(B.edit>=0){const old=card.hands[B.edit];lines[old.line]=line;const nm=name;bWrite(lines,`Saved changes to ${nm}.`);bReset();return}
+  let sec=$('bsec').value;
+  if(sec==='__new'){sec=$('bsecname').value.trim().replace(/\|/g,'/');if(!sec){m.textContent='Name the new section.';return}
+    const pg=Math.max(1,parseInt($('bsecpage').value)||1);while(lines.length&&!lines[lines.length-1].trim())lines.pop();lines.push('',`# ${sec} | page ${pg}`,line);bWrite(lines,`Added ${name} to the new ${sec} section.`);$('bsec').value=sec;}
+  else{let hi=lines.findIndex(l=>/^\s*#/.test(l)&&l.replace(/^\s*#+/,'').split('|')[0].trim()===sec);
+    let at=lines.length;if(hi>=0){at=hi+1;while(at<lines.length&&!/^\s*#/.test(lines[at]))at++;while(at>hi+1&&!lines[at-1].trim())at--}
+    lines.splice(at,0,line);bWrite(lines,`Added ${name} to ${sec}.`)}
+  const keep=$('bsec').value;bReset();$('bsec').value=keep;bShowPage();
+};
+$('bdel').onclick=()=>{if(B.edit<0)return;if(!B.del){B.del=true;$('bdel').textContent='Tap again to delete';return}
+  const h=card.hands[B.edit],lines=$('cardtxt').value.split('\n');lines.splice(h.line,1);const nm=h.name;bReset();bWrite(lines,`Deleted ${nm}.`)};
+try{localStorage.removeItem('mj.templates');localStorage.removeItem('mj.cardimg');localStorage.removeItem('mj.imgfile')}catch(e){}
+function startSaved(){const lk=store.get('mj.locked'),saved=store.get('mj.card');cardTitle=store.get('mj.title')||cardTitle;
+ if(lk){lockedMode=true;const t=sess.get('mj.card');
+   if(t){$('cardtxt').value=t;$('cardsrc').textContent=`${cardTitle} · unlocked for this session`;loadCard(t)}
+   else{let j=null;try{j=JSON.parse(lk)}catch(e){}if(j)askUnlock(j,'your locked card').then(p=>{if(p)applyPlain(p,'your locked card');else $('cardsrc').textContent='Your card is locked. Reload the page to enter the password.'})}}
+ else if(saved){$('cardtxt').value=saved;$('cardsrc').textContent=`${cardTitle} · saved on this phone. Tap "Reload mahjong_hands.json" for the file version.`;loadCard(saved)}else loadDefault()}
+/* On open: read the card list, then check the chosen card file. A new file replaces the saved copy, unless the admin has unpublished edits. Offline: use the saved copy. */
+function cardPick(){const cs=cardIndex?cardIndex.cards:[];$('cardpick').hidden=cs.length<2;
+  $('cardsel').innerHTML=cs.map(c=>`<option value="${esc(localName(c.file))}" ${localName(c.file)===cardFile?'selected':''}>${esc(c.label)}${c.file===cardIndex.default?' (current)':''}</option>`).join('');ghCardsInfo()}
+$('cardsel').onchange=()=>{const v=$('cardsel').value;if(v===cardFile)return;
+  if((store.get('mj.dirty')==='1'||sess.get('mj.dirty')==='1')&&!confirm('You have unpublished edits to this card. Switching cards throws them away. Switch anyway?')){$('cardsel').value=cardFile;return}
+  store.set('mj.cardfile',v);location.reload()};
+(async()=>{try{const r=await fetch('mahjong_cards.json',{cache:'no-store'});if(r.ok){const j=await r.json();if(j&&Array.isArray(j.cards)&&j.cards.length){cardIndex=j;store.set('mj.cardidx',JSON.stringify(j))}}}catch(e){}
+  if(!cardIndex){try{const j=JSON.parse(store.get('mj.cardidx')||'null');if(j&&Array.isArray(j.cards))cardIndex=j}catch(e){}}
+  if(cardIndex){const fs=cardIndex.cards.map(c=>localName(c.file)),want=store.get('mj.cardfile');cardFile=fs.includes(want)?want:fs.includes(localName(cardIndex.default))?localName(cardIndex.default):fs[0]}
+  const prev=store.get('mj.lastfile');
+  if(prev&&prev!==cardFile){['mj.locked','mj.card','mj.filesig','mj.dirty','mj.title'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});try{sessionStorage.removeItem('mj.card');sessionStorage.removeItem('mj.dirty')}catch(e){}}
+  store.set('mj.lastfile',cardFile);cardPick();
+  let file=null;try{const r=await fetch(cardFile,{cache:'no-store'});if(r.ok)file=await r.json()}catch(e){}
+  const lk=store.get('mj.locked'),saved=store.get('mj.card'),dirty=store.get('mj.dirty')==='1'||sess.get('mj.dirty')==='1';
+  if(!file){if(lk||saved)startSaved();else loadDefault();return}
+  if(!(lk||saved)||store.get('mj.filesig')!==fileSig(file)){
+    if((lk||saved)&&dirty){startSaved();$('cardmsg').innerHTML='<span class="ok">A newer card is on GitHub. Your unpublished edits are still here: publish them, or tap Reload mahjong_hands.json to use the GitHub version.</span>';return}
+    try{sessionStorage.removeItem('mj.card')}catch(e){}await useJson(file,cardFile,true);return}
+  startSaved()})();
+renderRack();
+}
+</script>
+<div id="updbar" class="updbar" role="status" hidden><span>A new version is ready.</span><button type="button" id="updbtn">Update</button></div>
+<script>{/* App version: bump with each release and add a line to VERSIONS.md. */
+const APP_VERSION='2.6';const bs=(document.querySelector('meta[name=app-build]')||{}).content||'';
+const v=document.getElementById('setver');if(v)v.textContent='Mahjong Hand Finder v'+APP_VERSION+(bs?' · build '+bs:'');window.APP_VERSION=APP_VERSION}</script>
+<script>{/* Update check: Home Screen apps keep the old page; this fetches the page fresh and reloads when the build stamp changes. */
+const cur=(document.querySelector('meta[name=app-build]')||{}).content||'';let busy=false,nb='';
+async function check(auto){if(busy||!/^https?:/.test(location.protocol))return;busy=true;
+  try{const r=await fetch(location.href.split('#')[0],{cache:'reload'});if(!r.ok)return;
+    const m=(await r.text()).match(/<meta name="app-build" content="([^"]+)"/);if(!m||!cur||m[1]===cur)return;
+    if(sessionStorage.getItem('mj.upd')===m[1])return;
+    nb=m[1];if(auto)go();else document.getElementById('updbar').hidden=false}
+  catch(e){}finally{busy=false}}
+function go(){sessionStorage.setItem('mj.upd',nb);location.replace(location.pathname+'?v='+encodeURIComponent(nb))}
+document.getElementById('updbtn').onclick=go;
+if('serviceWorker' in navigator&&/(^|\.)github\.io$|^apexfoundryworks\.com$|^localhost$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
+check(true);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check(false)});}</script>
+</body>
+</html>

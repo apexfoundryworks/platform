@@ -1,0 +1,25 @@
+# Mahjong Hand Finder versions
+
+Current version: **2.6** (shown at the bottom of **Settings**, with the build stamp, for example *Mahjong Hand Finder v2.6 · build 20261215-1240*).
+
+The version number changes for each release. The build stamp changes every time the page is published, and phones use it to offer the update.
+
+| Version | Date | What it added |
+|---|---|---|
+| 1.0 | Dec 2026 | Tap tiles onto a rack, every hand on the card ranked by how close you are (*N away* or *Mahjong!*), jokers, colored card patterns, password-locked card files, Home Screen icon |
+| 1.1 | Dec 12, 2026 | Hand builder for the admin: pick a section, then a hand; section pages; Description before Exposed or concealed |
+| 1.2 | Dec 12, 2026 | Mahjong Guru (double-tap to hear "Mahjong"), build stamp and update check so Home Screen apps get new versions |
+| 1.3 | Dec 12, 2026 | Publish to GitHub button with automatic backups and restore; the card is checked on every open, and unpublished admin edits are kept |
+| 2.0 | Dec 13, 2026 | Works offline; dead tiles; Best 3 to pass and Safe to pass for the Charleston; Still need list; hide concealed hands; publish review; call helper; joker swap; real-chance ranking; pin a hand; new game; practice deal; bigger tiles; more than one card |
+| 2.1 | Dec 13, 2026 | Settings with Simple and Everything presets, starting settings from the card, switches on tabs (Display, Charleston, During play, Extras) |
+| 2.2 | Dec 13, 2026 | Admin tabs (Builder, Hands, Publish, Cards, Backups, Help) and a gold Admin button; sign in with 5 taps on the title or the gear; more space above the title on iPhone; the Guru now says "Let's play" first |
+| 2.3 | Dec 13, 2026 | Pass suggestions as rack-size tiles (tap one to take it off the rack); pull-down bar under the rack shows the title and gear after scrolling |
+| 2.4 | Dec 13, 2026 | Faster ranking, Share hand link, game log, VoiceOver labels, What's new card after updates, smaller videos |
+| 2.5 | Dec 15, 2026 | New address apexfoundryworks.com/mahjong (offline and updates work there); no empty space under short Settings tabs; on phones each hand's title has its own line; version shown in Settings |
+| 2.6 | Dec 15, 2026 | Help and sharing at the bottom of Settings: How to use and How to install videos, the printable flyer (PDF), and Share the app |
+
+## How to release a new version
+
+1. Change `APP_VERSION` in `mahjong.html` (search for `APP_VERSION=`).
+2. Add a row to the table above, and change **Current version**.
+3. If players should hear about it, add the feature to the **What's new** card (`NEWS` in `mahjong.html`) and to the README feature list.

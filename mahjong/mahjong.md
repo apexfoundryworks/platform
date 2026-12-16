@@ -1,0 +1,219 @@
+# Mahjong URLs
+## Mahjong App
+- https://apexfoundryworks.com/mahjong
+- https://tinyurl.com/4hs6e6xk
+  ## Mahjong Install App
+- https://apexfoundryworks.com/mahjong/installapp.html
+- https://tinyurl.com/jhthtxjx
+
+- ## Mahjong How to Use App
+- https://apexfoundryworks.com/mahjong/howtouseapp.html
+- https://tinyurl.com/2t4rfkxm
+
+### TinyURL (FREE)
+- https://tinyurl.com
+
+## Flyer and QR code
+<img width="128" height="128" alt="image" src="https://github.com/user-attachments/assets/c0dbadc0-07e0-495d-9960-da46109b883e" />
+
+- **QR code:** `Mahjong Hand Finder QR code.png` (in the MahjongHandFinder project folder on the Mac) opens https://apexfoundryworks.com/mahjong/
+- **Flyer:** `Mahjong Hand Finder Flyer.pdf` (same folder), a two-sided Letter flyer for the mahjong group.
+  - **Front:** "Find your best hand. Fast.", an app screenshot, How it works (tap in your tiles, see your best hands, pick one and play), the QR code and "Ask the Mahjong Guru for the password."
+  - **Back:** 12 reasons players love it (decide faster, great for learning, easy to use anywhere, built for your group), plus a practice-tool note and an official-card note.
+- **Edit the flyer:** https://claude.ai/artifact/T6cCXkQEerWWPVScQV3wgR (Claude design canvas, private to Kurt). Export a new PDF from there after changes.
+- **Printing:** two-sided, flip on long edge. Use color on heavier paper or cardstock so the QR code scans easily.
+- The flyer leaves out the card year so it stays current. If the app's link ever changes, make a new QR code and update the flyer.
+
+# Mahjong Hand Finder – Features
+
+## Entering tiles
+
+- **Tap tiles to add them.** The switch above the tiles decides where a tap goes:
+  - **My rack** – your own tiles (up to 14). Tap a rack tile to take it back.
+  - **Dead tiles** – tiles other players have discarded or exposed. The last one you tap is treated as the current discard.
+  - **Their jokers** – when another player exposes a group with a joker, tap the tile that joker stands for.
+- **Pull-down bar:** after you scroll down, a small bar appears under the rack. Pull it down (or tap it) to show the title, gear and Admin button above the rack without losing your place. Push it up, tap it again or keep scrolling to hide them.
+- **Undo** steps back one change (tiles, dead tiles or jokers). **Clear** empties your rack.
+- **New game** clears your rack, dead tiles, their jokers and your pinned hand in one tap. Undo brings the game back.
+- **Share hand** sends a link to your rack (and your dead tiles) by Messages, email or anything on the share sheet. Opening the link loads that rack; **Undo** brings back the tiles you had.
+- **Deal a practice hand** deals 14 random tiles, for practicing hand choice and Charleston passes.
+
+## Settings
+
+Tap the **gear** in the header to choose which features you want. Settings are saved on each phone.
+
+- **Simple** – just your rack, the ranked hands and **Still need**. Hides the other helpers and the Dead tiles / Their jokers switch.
+- **Everything** – all helpers on.
+- Or turn features on and off one at a time. The switches are on four tabs (**Display**, **Charleston**, **During play**, **Extras**); the number under each tab shows how many of its features are on, like 6/6:
+
+| Group | Setting |
+|---|---|
+| Display | Bigger tiles and text (5 tiles per row in the picker), Hide concealed (C) hands option |
+| Charleston | Best 3 to pass, Safe to pass or discard |
+| During play | Still need, Rank by real chances, Pin a target hand, Dead tiles, Call helper, Their jokers and joker swap |
+| Extras | Share hand, Game log, Deal a practice hand, Mahjong Guru sound |
+
+**Help and sharing** (bottom of Settings, always shown): **How to use (video)**, **How to install (video)**, **Printable flyer (PDF)** and **Share the app**, which opens the share sheet with apexfoundryworks.com/mahjong (or copies the link). The videos and flyer open in a separate view with Done, so your rack stays as it was; they need internet. The version and build stamp are shown under them.
+
+The **Call helper** needs **Dead tiles**: turning the call helper on also turns Dead tiles on, and turning Dead tiles off also turns the call helper off.
+
+**Simple and Everything stay in step with new features:** if a setup was chosen with Simple or Everything, features added in later updates follow that choice (off for Simple, on for Everything).
+
+**Starting settings:** the card can include starting settings chosen by the admin. A player who hasn't changed anything follows them, and changing **Bigger tiles** alone doesn't count as a change. Once a player changes a setting, their own choices stay; **Use the card's starting settings** goes back. Without starting settings in the card, everything is on.
+
+## Results
+
+- **Best hands to go for** – every hand on the card, ranked. Hands that need tiles that are nearly gone, or more jokers than are left, rank lower than hands the same number of tiles away.
+- **N away / Mahjong! / Dead** – how many tiles a hand still needs. **Dead** means a pair or single it needs can no longer be made (all copies are gone, and jokers can't fill pairs or singles). Dead hands move to the bottom.
+- Under each hand: faded tiles are ones you still need; a purple **J** means one of your jokers fills that spot.
+- **Still need** – the exact tiles missing, like "3 Crak ×3". A red ring means none are left for a pair or single; an amber ring means only one is left.
+- **Pin** – keeps your target hand at the top. **Unpin** lets the list re-rank. The pass suggestions favor the pinned hand.
+- **Hide concealed (C) hands** – for after you've exposed tiles.
+- **Card** menu – shown when there is more than one card (for example 2026 and 2027). Pick the one you're playing.
+- **View** – shows the whole card with your top 3 hands highlighted (gold 1, silver 2, bronze 3). Swipe or tap Next for other pages; tap a hand for its description; **Show all rows** removes the blur.
+
+## Helpers
+
+- **Best 3 to pass** – for the Charleston. The app tries taking out each tile and suggests the 3 that hurt your top hands least. It never suggests a joker and prefers to keep tiles in pairs and singles.
+- **Safe to pass or discard** – tiles none of your top 3 hands use.
+- The tiles in both lists are the same size as your rack tiles. **Tap one to take it off your rack** as you pass or discard it; Undo puts it back. The suggestions update after each tap.
+- **Last discard** (call helper) – after you tap a discard in Dead tiles mode, a box says:
+  - **Call it** – it completes a group of 3 or more for one of your top exposed (X) hands. **I called it** moves the tile to your rack.
+  - **Call it for Mahjong!** – it finishes a hand.
+  - **Don't call it** – with the reason: it's only needed for a pair or single, or the hand is concealed (C), so it can only be called for Mahjong.
+  - With 14 tiles on your rack, it reminds you to take your own discard off first.
+- **Joker swap** – if a joker on another rack stands for a tile you hold, a box tells you to swap it on your turn. It warns you if your top hand needs that tile in a pair or single. **I swapped it** puts the joker on your rack and marks your tile dead.
+
+## Game log
+
+- When a hand shows **Mahjong!** with 14 tiles on your rack, tap **I won with this hand** to save it.
+- **Game log** (below the hands) shows your wins, total points, points per win, wins this week, the hands you make most, and your last 20 wins.
+- **Remove the last win** undoes a mistaken save; **Clear the log** (tap twice) starts over. The log is saved on each phone.
+
+## Other
+
+- **Works without internet** once the app has been opened once.
+- **VoiceOver:** tiles are read by name ("Remove 2 Bam from your rack"), the tile count and the best hand are announced as they change, and the Settings panel keeps keyboard focus inside it while open.
+- **Fast on older phones:** tested with a 70-hand card; each tap takes under about 60 ms even on a phone several times slower than a new one.
+- **What's new:** after an update with new features, a card at the top lists everything the app can do, grouped (Entering tiles, Best hands, Helpers, Settings and more), once. **Got it** closes it; **See what's new** in Settings shows it again. New players don't see it. Features that are switched off are marked "turn on in Settings".
+- **Updates itself** – when a new version of the app or the card is published, the app picks it up the next time it opens. If it's already open, a bar says **A new version is ready** with an **Update** button.
+- **Mahjong Guru** – double-tap the Guru on the lock screen to hear "Let's play… Maaahhh-jooong!".
+- **Admin mode** – tap the title or the gear 5 times quickly. A gold **Admin** button at the top jumps to the admin tabs (Builder, Hands, Publish, Cards, Backups, Help). In admin mode, Settings also has **Use my settings for players**. See `mahjong_updating_hands.md` for editing and publishing the card.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `mahjong.html` | The app |
+| `index.html` | Short link; opens `mahjong.html` |
+| `mahjong_hands.json` | The card (locked with the card password) |
+| `mahjong_hands_YEAR.json` | Another year's card, if you start one |
+| `mahjong_cards.json` | The list of cards and which one is the default (only once there is more than one card) |
+| `backups/` | Copies of the card made before each publish or restore (newest 20 per card) |
+| `sw.js` | Lets the app open without internet |
+| `installapp.html`, `howtouseapp.html` and their `.mp4` videos | The two help videos |
+| `mahjong_icon.png`, `mahjong_guru_*`, `mahjong_guru_voice.mp3` | Icon, Mahjong Guru pictures and sound |
+| `tests/` | Automatic checks GitHub runs on every change |
+| `mahjong_iphone_checklist.md` | A 2-minute check to run on a real iPhone after big updates |
+| `README.md` | Overview: links, the full feature list, files and tests |
+| `mahjong_updating_hands.md` | How to edit, publish, back up and restore the card |
+
+# Mahjong Hand Finder – Pattern Format
+
+How to write card hands for the app. The easiest way is the **Hand builder** in admin mode, which writes the pattern for you. This section is for typing patterns by hand on the **Hands** tab. A pattern without exactly 14 tiles shows a clear error.
+
+## Card rules
+
+| Card rule | How to write it |
+|---|---|
+| "-or-" alternatives / "Any 1 or 2 Suits" | `222/1 444/1 6666/1 8888/1 -or- 222/1 444/1 6666/2 8888/2` |
+| Kongs match pair / "Pair 3, 6 or 9" | `FF 369p/1 pppp/2 pppp/3 p=3,6,9` |
+| Any 2 numbers in one suit | `ppppp/1 qqqqq/1 DDDD/2` (`p` and `q` are always different numbers) |
+| Opposite dragon | Give the dragon its own suit tag, e.g. `99/1 DDDD/2` |
+| Any wind, any dragon | `FFF wwww FFF yyyy` |
+| 7 consecutive numbers | Letters now run `a` to `i`, e.g. `aa/1 bb/1 … gg/1` |
+| Quints | `11111/1` works; the fifth tile is filled by a joker |
+| Number with matching dragon | `aD/1 aD/2 aD/3` |
+
+## How they display
+
+On the card view, these show the way the card prints them. For example, `369p` with `p=3,6,9` shows as **3369**, "any dragon" shows as **D**, and "-or-" appears between the two versions. When a hand matches one way of making it, the tiles shown under it are for that way.
+
+## More information
+
+The full list is also on the **Help** tab in admin mode.
+
+## How to write a hand
+
+The card loads from `mahjong_hands.json`. Each hand there looks like this, grouped into sections:
+
+```json
+{"name": "Year mix", "pattern": "FF 2026/1 2222/2 6666/3", "concealed": false, "points": 25}
+```
+
+Use **Open JSON file** to load your own file from your phone, or edit the text on the **Hands** tab (admin mode).
+
+In the text box: one hand per line, `Name | pattern | X or C | points`. A line starting with `#` starts a new section (like a card heading).
+
+### Patterns
+
+The pattern is groups separated by spaces, 14 tiles in all. A suit tag after a slash says which suit a group uses: groups tagged `/1` share one suit, and `/1`, `/2`, `/3` are always different suits. The app tries every suit.
+
+- `1`–`9`: fixed numbers, e.g. `222/1`
+- `a b c d e f g h i`: consecutive numbers. If `a` is 4, `b` is 5… e.g. `aaa/1 bbbb/1`. Limit the start with `n=1,3,5`. Shown on the card as 1 2 3…
+- `p` and `q`: "any number", the same everywhere it appears, e.g. kongs that match a pair: `FF 369p/1 pppp/2 pppp/3 p=3,6,9`. `p` and `q` are always different numbers: `ppppp/1 qqqqq/1 DDDD/2`
+- `D`: the dragon that matches the group's suit (Crak → Red, Bam → Green, Dot → Soap). For an opposite dragon, give it a different suit tag than the numbers: `99/1 DDDD/2`
+- `y`: any one dragon; `w`: any one wind, e.g. `FFF wwww FFF yyyy`
+- `R` red, `G` green, `0` soap (also the zero in a year, e.g. `2026/1`)
+- `N E W S`: winds; `F`: flower. Quints like `11111/1` work; the fifth tile has to be a joker.
+- `-or-` between two patterns makes one hand with two ways to make it, e.g. `222/1 444/1 6666/1 8888/1 -or- 222/1 444/1 6666/2 8888/2`. Use this for "Any 1 or 2 Suits".
+
+### Jokers
+
+Jokers only count in groups of 3 or more of the same tile, so singles, pairs and mixed groups like `NEWS` or `2026` need real tiles.
+
+### Description
+
+Each hand can have a `"description"`, like `"Any 2 Suits"`. It shows in blue after the pattern. In the text box it is the 5th field:
+
+```
+Year mix | FF 2026/1 2222/2 6666/3 | X | 25 | Any 3 Suits
+```
+
+### Row
+
+Each hand has a `"row"`, its line number within its section on the card (1 = first hand under the heading). Hands are shown in row order, and the text box keeps them in that order.
+
+### Total rows
+
+Each section has a `"totalrows"`, the number of hands under that heading. **Copy as JSON** fills it in for you.
+
+### Page and section order
+
+Each section has a `"page"` (which panel of the card it is on) and a `"sectionorder"` (its place in the list of sections, 1 = first). In the text box the page goes on the heading line, like `# 2026 | page 1`, and the section order is the order of the headings.
+
+### Locking with a password
+
+**Lock with password** makes a scrambled copy of your hands that can only be read with the password. Save it as `mahjong_hands.json` and share it. Whoever opens it is asked for the password once per browser session. Edits made while a locked card is open last only for that session.
+
+# American Mahjong Tile Set
+
+A standard American mahjong set has **152 tiles**.
+
+| Category | Tiles | Copies of each | Total |
+|---|---|---|---|
+| **Bams** (bamboo) | 1–9 | 4 | 36 |
+| **Craks** (characters) | 1–9 | 4 | 36 |
+| **Dots** (circles) | 1–9 | 4 | 36 |
+| **Winds** | North, East, West, South | 4 | 16 |
+| **Dragons** | Red, Green, White (Soap) | 4 | 12 |
+| **Flowers** | 8 different designs, all count as "Flower" | — | 8 |
+| **Jokers** | Joker | 8 | 8 |
+| **Total** | | | **152** |
+
+## Notes
+
+- **Suits:** 108 tiles — 27 different suit tiles with 4 of each.
+- **Dragons:** each dragon goes with a suit — Red with Craks, Green with Bams, White (Soap) with Dots. Soap also counts as **0** in year hands like 2026.
+- **Flowers:** the designs differ, but any flower can be used as any other.
+- **Jokers:** unique to American mahjong. Some sets also include blank tiles or spares, which aren't used in play.

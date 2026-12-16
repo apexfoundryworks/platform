@@ -1,0 +1,79 @@
+# 2026 | page 1
+n/a | 222/1 000 2222/2 6666/2 | X | 25 | Any 2 Suits
+n/a | 2026/1 yyy/1 2222/2 yyy/2 | X | 25 | Any 2 Suits w Matching Dragons, Kong 2 or 6
+n/a | FFF 2026/1 222/2 6666/3 | X | 25 | Any 3 Suits
+n/a | 22/1 00 222/2 666/2 NEWS | X | 30 | Any 2 Suits
+
+# 2468 | page 1
+n/a | 222/3 444/3 6666/3 8888/3 -or- 222/1 444/1 6666/1 8888/2 | X | 25 | Any 1 or 2 Suits
+n/a | FF 2222/1 44/2 66/2 8888/3 | X | 30 | Any 2 Suits
+n/a | EE 22/3 444/3 666/3 88/3 WW | X | 30 | Any 1 Suit, East and West Only
+n/a | 2222/1 DDD/1 8888/2 DDD/2 | X | 25 | Any 2 Suits w Matching Dragons, These Nos. Only
+n/a | FFF 22/3 44/3 666/3 8888/3 | X | 25 | Any 1 Suit
+n/a | 2468/1 2222/2 D/2 2222/3 D/3 | X | 25 | Any 3 Suits, Like Kongs 2,4,6 or 8 w Matching Dragon
+n/a | FFF 2468/1 FFF 2222/2 | X | 30 | Any 2 Suits, Kongs 2,4,6 or 8
+n/a | FF 246/1 888/1 246/2 888/2 | C | 30 | Any 2 Suits
+
+# ANY LIKE NUMBERS | page 1
+n/a | 1111/1 FFFFFF 1111/2 | X | 30 | Any 2 Suits
+n/a | 1111/1 D/1 111/2 D/1 1111/3 D/3 | X | 25 | Any 3 Suits w Matching Dragon
+n/a | FF 1111/1 11/2 1111/3 DD/1 | X | 25 | Any 3 Suits w Any Dragon
+
+
+
+# QUINTS | page 2
+n/a | aaa/1 bbbb/1 cccc/1 FFF | X | 25 | Any 1 suit, any 3 consecutive numbers
+n/a | DDDD/1 DDD/2 aaaa/3 bbb/3 | X | 25 | Two suits with matching dragons, run in the third suit
+n/a | DDDD/1 DDD/2 aaaa/3 bbb/3 | X | 25 | Two suits with matching dragons, run in the third suit
+
+
+# CONSECUTIVE RUN | page 2
+n/a | aaa/1 bbbb/1 cccc/1 FFF | X | 25 | Any 1 suit, any 3 consecutive numbers
+n/a | DDDD/1 DDD/2 aaaa/3 bbb/3 | X | 25 | Two suits with matching dragons, run in the third suit
+n/a | aaa/1 bbbb/1 cccc/1 FFF | X | 25 | Any 1 suit, any 3 consecutive numbers
+n/a | DDDD/1 DDD/2 aaaa/3 bbb/3 | X | 25 | Two suits with matching dragons, run in the third suit
+n/a | aaa/1 bbbb/1 cccc/1 FFF | X | 25 | Any 1 suit, any 3 consecutive numbers
+n/a | DDDD/1 DDD/2 aaaa/3 bbb/3 | X | 25 | Two suits with matching dragons, run in the third suit
+n/a | aaa/1 bbbb/1 cccc/1 FFF | X | 25 | Any 1 suit, any 3 consecutive numbers
+n/a | DDDD/1 DDD/2 aaaa/3 bbb/3 | X | 25 | Two suits with matching dragons, run in the third suit
+
+# 13579 | page 2
+n/a | aaa/1 bbbb/1 cccc/1 FFF | X | 25 | Any 1 suit, any 3 consecutive numbers
+n/a | DDDD/1 DDD/2 aaaa/3 bbb/3 | X | 25 | Two suits with matching dragons, run in the third suit
+n/a | aaa/1 bbbb/1 cccc/1 FFF | X | 25 | Any 1 suit, any 3 consecutive numbers
+n/a | DDDD/1 DDD/2 aaaa/3 bbb/3 | X | 25 | Two suits with matching dragons, run in the third suit
+n/a | aaa/1 bbbb/1 cccc/1 FFF | X | 25 | Any 1 suit, any 3 consecutive numbers
+n/a | DDDD/1 DDD/2 aaaa/3 bbb/3 | X | 25 | Two suits with matching dragons, run in the third suit
+n/a | aaa/1 bbbb/1 cccc/1 FFF | X | 25 | Any 1 suit, any 3 consecutive numbers
+n/a | DDDD/1 DDD/2 aaaa/3 bbb/3 | X | 25 | Two suits with matching dragons, run in the third suit
+n/a | aaa/1 bbbb/1 cccc/1 FFF | X | 25 | Any 1 suit, any 3 consecutive numbers
+
+
+
+# WINDS - DRAGONS | page 3
+n/a | NNNN EEE WWW SSSS | X | 25 | Winds only
+n/a | NNNN EEE WWW SSSS | X | 25 | Winds only
+n/a | NNNN EEE WWW SSSS | X | 25 | Winds only
+n/a | NNNN EEE WWW SSSS | X | 25 | Winds only
+n/a | NNNN EEE WWW SSSS | X | 25 | Winds only
+n/a | NNNN EEE WWW SSSS | X | 25 | Winds only
+n/a | NNNN EEE WWW SSSS | X | 25 | Winds only
+n/a | NNNN EEE WWW SSSS | X | 25 | Winds only
+
+
+# 369 | page 3
+n/a | NNNN EEE WWW SSSS | X | 25 | Winds only
+n/a | NNNN EEE WWW SSSS | X | 25 | Winds only
+n/a | NNNN EEE WWW SSSS | X | 25 | Winds only
+n/a | NNNN EEE WWW SSSS | X | 25 | Winds only
+n/a | NNNN EEE WWW SSSS | X | 25 | Winds only
+n/a | NNNN EEE WWW SSSS | X | 25 | Winds only
+
+
+# SINGLES AND PAIRS | page 3
+n/a | FF 11/1 22/1 33/1 44/2 55/2 66/2 | C | 50 | Pairs 1 to 6, any 2 suits
+n/a | FF 11/1 22/1 33/1 44/2 55/2 66/2 | C | 50 | Pairs 1 to 6, any 2 suits
+n/a | FF 11/1 22/1 33/1 44/2 55/2 66/2 | C | 50 | Pairs 1 to 6, any 2 suits
+n/a | FF 11/1 22/1 33/1 44/2 55/2 66/2 | C | 50 | Pairs 1 to 6, any 2 suits
+n/a | FF 11/1 22/1 33/1 44/2 55/2 66/2 | C | 50 | Pairs 1 to 6, any 2 suits
+n/a | FF 11/1 22/1 33/1 44/2 55/2 66/2 | C | 50 | Pairs 1 to 6, any 2 suits

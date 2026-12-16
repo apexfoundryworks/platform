@@ -1,1 +1,22 @@
-# platform
+# Apex Foundry Works
+
+Source for https://apexfoundryworks.com: free card and tile game apps. GitHub Pages serves this repo from `main`, folder `/`.
+
+| Path | What it is |
+|---|---|
+| `index.html` | Homepage |
+| `contact/` | Contact form (Web3Forms) |
+| `assets/` | Shared icon, images and `site.css` |
+| `mahjong/` | Mahjong Hand Finder, see its README |
+| `CNAME` | Custom domain. Don't delete it |
+
+Pinochle and euchre each get their own folder when they're built.
+
+## Making a change
+
+1. `git switch main && git pull`, then `git switch -c mahjong/short-description`
+2. Preview: `python3 -m http.server 8000`, then open http://localhost:8000
+3. Commit, push the branch and merge it with a pull request. Merging to `main` publishes the site.
+4. Tag releases per app, for example `mahjong-v2.6.0`.
+
+This repo is public. Never commit an unlocked card file or card photos.

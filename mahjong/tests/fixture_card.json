@@ -1,0 +1,118 @@
+{
+  "card": "Practice hands (made up, not the NMJL card)",
+  "year": 2026,
+  "sections": [
+    {
+      "name": "Year",
+      "totalrows": 1,
+      "page": 1,
+      "sectionorder": 1,
+      "hands": [
+        {
+          "row": 1,
+          "name": "Year mix",
+          "description": "Any 3 suits, flowers and a 2026 in one suit",
+          "pattern": "FF 2026/1 2222/2 6666/3",
+          "concealed": false,
+          "points": 25
+        }
+      ]
+    },
+    {
+      "name": "Consecutive run",
+      "totalrows": 2,
+      "page": 2,
+      "sectionorder": 2,
+      "hands": [
+        {
+          "row": 1,
+          "name": "Run of three",
+          "description": "Any 1 suit, any 3 consecutive numbers",
+          "pattern": "aaa/1 bbbb/1 cccc/1 FFF",
+          "concealed": false,
+          "points": 25
+        },
+        {
+          "row": 2,
+          "name": "Dragons and a run",
+          "description": "Two suits with matching dragons, run in the third suit",
+          "pattern": "DDDD/1 DDD/2 aaaa/3 bbb/3",
+          "concealed": false,
+          "points": 25
+        }
+      ]
+    },
+    {
+      "name": "Like numbers",
+      "totalrows": 1,
+      "page": 1,
+      "sectionorder": 3,
+      "hands": [
+        {
+          "row": 1,
+          "name": "Same number, three suits",
+          "description": "Any like number in all 3 suits",
+          "pattern": "FF aaaa/1 aaaa/2 aaaa/3",
+          "concealed": false,
+          "points": 25
+        }
+      ]
+    },
+    {
+      "name": "Odds and evens",
+      "totalrows": 2,
+      "page": 2,
+      "sectionorder": 4,
+      "hands": [
+        {
+          "row": 1,
+          "name": "Odd climb",
+          "description": "Odd numbers, any 2 suits",
+          "pattern": "11/1 333/1 5555/1 777/2 99/2",
+          "concealed": true,
+          "points": 30
+        },
+        {
+          "row": 2,
+          "name": "Even kongs",
+          "description": "Any 1 suit, start on 2, 4 or 6",
+          "pattern": "n=2,4,6 FF aaaa/1 cccc/1 eeee/1",
+          "concealed": false,
+          "points": 25
+        }
+      ]
+    },
+    {
+      "name": "Winds",
+      "totalrows": 1,
+      "page": 3,
+      "sectionorder": 5,
+      "hands": [
+        {
+          "row": 1,
+          "name": "All the winds",
+          "description": "Winds only",
+          "pattern": "NNNN EEE WWW SSSS",
+          "concealed": false,
+          "points": 25
+        }
+      ]
+    },
+    {
+      "name": "Singles and pairs",
+      "totalrows": 1,
+      "page": 3,
+      "sectionorder": 6,
+      "hands": [
+        {
+          "row": 1,
+          "name": "Low pairs",
+          "description": "Pairs 1 to 6, any 2 suits",
+          "pattern": "FF 11/1 22/1 33/1 44/2 55/2 66/2",
+          "concealed": true,
+          "points": 50
+        }
+      ]
+    }
+  ]
+}
