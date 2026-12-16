@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Free game and 3D printing apps: Mahjong Hand Finder and BoltForge today, Pinochle and Euchre on the way.">
+  <meta name="description" content="Free apps for game night and the workshop: Mahjong Hand Finder, the Zamboni Race party game, and BoltForge for 3D printing, with Pinochle, Euchre and golf tools on the way.">
   <title>Apex Foundry Works</title>
   <link rel="canonical" href="https://apexfoundryworks.com/">
   <link rel="alternate" type="application/rss+xml" title="Apex Foundry Works blog" href="/blog/feed.xml">
@@ -13,7 +13,13 @@
   <meta property="og:site_name" content="Apex Foundry Works">
   <meta property="og:url" content="https://apexfoundryworks.com/">
   <meta property="og:title" content="Apex Foundry Works">
-  <meta property="og:description" content="Free game and 3D printing apps: Mahjong Hand Finder and BoltForge today, Pinochle and Euchre on the way.">
+  <meta property="og:description" content="Free apps for game night and the workshop: Mahjong Hand Finder, the Zamboni Race party game, and BoltForge for 3D printing, with Pinochle, Euchre and golf tools on the way.">
+  <meta property="og:image" content="https://apexfoundryworks.com/assets/share.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Apex Foundry Works: Mahjong, Zamboni Race and BoltForge">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://apexfoundryworks.com/assets/share.png">
   <style>
     :root {
       color-scheme: light;
@@ -60,7 +66,7 @@
       background: white;
       box-shadow: 0 18px 50px rgba(11, 31, 58, .08);
     }
-    .logo { display: block; width: min(100%, 500px); height: auto; }
+    .logo { display: block; width: min(100%, 260px); height: auto; margin: 0 auto; }
     .eyebrow { color: var(--red); font-size: .78rem; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; }
     h1 { margin: 12px 0 16px; color: var(--navy); font-size: clamp(2.4rem, 5vw, 4.2rem); line-height: .98; letter-spacing: -.045em; }
     .intro { max-width: 38ch; color: var(--muted); font-size: 1.08rem; line-height: 1.65; }
@@ -121,8 +127,11 @@
       header { align-items: flex-start; flex-direction: column; gap: 12px; }
       .site-nav { gap: 6px 12px; }
       .site-nav a { font-size: .82rem; }
-      .hero { grid-template-columns: 1fr; gap: 24px; }
-      .logo { width: min(100%, 430px); margin: 0 auto; }
+      .site-nav .wide-only, h1 .wide-only { display: none; }
+      h1 { font-size: 2.3rem; }
+      .hero { grid-template-columns: 1fr; gap: 16px; padding: 24px; }
+      .logo { width: 72px; margin: 0; }
+      main { padding-top: 24px; }
       .sports { grid-template-columns: 1fr; }
       .sport { min-height: 140px; }
       .sport-icon { width: 68px; height: 68px; }
@@ -139,7 +148,7 @@
     <nav class="site-nav" aria-label="Site">
       <a href="#games">Games</a>
       <a href="#tools">3D Printing</a>
-      <a href="#see-apps">Apps</a>
+      <a class="wide-only" href="#see-apps">Apps</a>
       <a href="/blog/">Blog</a>
       <a href="/about/">About</a>
       <a href="/faq/">FAQ</a>
@@ -148,11 +157,11 @@
   </header>
   <main>
     <section class="hero" aria-labelledby="welcome">
-      <svg class="logo" style="max-width:260px;margin:0 auto" viewBox="0 0 64 64" role="img" aria-label="Apex Foundry Works logo"><rect width="64" height="64" rx="14" fill="#0b1f3a"/><path d="M11 50 L32 13 L53 50" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M23 42 H41" stroke="#c8102e" stroke-width="6" stroke-linecap="round"/></svg>
+      <svg class="logo" viewBox="0 0 64 64" role="img" aria-label="Apex Foundry Works logo"><rect width="64" height="64" rx="14" fill="#0b1f3a"/><path d="M11 50 L32 13 L53 50" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M23 42 H41" stroke="#c8102e" stroke-width="6" stroke-linecap="round"/></svg>
       <div>
         <div class="eyebrow">Games and 3D printing</div>
-        <h1 id="welcome">Find your<br>best hand.</h1>
-        <p class="intro">Free helpers for game night and the workshop. Tap in your Mahjong tiles to see which hands fit, or make a bolt, nut, or washer to 3D print.</p>
+        <h1 id="welcome">Made for the table<br class="wide-only"> and the workshop.</h1>
+        <p class="intro">Free apps for game night and the workshop. Find your best Mahjong hand, race Zambonis on the big screen, or make a bolt, nut, or washer to 3D print.</p>
       </div>
     </section>
     <div class="eyebrow group-head" id="games">Table games</div>
@@ -184,6 +193,7 @@
     <section class="shots" aria-label="App screenshots">
       <a class="shot" href="/mahjong/howtouseapp.html"><img class="top" src="assets/mahjong-preview.jpg" alt="Mahjong Hand Finder with tiles entered on the rack" loading="lazy" width="556" height="820"><span><strong>Mahjong Hand Finder</strong><em>Watch how it works →</em></span></a>
       <a class="shot" href="/boltforge/howtouseapp.html"><img src="assets/boltforge-preview.jpg" alt="BoltForge showing a 3D bolt with size and thread settings" loading="lazy" width="960" height="540"><span><strong>BoltForge</strong><em>Watch how it works →</em></span></a>
+      <a class="shot" href="https://centerlinesports.app/zamboni-race/"><img src="assets/zamboni-preview.jpg" alt="Zamboni Race on the big screen: four numbered Zambonis racing around an ice rink with live standings" loading="lazy" width="960" height="600"><span><strong>Zamboni Race</strong><em>Play it now →</em></span></a>
     </section>
     <section class="help-strip" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))" aria-label="Help">
       <a class="help-card" href="/mahjong/flyer.pdf"><span class="eyebrow">Mahjong group?</span><strong>Print the flyer</strong><span>A front-and-back flyer with a QR code to share at your table.</span><em>Open the flyer (PDF) →</em></a>
