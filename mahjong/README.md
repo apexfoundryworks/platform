@@ -82,6 +82,7 @@ Open the app link in Safari, tap **Share → Add to Home Screen**. It appears as
 | `sw.js` | Lets the app open without internet |
 | `installapp.html`, `howtouseapp.html` and their `.mp4` videos | The two help videos |
 | `flyer.pdf`, `qr.png` | Printable flyer and its QR code (both open apexfoundryworks.com/mahjong); linked from the home page |
+| `flyer-source/` | Source for the flyer and QR code, and how to rebuild them |
 | `mahjong_icon.png`, `mahjong_guru_*`, `mahjong_guru_voice.mp3` | Icon, Mahjong Guru pictures and sound |
 | `tests/` | Automatic checks (see below) |
 | `mahjong.md`, `mahjong_updating_hands.md`, `mahjong_iphone_checklist.md` | Guides |
