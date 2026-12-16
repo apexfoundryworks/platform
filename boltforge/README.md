@@ -1,7 +1,13 @@
 # BoltForge
 
-macOS app (SwiftUI + SceneKit, macOS 13+) that generates printable STL fasteners from your own parameters.
-All geometry is pure Swift (`FastenerKit`), no dependencies.
+Generates printable STL and 3MF fasteners from your own parameters. Runs in any browser (`index.html`, hosted at
+apexfoundryworks.com/boltforge/) and as a Mac app (macOS 13+).
+
+**The Mac app runs the web version.** `BoltForge.app` is a native window (`Sources/BoltForge`) that shows the bundled
+`index.html`, so the Mac and web apps always have the same features. To update the Mac app after a web change, just rebuild it.
+Exports, presets and favorites open the normal Mac save and open panels, and "Copy link" copies the public web link.
+`FastenerKit` (pure-Swift geometry from the original native app) and its tests are still in the package but the app no longer uses them.
+The sections below describe the original native app; the web app has everything they list and more (see VERSIONS.md).
 
 ## Build the app (BoltForge.app)
 Xcode and `swift build` on their own only produce a bare Unix executable. The script below wraps it into a real
@@ -13,7 +19,7 @@ Xcode and `swift build` on their own only produce a bare Unix executable. The sc
   - `INSTALL=1 ./build_app.sh` also copies it to /Applications.
 - Needs Xcode or the Command Line Tools (`xcode-select --install`), macOS 13+.
 - If macOS says the app or the .command file cannot be opened, right-click it, choose Open, then confirm once.
-- Running from Xcode (`open Package.swift`) still works for development; use the Release configuration, because Debug builds mesh slowly.
+- Running from Xcode (`open Package.swift`) or `swift run` still works for development; it loads `index.html` from this folder.
 - Tests: `swift test`.
 
 ## Phase 1 contents
