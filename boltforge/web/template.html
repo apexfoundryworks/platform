@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#2f6fed">
+<title>BoltForge</title>
+<meta name="apple-mobile-web-app-title" content="BoltForge">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%232f6fed%22/%3E%3Cpath%20d%3D%22M32%2012l15%208.5v17L32%2046%2017%2037.5v-17z%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2229%22%20r%3D%226%22%20fill%3D%22%232f6fed%22/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%232f6fed%22/%3E%3Cpath%20d%3D%22M32%2012l15%208.5v17L32%2046%2017%2037.5v-17z%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2229%22%20r%3D%226%22%20fill%3D%22%232f6fed%22/%3E%3C/svg%3E">
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%20%22BoltForge%22%2C%20%22short_name%22%3A%20%22BoltForge%22%2C%20%22display%22%3A%20%22standalone%22%2C%20%22start_url%22%3A%20%22.%22%2C%20%22background_color%22%3A%20%22%23f4f5f8%22%2C%20%22theme_color%22%3A%20%22%232f6fed%22%2C%20%22icons%22%3A%20%5B%7B%22src%22%3A%20%22data%3Aimage/svg%2Bxml%2C%253Csvg%2520xmlns%253D%2522http%253A//www.w3.org/2000/svg%2522%2520viewBox%253D%25220%25200%252064%252064%2522%253E%253Crect%2520width%253D%252264%2522%2520height%253D%252264%2522%2520rx%253D%252214%2522%2520fill%253D%2522%25232f6fed%2522/%253E%253Cpath%2520d%253D%2522M32%252012l15%25208.5v17L32%252046%252017%252037.5v-17z%2522%2520fill%253D%2522%2523fff%2522/%253E%253Ccircle%2520cx%253D%252232%2522%2520cy%253D%252229%2522%2520r%253D%25226%2522%2520fill%253D%2522%25232f6fed%2522/%253E%253C/svg%253E%22%2C%20%22sizes%22%3A%20%22any%22%2C%20%22type%22%3A%20%22image/svg%2Bxml%22%7D%5D%7D">
+<style>
+:root{--bg:#f4f5f8;--panel:#ffffff;--ink:#1d2330;--mute:#5d6577;--line:#d9dde6;--accent:#2f6fed;--accent-ink:#fff;--field:#f1f3f8;--stage:#e6e9f0}
+@media (prefers-color-scheme:dark){:root{--bg:#14171d;--panel:#1c2029;--ink:#e8ebf2;--mute:#9aa3b5;--line:#2b3140;--accent:#5b8cff;--accent-ink:#0d1220;--field:#252a36;--stage:#10131a}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
+header{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+header h1{font-size:17px;margin:0 8px 0 0;letter-spacing:.2px}
+.tabs{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.tabs button{border:0;border-radius:0}
+button,select,input{font:inherit;color:inherit}
+button{background:var(--field);border:1px solid var(--line);border-radius:7px;padding:6px 11px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+.grow{flex:1}
+.filebtn{position:relative;overflow:hidden;display:inline-block}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.colorbox{display:flex;align-items:center;gap:6px}
+.colorbox input[type=color]{width:34px;height:30px;padding:0;border:1px solid var(--line);border-radius:6px;background:none}
+.colorbox input[type=text]{width:100px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field)}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(300px,400px) 1fr}
+#controls{overflow:auto;padding:12px 14px 40px;background:var(--panel);border-right:1px solid var(--line)}
+.stage{position:relative;min-height:260px;background:var(--stage)}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.hud{position:absolute;left:12px;right:12px;bottom:10px;pointer-events:none;font-size:12px;color:var(--mute)}
+.hud .ok{color:#1b8a3a}.hud .bad{color:#c0392b}
+#sbRows{display:inline-block;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;opacity:.94;max-width:calc(100% - 110px)}
+#sbRows:empty{display:none}.sbrow{display:flex;gap:10px;line-height:1.5}.sbk{flex:0 0 42px;color:var(--mute)}.sbv{color:var(--ink)}
+#sbSum{display:none;pointer-events:auto}.sbtoggle{pointer-events:auto;margin-left:8px;padding:2px 8px;font-size:11px;border-radius:6px}
+.hud #ver{position:absolute;right:0;bottom:0}
+.note.ver{text-align:center;margin-top:10px}
+.hud #warn{white-space:pre-line;color:#c46a00;margin-top:2px}
+@media (prefers-color-scheme:dark){.hud #warn{color:#ffb454}}
+.viewbtns{position:absolute;right:10px;top:10px;display:flex;gap:6px}
+.viewbtns button,.viewbtns label{font-size:12px;padding:4px 9px;background:var(--panel)}
+.viewbtns label{border:1px solid var(--line);border-radius:7px;display:flex;align-items:center;gap:5px}
+.group{border:1px solid var(--line);border-radius:10px;padding:8px 11px 11px;margin:0 0 12px}
+.group h3{font-size:13px;margin:0 0 7px;color:var(--mute);text-transform:uppercase;letter-spacing:.5px;font-weight:600}
+.field{display:grid;grid-template-columns:1fr 104px 28px;align-items:center;gap:6px;margin:5px 0}
+.field span{overflow-wrap:anywhere}
+.field input,.field select{width:100%;padding:5px 7px;border:1px solid var(--line);border-radius:6px;background:var(--field)}
+.field select{grid-column:2 / span 2}
+.field em{font-style:normal;color:var(--mute);font-size:12px}
+.check{display:flex;align-items:center;gap:8px;margin:6px 0}
+.bom{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:2px 0}.bom em{font-style:normal;color:var(--mute)}.bom.tot{border-top:1px solid var(--line);margin-top:4px;padding-top:6px;font-weight:600}
+.wide{width:100%;margin-top:8px}
+.group input[type=text]{flex:1;min-width:0;background:var(--field);border:1px solid var(--line);border-radius:7px;padding:6px 8px;color:var(--ink);font-size:16px}
+.note{font-size:12px;color:var(--mute);margin:6px 0 0}
+.seg{display:flex;gap:0;margin:2px 0 6px}
+.seg button{flex:1;border-radius:0}
+.seg button:first-child{border-radius:7px 0 0 7px}.seg button:last-child{border-radius:0 7px 7px 0}
+.kind{margin-bottom:12px}.kind .seg button{padding:8px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.card{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 3px;font-size:11.5px;line-height:1.15;text-align:center}
+.card canvas{width:100%;max-width:92px;aspect-ratio:1;border-radius:6px;background:var(--stage)}
+.item{border:1px solid var(--line);border-radius:8px;padding:7px 9px;margin:6px 0}
+.item b{display:block;font-size:12.5px;overflow-wrap:anywhere}
+.item .row{display:flex;gap:6px;align-items:center;margin-top:6px}.item .cnt{min-width:32px;text-align:center}
+#toast{font-size:12px;color:var(--mute)}
+@media (max-width:760px){.stage{order:-1}#controls{border-right:0;border-top:1px solid var(--line)}}
+
+#gl{top:0;left:0;right:0;bottom:0}
+#nogl{position:absolute;left:16px;right:16px;top:40%;text-align:center;color:var(--mute);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+header{padding-top:max(8px,env(safe-area-inset-top));padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+details.more{position:relative}
+details.more summary{list-style:none;cursor:pointer;background:var(--field);border:1px solid var(--line);border-radius:7px;padding:6px 11px;display:none}
+details.more summary::-webkit-details-marker{display:none}
+.morebody{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.exports{display:flex;gap:8px}
+.short{display:none}
+.mobileonly{display:none}
+input,select,textarea{font-size:16px}
+body{height:100vh;height:100dvh}
+@media (max-width:760px){
+  header{gap:6px 8px;padding-bottom:6px}
+  header h1{font-size:16px;margin-right:0}
+  #toast{display:none}
+  button{min-height:40px}
+  .tabs button{padding:6px 14px}
+  #addPlate{padding:6px 9px;font-size:13px}
+  details.more summary{display:block;min-height:40px;line-height:26px}
+  .mobileonly{display:inline-block}
+  body.hide3d .stage{display:none}
+  body.hide3d main{grid-template-rows:1fr}
+  #viewToggle{padding:6px 9px;font-size:13px;margin-left:auto}
+  #viewToggle+details.more{margin-left:0}
+  .long{display:none}.short{display:inline}
+  .grow{display:none}
+  .morebody{display:none;position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 58px);z-index:5;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;box-shadow:0 8px 28px rgba(0,0,0,.28)}
+  details.more[open] .morebody{display:flex}
+  .exports{position:fixed;left:0;right:0;bottom:0;z-index:4;padding:10px max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:var(--panel);border-top:1px solid var(--line)}
+  .exports button{flex:1;min-height:46px;font-size:16px}
+  main{grid-template-columns:1fr;grid-template-rows:42vh 1fr;grid-template-rows:42dvh 1fr}
+  #controls{padding:10px 12px calc(86px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+  .field{grid-template-columns:1fr 112px 26px;margin:7px 0}
+  .field input,.field select{padding:9px 8px;min-height:40px}
+  .check{margin:10px 0;min-height:32px}
+  .check input{width:22px;height:22px}
+  .cards{gap:8px}
+  .card{padding:6px 3px;min-height:112px}
+  .viewbtns{right:6px;top:6px;gap:5px}
+  .viewbtns button,.viewbtns label{min-height:32px;padding:3px 8px}
+  .hud{bottom:6px;font-size:11px}
+  #sbSum{display:block;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px 8px}
+  #sbSum:empty{display:none}
+  #sbRows{display:none;max-width:none;margin-top:4px}.hud.open #sbRows{display:block}
+  .hud #ver{display:none}
+  .group{padding:8px 11px 12px}
+  .kind .seg button{min-height:44px}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>BoltForge</h1>
+  <div class="tabs"><button id="modePart" class="on">Part</button><button id="modePlate">Plate</button></div>
+  <button id="addPlate" title="Put this part on the plate (up to 10 parts)"><span class="long">Add to plate</span><span class="short">+ Plate</span></button>
+  <span id="toast"></span>
+  <span class="grow"></span>
+  <button id="viewToggle" class="mobileonly" aria-pressed="true">3D view: On</button>
+  <details class="more" id="more"><summary aria-label="More options">More</summary><div class="morebody">
+    <div class="colorbox"><input type="color" id="colorPick" value="#c7ccd6" aria-label="Part color"><input type="text" id="colorHex" value="#C7CCD6" maxlength="7" aria-label="Color hex" autocapitalize="characters" autocomplete="off"></div>
+    <button id="savePreset">Save preset</button>
+    <span class="filebtn"><button type="button">Load preset</button><input type="file" id="loadPreset" accept=".json,application/json"></span>
+    <button id="undo" title="Undo (Ctrl+Z)" disabled>Undo</button><button id="redo" title="Redo (Ctrl+Shift+Z)" disabled>Redo</button>
+    <button id="share" title="Copy a link that opens this exact part">Copy link</button>
+    <button id="units" title="Show lengths in mm or inches (I)">Units: mm</button>
+    <button id="reset">Reset all</button>
+  </div></details>
+  <div class="exports"><button id="exp3MF">Export 3MF</button><button id="expSTL" class="primary">Export STL</button></div>
+</header>
+<main>
+  <div id="controls"></div>
+  <div class="stage">
+    <canvas id="gl"></canvas>
+    <div id="nogl" hidden>3D preview is not available in this browser. Open this file in Safari, Chrome or Firefox (not a file preview). Exporting still works.</div>
+    <div class="viewbtns"><label id="orientWrap"><input type="checkbox" id="orient"> Print pose</label><button id="topView">Top</button><button id="resetView">Reset view</button></div>
+    <div class="hud" id="hud"><div id="status"></div><div id="sbSum"></div><div id="sbRows"></div><div id="warn"></div><div id="ver"></div></div>
+  </div>
+</main>
+<script>
+/*CORE*/
+</script>
+<script>
+/*UI*/
+</script>
+</body>
+</html>
