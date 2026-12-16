@@ -65,6 +65,7 @@ flowchart LR
 | `backups/*.json` | Copies of a card saved before each publish or restore |
 | `sw.js` | Service worker: offline copy of the app |
 | `*.mp4`, `installapp.html`, `howtouseapp.html` | Help videos and their pages |
+| `flyer.pdf`, `qr.png`, `flyer-source/` | Printable flyer, its QR code, and their source |
 | `mahjong_icon.png`, `mahjong_guru_*`, `mahjong_guru_voice.mp3` | Icon and Mahjong Guru assets |
 | `tests/` | Automatic checks (Playwright) |
 | `../.github/workflows/mahjong-tests.yml` | Runs the checks on every push to `mahjong/` |

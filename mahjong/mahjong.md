@@ -1,26 +1,22 @@
 # Mahjong URLs
 ## Mahjong App
-- https://apexfoundryworks.com/mahjong
-- https://tinyurl.com/4hs6e6xk
-  ## Mahjong Install App
+- https://apexfoundryworks.com/mahjong/
+
+## Mahjong Install App
 - https://apexfoundryworks.com/mahjong/installapp.html
-- https://tinyurl.com/jhthtxjx
 
-- ## Mahjong How to Use App
+## Mahjong How to Use App
 - https://apexfoundryworks.com/mahjong/howtouseapp.html
-- https://tinyurl.com/2t4rfkxm
 
-### TinyURL (FREE)
-- https://tinyurl.com
+The old TinyURL short links (tinyurl.com/4hs6e6xk, /jhthtxjx, /2t4rfkxm) point to the retired kurt-crockett.github.io/ai/mahjong address and now give "404 Not Found". Don't share them. Make new short links at https://tinyurl.com if you want them.
 
 ## Flyer and QR code
-<img width="128" height="128" alt="image" src="https://github.com/user-attachments/assets/c0dbadc0-07e0-495d-9960-da46109b883e" />
 
-- **QR code:** `Mahjong Hand Finder QR code.png` (in the MahjongHandFinder project folder on the Mac) opens https://apexfoundryworks.com/mahjong/
-- **Flyer:** `Mahjong Hand Finder Flyer.pdf` (same folder), a two-sided Letter flyer for the mahjong group.
+- **QR code:** `qr.png` in this folder opens https://apexfoundryworks.com/mahjong/
+- **Flyer:** `flyer.pdf` in this folder (https://apexfoundryworks.com/mahjong/flyer.pdf), a two-sided Letter flyer for the Mahjong group.
   - **Front:** "Find your best hand. Fast.", an app screenshot, How it works (tap in your tiles, see your best hands, pick one and play), the QR code and "Ask the Mahjong Guru for the password."
   - **Back:** 12 reasons players love it (decide faster, great for learning, easy to use anywhere, built for your group), plus a practice-tool note and an official-card note.
-- **Edit the flyer:** https://claude.ai/artifact/T6cCXkQEerWWPVScQV3wgR (Claude design canvas, private to Kurt). Export a new PDF from there after changes.
+- **Edit the flyer:** change `flyer-source/flyer.html`, then rebuild the PDF and QR code with the steps in [flyer-source/README.md](flyer-source/README.md). The older copies in the MahjongHandFinder folder on the Mac still have the Center Line Sports QR code, and the old Claude design canvas (claude.ai/artifact/T6cCXkQEerWWPVScQV3wgR) probably does too, so don't print from them.
 - **Printing:** two-sided, flip on long edge. Use color on heavier paper or cardstock so the QR code scans easily.
 - The flyer leaves out the card year so it stays current. If the app's link ever changes, make a new QR code and update the flyer.
 

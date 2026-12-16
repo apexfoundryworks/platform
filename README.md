@@ -13,7 +13,7 @@ Source for https://apexfoundryworks.com: free card and tile game apps. GitHub Pa
 | `mahjong/` | Mahjong Hand Finder, see its README |
 | `CNAME` | Custom domain. Don't delete it |
 
-Pinochle and euchre each get their own folder when they're built.
+Pinochle and Euchre each get their own folder when they're built.
 
 ## Making a change
 

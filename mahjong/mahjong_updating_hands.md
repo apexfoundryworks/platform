@@ -103,7 +103,7 @@ Each time:
 1. Make your changes and tap **Save card**.
 2. Type the **card password** and tap **Publish to GitHub**.
 3. The app lists what changed compared with the GitHub version (hands added or changed, sections moved or renamed). Check it, then tap **Confirm publish**.
-4. The app saves the old file to `ai/mahjong/backups/`, then uploads the new locked `mahjong_hands.json`. Only the newest 20 backups are kept.
+4. The app saves the old file to `mahjong/backups/`, then uploads the new locked `mahjong_hands.json`. Only the newest 20 backups are kept.
 
 If the password doesn't match the file on GitHub, the app stops and asks you to type it again. Do that only if you mean to **change** the card password.
 
@@ -120,16 +120,16 @@ If the password doesn't match the file on GitHub, the app stops and asks you to 
 If the device is lost, or the token expires, delete it on the same GitHub token page and make a new one. **Forget token on this device** removes it from the app.
 
 **B. Send it to Claude**
-Paste the copied text in the chat. Claude saves it as `mahjong_hands.json` and pushes it to `ai/mahjong`.
+Paste the copied text in the chat. Claude saves it as `mahjong_hands.json` and pushes it to the `mahjong/` folder of `apexfoundryworks/platform`.
 
 **C. Edit on github.com**
-1. Open `ai/mahjong/mahjong_hands.json` on github.com.
+1. Open `mahjong/mahjong_hands.json` in `apexfoundryworks/platform` on github.com.
 2. Tap the **pencil** (Edit).
 3. Select all, paste the new contents.
 4. Tap **Commit changes**.
 
 **D. Upload the downloaded file**
-Upload the `mahjong_hands.json` you downloaded to the `ai/mahjong` folder on GitHub, replacing the old one.
+Upload the `mahjong_hands.json` you downloaded to the `mahjong/` folder of `apexfoundryworks/platform` on GitHub, replacing the old one.
 
 After a minute or two, everyone gets the new card the next time they open the app. A phone that already saved an older card may need a reload.
 
