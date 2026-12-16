@@ -43,12 +43,11 @@ def shift(img, dx, dy): return img.transform(img.size, Image.AFFINE, (1, 0, -dx,
 canvas = Image.new("RGBA", (S, S), (0, 0, 0, 0))
 
 # ---- tile: macOS-style rounded square (artwork 824/1024 of the canvas) with a cyan -> blue -> violet gradient
-m = int(S * 100 / 1024); tile = (m, m, S - m, S - m); rad = int((S - 2 * m) * 0.2237)
+m = 0; tile = (m, m, S - m, S - m); rad = 0  # fully opaque square: macOS applies its own rounded mask
 tile_mask = Image.new("L", (S, S), 0)
 ImageDraw.Draw(tile_mask).rounded_rectangle(tile, radius=rad, fill=255)
 # soft drop shadow under the tile
-sh = shift(tile_mask, 0, int(S * 0.012)).filter(ImageFilter.GaussianBlur(S * 0.012))
-canvas.paste(Image.new("RGBA", (S, S), (0, 0, 40, 150)), (0, 0), sh.point(lambda v: int(v * 0.55)))
+# (no tile shadow: the tile fills the whole canvas)
 bg = gradient((S, S), [(0, hexcol("#22D3EE")), (0.5, hexcol("#3B82F6")), (1, hexcol("#7C3AED"))], 60)
 paste_masked(canvas, bg, tile_mask)
 # glossy highlight on the upper half of the tile
@@ -60,7 +59,7 @@ canvas.paste(Image.new("RGBA", (S, S), (255, 255, 255, 255)), (0, 0), g)
 
 # ---- hex nut
 cx = cy = S / 2
-R = S * 0.315                      # outer circumradius
+R = S * 0.385                      # outer circumradius
 Rin = R * 0.84                     # inner face circumradius (the chamfer ring sits between)
 def hexpts(r, rot=math.pi / 6):    # pointy-top hexagon
     return [(cx + r * math.cos(rot + k * math.pi / 3), cy + r * math.sin(rot + k * math.pi / 3)) for k in range(6)]
@@ -110,6 +109,7 @@ d.polygon(sock, outline=(203, 213, 225, 220), width=int(S * 0.003))
 
 # ---- export
 final = canvas.resize((1024, 1024), Image.LANCZOS)
+final.putalpha(255)
 final.save(os.path.join(OUT, "AppIcon-1024.png"))
 
 def png_bytes(px):
