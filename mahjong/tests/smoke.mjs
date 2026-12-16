@@ -1,0 +1,326 @@
+// Smoke tests for Mahjong Hand Finder.
+// Runs the real app (mahjong.html) with a made-up practice card and checks
+// the main flows: tile entry, ranking, Mahjong, Charleston, dead tiles,
+// call helper, joker swap, pinning, big tiles, new game, practice deal,
+// the card file on GitHub and offline use.
+//
+//   cd mahjong/tests && npm install && npx playwright install chromium
+//   npm test                      (or: node smoke.mjs)
+//
+// Screenshots go to mahjong/tests/out/.
+import { chromium, webkit } from 'playwright';
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(here, '..');           // the mahjong/ folder
+const out = path.join(here, 'out');
+fs.mkdirSync(out, { recursive: true });
+const FIXTURE = fs.readFileSync(path.join(here, 'fixture_card.json'), 'utf8');
+
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.mp3': 'audio/mpeg' };
+const server = http.createServer((req, res) => {
+  let p = decodeURIComponent(req.url.split('?')[0].split('#')[0]);
+  if (!p.startsWith('/mahjong/')) { res.writeHead(404); return res.end(); }
+  p = p.slice('/mahjong/'.length) || 'index.html';
+  // the real card is locked, so tests use the practice card instead
+  if (p === 'mahjong_hands.json') { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(FIXTURE); }
+  if (p === 'mahjong_cards.json') { res.writeHead(404); return res.end(); }
+  const f = path.join(root, p);
+  if (!f.startsWith(root)) { res.writeHead(403); return res.end(); }
+  fs.readFile(f, (err, body) => {
+    if (err) { res.writeHead(404); return res.end(); }
+    res.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' });
+    res.end(body);
+  });
+});
+await new Promise(r => server.listen(0, r));
+const BASE = `http://localhost:${server.address().port}/mahjong/`;
+const APP = BASE + 'mahjong.html';
+
+let passed = 0, failed = 0;
+const results = [];
+async function test(name, fn) {
+  try { await fn(); passed++; results.push(`  ✓ ${name}`); }
+  catch (e) { failed++; results.push(`  ✗ ${name}\n      ${String(e && e.message || e).split('\n')[0]}`); }
+}
+function ok(cond, msg) { if (!cond) throw new Error(msg || 'assertion failed'); }
+
+const browserName = process.env.BROWSER || 'chromium';
+const browser = await (browserName === 'webkit' ? webkit : chromium).launch();
+
+async function fresh(opts = {}) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: opts.sw ? 'allow' : 'block' });
+  const page = await ctx.newPage();
+  page.errors = [];
+  page.on('pageerror', e => page.errors.push(e.message));
+  page.on('dialog', d => d.accept());
+  await page.route('**/fonts.g*/**', r => r.abort());
+  await page.goto(APP);
+  await page.waitForFunction(() => document.querySelector('#cardsrc') && /from|saved/.test(document.querySelector('#cardsrc').textContent));
+  return { ctx, page };
+}
+const add = async (page, tiles) => { for (const t of tiles) await page.click(`#picker .t[data-t="${t}"]`); };
+const topHand = page => page.evaluate(() => { const d = document.querySelector('#results .hand'); return d ? d.querySelector('.nm').textContent + ' | ' + d.querySelector('.away').textContent : ''; });
+
+// 1. Card file in the repo is valid
+await test('mahjong_hands.json in the repo is valid JSON (locked or plain)', async () => {
+  const j = JSON.parse(fs.readFileSync(path.join(root, 'mahjong_hands.json'), 'utf8'));
+  ok(j.encrypted ? (j.encrypted.data && j.encrypted.salt && j.encrypted.iv) : Array.isArray(j.sections), 'unexpected shape');
+});
+await test('mahjong_cards.json (if any) lists files that exist', async () => {
+  const f = path.join(root, 'mahjong_cards.json');
+  if (!fs.existsSync(f)) return;
+  const j = JSON.parse(fs.readFileSync(f, 'utf8'));
+  ok(Array.isArray(j.cards) && j.cards.length, 'no cards');
+  for (const c of j.cards) ok(fs.existsSync(path.join(root, c.file)), `${c.file} is missing`);
+  ok(j.cards.some(c => c.file === j.default), 'default card is not in the list');
+});
+
+const { ctx, page } = await fresh();
+
+await test("What's new: not on a first visit; shown once to returning players; Settings brings it back", async () => {
+  ok(await page.isHidden('#news'), 'shown on a first visit');
+  await page.evaluate(() => localStorage.setItem('mj.seennews', 'old'));
+  await page.reload(); await page.waitForTimeout(800);
+  ok(await page.isVisible('#news'), 'not shown after an update');
+  ok((await page.locator('#news li').count()) >= 20, 'too few items');
+  await page.click('#newsok');
+  ok(await page.isHidden('#news'), 'Got it did not close it');
+  await page.reload(); await page.waitForTimeout(800);
+  ok(await page.isHidden('#news'), 'shown again after Got it');
+  await page.click('#setbtn'); await page.waitForSelector('#setdlg:not([hidden])'); await page.click('#setnews');
+  ok(await page.isVisible('#news'), 'See what\'s new did not show it');
+  await page.click('#newsok');
+});
+
+await test('page loads the practice card with no errors', async () => {
+  ok((await page.textContent('#cardsrc')).includes('Practice hands'), 'card did not load');
+  ok(!(await page.$$eval('#errs li', l => l.length)), 'card has pattern errors');
+});
+
+await test('a complete hand shows Mahjong!', async () => {
+  await add(page, ['1B', '1B', '3B', '3B', '3B', '5B', '5B', '5B', '5B', '7C', '7C', '7C', '9C', '9C']);
+  ok((await topHand(page)).includes('Mahjong!'), await topHand(page));
+});
+
+await test('I won saves the hand to the game log', async () => {
+  ok(await page.isVisible('.wonbtn'), 'no I won button on a Mahjong hand');
+  await page.click('.wonbtn');
+  ok((await page.textContent('#logsum')).includes('1 win'), await page.textContent('#logsum'));
+  await page.click('#gamelog summary'); await page.click('#logundo');
+  ok((await page.textContent('#logsum')).includes('no wins'), 'remove last win failed');
+});
+
+await test('VoiceOver labels use tile names', async () => {
+  ok((await page.getAttribute('#rack .t', 'aria-label')).startsWith('Remove 1 Bam'), await page.getAttribute('#rack .t', 'aria-label'));
+  ok((await page.getAttribute('#count', 'aria-label')) === '14 of 14 tiles', 'count label');
+  ok((await page.textContent('#srtop')).startsWith('Best hand:'), 'best hand not announced');
+});
+
+await test('ranking: one tile short is 1 away and lists what is still needed', async () => {
+  await page.click('#rack .t >> nth=13');
+  ok((await topHand(page)).includes('1 away'), await topHand(page));
+  ok((await page.textContent('#results .hand .need')).includes('9'), 'still need line missing 9 Crak');
+});
+
+await test('Charleston suggests 3 tiles and never a joker', async () => {
+  await page.click('#newgame');
+  await add(page, ['F', 'F', '2B', '0', '2B', '6B', '2C', '2C', '2C', 'J', '6D', '6D', '6D', 'N']);
+  const t = await page.evaluate(() => [...document.querySelector('.pass .tiles').querySelectorAll('.t')].map(x => x.textContent));
+  ok(t.length === 3, 'got ' + t.length);
+  ok(!t.some(x => x.includes('Joker')), 'suggested a joker');
+});
+
+await test('pass tiles are rack size and tapping one takes it off the rack', async () => {
+  const w = sel => page.evaluate(s => document.querySelector(s).getBoundingClientRect().width, sel);
+  ok(Math.abs((await w('#rack .t')) - (await w('.pass .t'))) < 1, 'pass tile is not rack size');
+  const n = await page.$$eval('#rack .t', l => l.length);
+  await page.click('.pass .t');
+  ok((await page.$$eval('#rack .t', l => l.length)) === n - 1, 'tile not removed');
+  await page.click('#undo');
+  ok((await page.$$eval('#rack .t', l => l.length)) === n, 'undo did not put it back');
+});
+
+await test('dead tiles mark a hand Dead when its pair can no longer be made', async () => {
+  await page.click('#newgame');
+  await add(page, ['2B', '2B', '0', '6B', '2C', '2C', '2C', '2C', '6D', '6D', '6D', '6D', 'N', 'J']);
+  await page.click('#mdead');
+  for (let i = 0; i < 8; i++) await page.click('#picker .t[data-t="F"]');
+  const dead = await page.$$eval('#results .hand .away', l => l.filter(x => x.textContent === 'Dead').length);
+  ok(dead >= 1, 'no hand marked Dead');
+  await page.click('#mrack');
+});
+
+await test('call helper says to call a tile that completes an exposed group', async () => {
+  await page.click('#newgame');
+  await add(page, ['F', 'F', '2B', '2B', '2B', '4B', '4B', '4B', '4B', '6B', '6B', '6B', 'N']);
+  await page.click('#mdead'); await page.click('#picker .t[data-t="6B"]');
+  ok((await page.textContent('.callbox')).includes('Call it'), await page.textContent('.callbox'));
+  await page.click('#callit');
+  ok((await page.$$eval('#rack .t', l => l.length)) === 14, 'called tile not moved to rack');
+  await page.click('#mrack');
+});
+
+await test('joker swap alert appears for a tile you hold', async () => {
+  await page.click('#mjx'); await page.click('#picker .t[data-t="N"]');
+  ok((await page.textContent('.callbox.swap')).includes('Swap your North'), 'no swap alert');
+  await page.click('.swapit');
+  ok((await page.$$eval('#rack .t', l => l.filter(x => x.textContent.includes('Joker')).length)) === 1, 'joker not added');
+  await page.click('#mrack');
+});
+
+await test('pin keeps the chosen hand on top', async () => {
+  await page.click('#results .pinb >> nth=2');
+  ok(await page.isVisible('.hand.pinned .pinlab'), 'pinned label missing');
+  ok(await page.evaluate(() => document.querySelector('#results .hand').classList.contains('pinned')), 'pinned hand not first');
+  await page.click('#results .pinb >> nth=0');
+});
+
+await test('hide concealed hands', async () => {
+  await page.check('#hidec');
+  const names = await page.$$eval('#results .hand .cl .cc', l => l.length);
+  ok(names === 0, 'a C hand is still shown');
+  await page.uncheck('#hidec');
+});
+
+await test('practice deal gives 14 tiles and New game clears them (Undo restores)', async () => {
+  await page.click('#deal');
+  ok((await page.$$eval('#rack .t', l => l.length)) === 14, 'deal not 14');
+  await page.click('#newgame');
+  ok((await page.$$eval('#rack .t', l => l.length)) === 0, 'not cleared');
+  await page.click('#undo');
+  ok((await page.$$eval('#rack .t', l => l.length)) === 14, 'undo did not restore');
+});
+
+await test('bigger tiles setting is remembered', async () => {
+  await page.click('#setbtn'); await page.click('.stab:has-text("Display")'); await page.click('.sw:has(input[data-f="big"])'); await page.click('#setclose');
+  await page.reload(); await page.waitForTimeout(800);
+  ok(await page.evaluate(() => document.body.classList.contains('big')), 'big mode not kept');
+  await page.screenshot({ path: path.join(out, `big-${browserName}.png`) });
+  await page.click('#setbtn'); await page.click('.stab:has-text("Display")'); await page.click('.sw:has(input[data-f="big"])'); await page.click('#setclose');
+});
+
+await test('Settings: Simple hides the helpers and still ranks hands', async () => {
+  await page.click('#newgame');
+  await add(page, ['F', 'F', '2B', '2B', '2B', '4B', '4B', '4B', '4B', '6B', '6B', '6B', 'N']);
+  await page.click('#setbtn'); await page.click('#psimple'); await page.click('#setclose');
+  ok(!(await page.isVisible('.mode')), 'mode switch still shown');
+  ok(!(await page.isVisible('#deal')), 'deal still shown');
+  ok((await page.locator('.pass').count()) === 0, 'pass box still shown');
+  ok((await page.locator('#results .hand').count()) > 0, 'no hands ranked');
+  ok((await page.locator('#results .need').count()) > 0, 'still need missing');
+  await page.screenshot({ path: path.join(out, `simple-${browserName}.png`) });
+});
+
+await test('Settings: Everything brings them back, and the call helper needs Dead tiles', async () => {
+  await page.click('#setbtn'); await page.click('#pall');
+  await page.click('.stab:has-text("During play")');
+  ok((await page.locator('#spanel .sw').count()) === 6, 'During play tab should show 6 switches');
+  await page.click('.sw:has(input[data-f="dead"])');
+  ok(!(await page.isChecked('input[data-f="call"]')), 'call helper left on without dead tiles');
+  await page.click('.sw:has(input[data-f="call"])');
+  ok(await page.isChecked('input[data-f="dead"]'), 'dead tiles not turned back on');
+  await page.click('#setclose');
+  ok(await page.isVisible('.mode'), 'mode switch missing');
+  ok((await page.locator('.pass').count()) === 1, 'pass box missing');
+});
+
+await test('admin tabs: Admin button, six tabs, one panel at a time', async () => {
+  for (let i = 0; i < 5; i++) await page.click('#setbtn');
+  await page.fill('#lpw', 'admin123'); await page.fill('#lpw2', 'admin123'); await page.press('#lpw2', 'Enter');
+  await page.waitForTimeout(600);
+  ok(await page.isVisible('#adminjump'), 'Admin button missing');
+  await page.click('#adminjump'); await page.waitForTimeout(700);
+  ok((await page.locator('.atab').count()) === 6, 'expected 6 tabs');
+  for (const t of ['hands', 'publish', 'cards', 'backups', 'help', 'builder']) {
+    await page.click('#atab-' + t);
+    const shown = await page.$$eval('.apanel', l => l.filter(p => !p.hidden).map(p => p.id));
+    ok(shown.length === 1 && shown[0] === 'apanel-' + t, `tab ${t} shows ${shown}`);
+  }
+  await page.click('#adminout');
+  ok(!(await page.isVisible('#adminjump')), 'Admin button still shown after sign out');
+});
+
+await test('5 taps on the title open admin sign-in; one tap on the gear opens Settings', async () => {
+  for (let i = 0; i < 5; i++) await page.click('#apptitle');
+  await page.waitForTimeout(300);
+  ok(await page.isVisible('#lock'), 'title taps did not open admin sign-in');
+  await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+  await page.click('#setbtn'); await page.waitForTimeout(500);
+  ok(await page.isVisible('#setdlg'), 'Settings did not open');
+  await page.click('#setclose');
+});
+
+await test('pull bar on the rack shows the title after scrolling down', async () => {
+  await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(200);
+  ok(await page.isHidden('#grip'), 'bar shown while the title is visible');
+  await page.evaluate(() => scrollTo(0, 1500)); await page.waitForTimeout(300);
+  ok(await page.isVisible('#grip'), 'bar missing after scrolling');
+  const y = await page.evaluate(() => scrollY);
+  await page.click('#grip'); await page.waitForTimeout(600);
+  const st = await page.evaluate(() => ({ peek: document.body.classList.contains('peek'), top: document.querySelector('header').getBoundingClientRect().top, y: scrollY, pos: getComputedStyle(document.querySelector('header')).position }));
+  ok(st.peek && Math.abs(st.top) < 1, 'title not shown ' + JSON.stringify(st));
+  ok(Math.abs(st.y - y) < 2, `page jumped from ${y} to ${st.y}`);
+  await page.click('#grip'); await page.waitForTimeout(200);
+  ok(!(await page.evaluate(() => document.body.classList.contains('peek'))), 'title not hidden again');
+});
+
+await test('Share hand link opens the same rack, and Undo brings yours back', async () => {
+  await page.click('#newgame'); await add(page, ['2B', '2B', '4B', 'N']);
+  const link = await page.evaluate(() => { navigator.share = undefined; return null; });
+  await page.evaluate(() => navigator.clipboard.writeText = async t => { window.__copied = t; });
+  await page.click('#share');
+  const url = await page.evaluate(() => window.__copied);
+  ok(url && url.includes('#hand=2B.2B.4B.N'), 'bad link ' + url);
+  await page.click('#newgame'); await add(page, ['E']);
+  await page.goto(url); await page.waitForTimeout(800);
+  ok((await page.$$eval('#rack .t', l => l.length)) === 4, 'shared rack not opened');
+  ok(!(await page.evaluate(() => location.hash)), 'link left in the address bar');
+  await page.click('#undo');
+  ok((await page.$$eval('#rack .t', l => l.length)) === 1, 'undo did not bring back own tiles');
+});
+
+await test('no page errors', async () => { ok(!page.errors.length, page.errors.join(' | ')); });
+await page.screenshot({ path: path.join(out, `app-${browserName}.png`), fullPage: true });
+await ctx.close();
+
+await test('starting settings in the card file reach a new player', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+  const page = await ctx.newPage(); page.errors = []; page.on('pageerror', e => page.errors.push(e.message));
+  const card = JSON.parse(FIXTURE); card.settings = { preset: 'simple', need: true, conc: true, guru: true, pass3: false, safe: false, chance: false, pin: false, dead: false, call: false, jx: false, deal: false };
+  await page.route('**/mahjong_hands.json', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(card) }));
+  await page.route('**/fonts.g*/**', r => r.abort());
+  await page.goto(APP); await page.waitForTimeout(1200);
+  ok(!(await page.isVisible('.mode')), 'did not follow the card settings');
+  await page.click('#setbtn'); await page.waitForSelector('#setdlg:not([hidden])');
+  ok((await page.getAttribute('#psimple', 'aria-pressed')) === 'true', 'Simple not shown as chosen');
+  const ver = await page.textContent('#setver');
+  ok(/^Mahjong Hand Finder v\d+\.\d+ · build \d{8}-\d{4}$/.test(ver), 'version not shown in Settings: ' + ver);
+  const help = await page.$$eval('.helpgrid a', l => l.map(a => a.href));
+  ok(help.length === 3 && help.every(h => h.startsWith('https://apexfoundryworks.com/mahjong/')), 'help links wrong: ' + help);
+  await page.click('#shareapp'); await page.waitForTimeout(200);
+  ok(/apexfoundryworks\.com\/mahjong|copied/.test(await page.textContent('#sharemsg')), 'Share the app gave no message');
+  ok(!page.errors.length, page.errors.join(' | '));
+  await ctx.close();
+});
+
+if (browserName === 'chromium') {
+  await test('opens offline after one visit', async () => {
+    const { ctx, page } = await fresh({ sw: true });
+    await page.waitForFunction(() => navigator.serviceWorker && navigator.serviceWorker.controller, null, { timeout: 15000 }).catch(() => {});
+    await page.reload(); await page.waitForTimeout(1000);
+    await ctx.setOffline(true);
+    const p2 = await ctx.newPage();
+    await p2.goto(APP); await p2.waitForTimeout(1200);
+    ok((await p2.title()).includes('Mahjong'), 'did not open offline');
+    ok((await p2.$$eval('#picker .t', l => l.length)) > 30, 'picker missing offline');
+    await ctx.close();
+  });
+}
+
+await browser.close(); server.close();
+console.log(`Mahjong Hand Finder smoke tests (${browserName})\n` + results.join('\n') + `\n${passed} passed, ${failed} failed`);
+process.exit(failed ? 1 : 0);

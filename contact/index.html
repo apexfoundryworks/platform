@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact · Apex Foundry Works</title>
+  <meta name="description" content="Send Apex Foundry Works a question, report a problem, or suggest the next game.">
+  <link rel="canonical" href="https://apexfoundryworks.com/contact/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#0b1f3a">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Apex Foundry Works">
+  <meta property="og:url" content="https://apexfoundryworks.com/contact/">
+  <meta property="og:title" content="Contact · Apex Foundry Works">
+  <meta property="og:description" content="Send Apex Foundry Works a question, report a problem, or suggest the next game.">
+  <link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="wordmark" href="/">APEX FOUNDRY WORKS</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="/#games">Games</a>
+      <a href="/#see-apps">Apps</a>
+      <a href="/contact/" aria-current="page">Contact</a>
+    </nav>
+  </header>
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="eyebrow">Contact</div>
+      <h1>Get in touch</h1>
+      <p>Questions, problems, or ideas for the next game. We read everything.</p>
+    </div>
+  </section>
+  <main>
+    <div class="contact-page">
+      <div class="contact-intro">
+        <span class="eyebrow">Get in touch</span>
+        <h2>Questions or ideas?</h2>
+        <p>Ask about the apps, report a problem, or suggest the next game. We read everything and reply by email.</p>
+        <ul>
+          <li><a href="/mahjong/howtouseapp.html">Watch the MJ Finder video →</a><span>How to use Mahjong Hand Finder.</span></li>
+        </ul>
+      </div>
+      <div class="form-card">
+        <form class="contact-form" id="contact-form" action="https://api.web3forms.com/submit" method="POST" novalidate>
+          <input type="hidden" name="access_key" value="a616cab1-9cc7-42c4-a488-7f4672434845">
+          <input type="hidden" name="subject" id="subject" value="[AFW General] New message from apexfoundryworks.com">
+          <input type="hidden" name="from_name" value="Apex Foundry Works website">
+          <input type="hidden" name="redirect" value="https://apexfoundryworks.com/contact/?sent=1">
+          <div class="honey" aria-hidden="true"><label>Leave this empty <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off"></label></div>
+          <label>Name<input name="name" autocomplete="name" placeholder="Your name" required></label>
+          <label>Email<input name="email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
+          <label>Topic<select name="topic" id="topic" required>
+            <option value="" selected disabled>Choose a topic</option>
+            <option value="Mahjong" data-tag="AFW Mahjong">Mahjong Hand Finder</option>
+            <option value="Coming soon" data-tag="AFW Coming Soon">Coming soon: notify me or suggest a game</option>
+            <option value="General" data-tag="AFW General">Website or something else</option>
+          </select></label>
+          <label>Message<textarea name="message" id="message" placeholder="How can we help?" required></textarea></label>
+          <div class="form-row">
+            <button class="send-btn" type="submit">Send message</button>
+            <span class="form-status" id="form-status" role="status" aria-live="polite"></span>
+          </div>
+          <p class="privacy-note">Any contact info you submit is used only to reply to you. It's never sold and never shared. Messages are delivered by our form service, Web3Forms.</p>
+        </form>
+      </div>
+    </div>
+  </main>
+  <footer>© <span id="year">2026</span> Apex Foundry Works · <a href="/">Home</a> · <a href="/mahjong/">Mahjong</a> · <a href="/contact/">Contact</a></footer>
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+    (function () {
+      var params = new URLSearchParams(location.search);
+      var form = document.getElementById("contact-form");
+      var status = document.getElementById("form-status");
+      var message = document.getElementById("message");
+      var topic = document.getElementById("topic");
+      var subject = document.getElementById("subject");
+      var notifySport = "";
+      function updateSubject() {
+        var opt = topic.options[topic.selectedIndex];
+        var tag = (opt && opt.getAttribute("data-tag")) || "AFW General";
+        subject.value = "[" + tag + "] " + (notifySport && topic.value === "Coming soon" ? "Notify me: " + notifySport : "New message from apexfoundryworks.com");
+      }
+      var qTopic = params.get("topic"), qSport = params.get("sport");
+      if (qTopic && [].some.call(topic.options, function (o) { return o.value === qTopic; })) { topic.value = qTopic; }
+      if (qSport && topic.value === "Coming soon") { notifySport = qSport; message.value = "Please let me know when " + qSport + " is ready on Apex Foundry Works."; }
+      updateSubject();
+      topic.addEventListener("change", function () { if (topic.value !== "Coming soon") notifySport = ""; updateSubject(); });
+      function setStatus(text, kind) { status.textContent = text; status.className = "form-status" + (kind ? " " + kind : ""); }
+      if (params.get("sent") === "1") { setStatus("Thanks! Your message was sent. We'll reply soon.", "ok"); }
+      form.querySelectorAll("input, textarea, select").forEach(function (el) {
+        el.addEventListener(el.tagName === "SELECT" ? "change" : "input", function () { var e = el.parentNode.querySelector(".field-error"); if (e) e.remove(); setStatus("", ""); });
+      });
+      form.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        form.querySelectorAll(".field-error").forEach(function (e) { e.remove(); });
+        var bad = null;
+        [["name", "Enter your name"], ["email", "Enter a valid email"], ["topic", "Choose a topic"], ["message", "Add a message"]].forEach(function (f) {
+          var el = form.querySelector('[name="' + f[0] + '"]');
+          var v = el.value.trim();
+          var ok = v && (f[0] !== "email" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v));
+          if (!ok) { var e = document.createElement("span"); e.className = "field-error"; e.textContent = f[1]; el.parentNode.appendChild(e); bad = bad || el; }
+        });
+        if (bad) { bad.focus(); return; }
+        if (form.querySelector('[name="botcheck"]').checked) { return; }
+        updateSubject();
+        var btn = form.querySelector(".send-btn");
+        btn.disabled = true; setStatus("Sending…", "");
+        var ctl = window.AbortController ? new AbortController() : null;
+        var timer = ctl ? setTimeout(function () { ctl.abort(); }, 20000) : null;
+        fetch(form.action, {
+          method: "POST",
+          headers: { "Accept": "application/json" },
+          body: new FormData(form),
+          signal: ctl ? ctl.signal : undefined
+        }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+          .then(function (res) {
+            if (res.ok && res.d && res.d.success === true) { form.reset(); notifySport = ""; updateSubject(); setStatus("Thanks! Your message was sent. We'll reply soon.", "ok"); }
+            else { throw new Error(res.d && res.d.message || "failed"); }
+          })
+          .catch(function () { setStatus("Couldn't send just now. Please try again in a minute.", "error"); })
+          .then(function () { if (timer) clearTimeout(timer); btn.disabled = false; });
+      });
+    })();
+  </script>
+</body>
+</html>
