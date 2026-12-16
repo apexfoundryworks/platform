@@ -881,6 +881,7 @@ function textToJson(txt){
   return out;
 }
 let cardTitle='My card',cardYear='';
+function showYear(){let y=cardYear;try{const c=cardIndex&&cardIndex.cards.find(c=>localName(c.file)===cardFile);if(c&&/^\d{4}$/.test(c.label))y=c.label}catch(e){}window.mjCardYear=y;if(window.setVer)setVer()}
 /* Several cards (e.g. 2026 and 2027) are listed in mahjong_cards.json: {"default":file,"cards":[{"file","label"}]}. Without it there is one card. */
 const DEFAULT_FILE='mahjong_hands.json',REAL_DEFAULT='mahjong_'+'hands.json';
 let cardFile=DEFAULT_FILE,cardIndex=null;
@@ -898,7 +899,7 @@ function saveText(txt,dirty=true){if(lockedMode)sess.set('mj.card',txt);else sto
   if(dirty)(lockedMode?sess:store).set('mj.dirty','1');else{try{localStorage.removeItem('mj.dirty');sessionStorage.removeItem('mj.dirty')}catch(e){}}}
 const fileSig=j=>j&&j.encrypted?'e:'+j.encrypted.data:'p:'+JSON.stringify(j);
 function applyPlain(j,src){
-  const txt=jsonToText(j);cardTitle=j.card||cardTitle;cardYear=String(j.year||'');store.set('mj.year',cardYear);if(window.setVer)setVer();
+  const txt=jsonToText(j);cardTitle=j.card||cardTitle;cardYear=String(j.year||'');store.set('mj.year',cardYear);showYear();
   $('cardtxt').value=txt;saveText(txt,false);store.set('mj.title',cardTitle);
   $('cardsrc').textContent=`${cardTitle} · from ${src}`;loadCard(txt);
 }
@@ -1364,7 +1365,7 @@ $('bsave').onclick=()=>{
 $('bdel').onclick=()=>{if(B.edit<0)return;if(!B.del){B.del=true;$('bdel').textContent='Tap again to delete';return}
   const h=card.hands[B.edit],lines=$('cardtxt').value.split('\n');lines.splice(h.line,1);const nm=h.name;bReset();bWrite(lines,`Deleted ${nm}.`)};
 try{localStorage.removeItem('mj.templates');localStorage.removeItem('mj.cardimg');localStorage.removeItem('mj.imgfile')}catch(e){}
-function startSaved(){const lk=store.get('mj.locked'),saved=store.get('mj.card');cardTitle=store.get('mj.title')||cardTitle;cardYear=store.get('mj.year')||cardYear;if(window.setVer)setVer();
+function startSaved(){const lk=store.get('mj.locked'),saved=store.get('mj.card');cardTitle=store.get('mj.title')||cardTitle;cardYear=store.get('mj.year')||cardYear;showYear();
  if(lk){lockedMode=true;const t=sess.get('mj.card');
    if(t){$('cardtxt').value=t;$('cardsrc').textContent=`${cardTitle} · unlocked for this session`;loadCard(t)}
    else{let j=null;try{j=JSON.parse(lk)}catch(e){}if(j)askUnlock(j,'your locked card').then(p=>{if(p)applyPlain(p,'your locked card');else $('cardsrc').textContent='Your card is locked. Reload the page to enter the password.'})}}
@@ -1394,7 +1395,7 @@ renderRack();
 <div id="updbar" class="updbar" role="status" hidden><span>A new version is ready.</span><button type="button" id="updbtn">Update</button></div>
 <script>{/* App version: bump with each release and add a line to VERSIONS.md. */
 const APP_VERSION='2.7';const bs=(document.querySelector('meta[name=app-build]')||{}).content||'';
-window.setVer=()=>{const v=document.getElementById('setver');if(!v)return;let y='';try{const c=cardIndex&&cardIndex.cards.find(c=>localName(c.file)===cardFile);if(c&&/^\d{4}$/.test(c.label))y=c.label}catch(e){}y=y||(typeof cardYear==='string'?cardYear:'');v.textContent='Mahjong Hand Finder v'+APP_VERSION+(y?' · '+y+' card':'')+(bs?' · build '+bs:'')};setVer();window.APP_VERSION=APP_VERSION}</script>
+window.setVer=()=>{const v=document.getElementById('setver');if(!v)return;const y=window.mjCardYear||'';v.textContent='Mahjong Hand Finder v'+APP_VERSION+(y?' · '+y+' card':'')+(bs?' · build '+bs:'')};setVer();window.APP_VERSION=APP_VERSION}</script>
 <script>{/* Update check: Home Screen apps keep the old page; this fetches the page fresh and reloads when the build stamp changes. */
 const cur=(document.querySelector('meta[name=app-build]')||{}).content||'';let busy=false,nb='';
 async function check(auto){if(busy||!/^https?:/.test(location.protocol))return;busy=true;
