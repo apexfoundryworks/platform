@@ -47,7 +47,7 @@ Tap the **gear** in the header to choose which features you want. Settings are s
 | During play | Still need, Rank by real chances, Pin a target hand, Dead tiles, Call helper, Their jokers and joker swap |
 | Extras | Share hand, Game log, Deal a practice hand, Mahjong Guru sound |
 
-**Help and sharing** (bottom of Settings, always shown): **How to use (video)**, **How to install (video)**, **Printable flyer (PDF)** and **Share the app**, which opens the share sheet with apexfoundryworks.com/mahjong (or copies the link). The videos and flyer open in a separate view with Done, so your rack stays as it was; they need internet. The version and build stamp are shown under them.
+**Help and sharing** (bottom of Settings, always shown): **How to use (video)**, **How to install (video)**, **Printable flyer (PDF)** and **Share the app**, which opens the share sheet with apexfoundryworks.com/mahjong (or copies the link). The videos and flyer open in a separate view with Done, so your rack stays as it was; they need internet. The version, the card year (for example *2026 card*) and the build stamp are shown under them.
 
 The **Call helper** needs **Dead tiles**: turning the call helper on also turns Dead tiles on, and turning Dead tiles off also turns the call helper off.
 
