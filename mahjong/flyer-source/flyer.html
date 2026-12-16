@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mahjong Hand Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gelasio:wght@700&family=Inter:wght@400;600;700&display=block" rel="stylesheet">
+<style>
+@page { size: 612pt 792pt; margin: 0; }
+:root { --green: #0f5a47; --ink: #1c1c1c; --cream: #fbf7ee; --line: #e4dcc8; --gold: #e2b23a; --muted: #4a4a4a; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: Inter, sans-serif; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.page { position: relative; width: 612pt; height: 792pt; overflow: hidden; background: var(--cream); page-break-after: always; break-after: page; }
+.page:last-child { page-break-after: auto; break-after: auto; }
+.serif { font-family: Gelasio, Georgia, serif; font-weight: 700; }
+.band { background: var(--green); color: var(--cream); padding: 30pt 42pt 0; }
+.eyebrow { color: var(--gold); font-size: 11pt; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; }
+.p1 .band { height: 242pt; }
+.p1 h1 { margin: 6pt 0 0; font-size: 54pt; line-height: 1; letter-spacing: -.01em; }
+.p1 .lede { margin: 16pt 0 0; max-width: 470pt; font-size: 15pt; line-height: 1.5; }
+.phone { position: absolute; left: 42pt; top: 262pt; width: 154pt; height: 299pt; border: 6pt solid #2b2b2b; border-radius: 20pt; overflow: hidden; background: #2b2b2b; }
+.phone img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 14pt; }
+.how { position: absolute; left: 225pt; top: 290pt; width: 345pt; }
+.how h2 { margin: 0 0 16pt; color: var(--green); font-size: 26pt; line-height: 1.1; }
+.step { display: flex; gap: 12pt; align-items: flex-start; margin-bottom: 16pt; }
+.num { flex: none; display: grid; place-items: center; width: 33pt; height: 33pt; border-radius: 50%; background: var(--green); color: white; font-size: 14pt; font-weight: 600; }
+.step strong { display: block; font-size: 17pt; font-weight: 600; line-height: 1.2; }
+.step span { display: block; margin-top: 3pt; font-size: 13pt; line-height: 1.45; }
+.scan { position: absolute; left: 42pt; top: 575pt; width: 527pt; height: 156pt; display: flex; align-items: center; gap: 28pt; padding: 0 30pt; border: 1pt solid var(--line); border-radius: 12pt; background: white; }
+.scan img { flex: none; width: 92pt; height: 92pt; image-rendering: pixelated; }
+.scan h2 { margin: 0 0 6pt; color: var(--green); font-size: 30pt; line-height: 1.05; }
+.scan p { margin: 0 0 6pt; font-size: 13pt; line-height: 1.45; }
+.scan .pw { font-weight: 700; }
+.scan .url { margin: 0; color: var(--muted); font-size: 12pt; text-decoration: none; }
+.back { position: absolute; right: 42pt; top: 744pt; color: var(--green); font-size: 11.5pt; font-weight: 600; }
+.p2 .band { height: 110pt; }
+.p2 h1 { margin: 4pt 0 0; font-size: 38pt; line-height: 1.1; }
+.made { padding: 16pt 42pt 0; }
+.made h2 { margin: 0 0 6pt; color: var(--green); font-size: 18pt; }
+.made p { margin: 0; font-size: 11.5pt; line-height: 1.6; }
+.made a { color: var(--green); font-weight: 700; }
+.grid { position: absolute; left: 42pt; top: 257pt; width: 527pt; display: grid; grid-template-columns: 1fr 1fr; gap: 16pt; }
+.card { height: 185pt; padding: 13pt 15pt; border: 1pt solid var(--line); border-radius: 12pt; background: white; }
+.card h3 { margin: 0 0 8pt; color: var(--green); font-size: 17.5pt; line-height: 1.1; }
+.card ul { margin: 0; padding-left: 15pt; }
+.card li { margin-bottom: 7pt; font-size: 11.5pt; line-height: 1.45; }
+.card li b { font-weight: 700; }
+.notes { position: absolute; left: 42pt; top: 677pt; width: 527pt; display: grid; grid-template-columns: 1fr 1fr; gap: 16pt; }
+.notes p { margin: 0; padding-top: 12pt; border-top: 1.5pt solid var(--green); font-size: 11.5pt; line-height: 1.6; }
+</style>
+</head>
+<body>
+<section class="page p1">
+  <div class="band">
+    <div class="eyebrow">Mahjong Hand Finder</div>
+    <h1 class="serif">Find your best<br>hand. Fast.</h1>
+    <p class="lede">Tap in your tiles and see which hands on the card fit them best, right on your phone.</p>
+  </div>
+  <div class="phone"><img src="phone.jpg" alt=""></div>
+  <div class="how">
+    <h2 class="serif">How it works</h2>
+    <div class="step"><div class="num">1</div><div><strong>Tap in your tiles</strong><span>Enter the tiles in your hand.</span></div></div>
+    <div class="step"><div class="num">2</div><div><strong>See your best hands</strong><span>It ranks the card hands that fit, best match first.</span></div></div>
+    <div class="step"><div class="num">3</div><div><strong>Pick one and play</strong><span>Use the ranking to plan your Charleston.</span></div></div>
+  </div>
+  <div class="scan">
+    <img src="../qr.png" alt="QR code for apexfoundryworks.com/mahjong">
+    <div>
+      <h2 class="serif">Scan to try it</h2>
+      <p>Point your iPhone camera at the code and tap the link.</p>
+      <p class="pw">Ask the Mahjong Guru for the password.</p>
+      <a class="url" href="https://apexfoundryworks.com/mahjong/">apexfoundryworks.com/mahjong</a>
+    </div>
+  </div>
+  <div class="back">More on the back →</div>
+</section>
+<section class="page p2">
+  <div class="band">
+    <div class="eyebrow">Mahjong Hand Finder</div>
+    <h1 class="serif">Why players love it</h1>
+  </div>
+  <div class="made">
+    <h2 class="serif">Why I made it</h2>
+    <p>It started at Mahjong nights with good friends. Every game, the same question came up: which hand should I go for? <a href="https://apexfoundryworks.com/mahjong/">Mahjong Hand Finder</a> answers it. Tap in your tiles and it shows the hands you’re closest to.</p>
+  </div>
+  <div class="grid">
+    <div class="card"><h3 class="serif">Helps you decide faster</h3><ul>
+      <li><b>Picks your best hands.</b> Ranks the card hands that fit your tiles.</li>
+      <li><b>Speeds up the Charleston.</b> Know which tiles to keep and which to pass.</li>
+      <li><b>Gives you a backup plan.</b> Switch hands when your tiles get thrown.</li></ul></div>
+    <div class="card"><h3 class="serif">Great for learning</h3><ul>
+      <li><b>Easier for new players.</b> Learn the card from real tile combinations.</li>
+      <li><b>Shows what you missed.</b> Spot closer hands you might overlook.</li>
+      <li><b>Study any time.</b> The card view lays out each hand section clearly.</li></ul></div>
+    <div class="card"><h3 class="serif">Easy to use anywhere</h3><ul>
+      <li><b>Uses the phone you have.</b> iPhone 13 and newer, nothing to buy.</li>
+      <li><b>Opens like an app.</b> Add it to your Home Screen as “MJ Finder.”</li>
+      <li><b>Fast tile entry.</b> Just tap your tiles in, no photos needed.</li></ul></div>
+    <div class="card"><h3 class="serif">Built for your group</h3><ul>
+      <li><b>Easy to share.</b> One link, and everyone sees the same hands.</li>
+      <li><b>Updated every year.</b> When the new card comes out, everyone gets it.</li>
+      <li><b>Protected card data.</b> Share the card without exposing the editor.</li></ul></div>
+  </div>
+  <div class="notes">
+    <p><b>A practice tool.</b> Many groups and tournaments don’t allow help during play, so use it to learn and practice, and follow your table’s rules.</p>
+    <p><b>Get the official card.</b> Not affiliated with the National Mah Jongg League. Order your official card from the League.</p>
+  </div>
+</section>
+</body>
+</html>
