@@ -1,6 +1,6 @@
 # Apex Foundry Works
 
-Source for https://apexfoundryworks.com: free card and tile game apps. GitHub Pages serves this repo from `main`, folder `/`.
+Source for https://apexfoundryworks.com: free game, golf and 3D printing apps. GitHub Pages serves this repo from `main`, folder `/`.
 
 | Path | What it is |
 |---|---|
@@ -15,6 +15,22 @@ Source for https://apexfoundryworks.com: free card and tile game apps. GitHub Pa
 | `CNAME` | Custom domain. Don't delete it |
 
 Pinochle and Euchre each get their own folder when they're built.
+
+## Products and names
+
+| Family | Product | Status | What it does |
+|---|---|---|---|
+| Table games | Mahjong Hand Finder (MJ Finder) | Live, `/mahjong/` | Tap in your tiles and see which hands on the card fit |
+| Table games | Pinochle | Coming soon | Count meld and keep score |
+| Table games | Euchre | Coming soon | Keep score and track who called trump |
+| 3D printing | BoltForge | Live, `/boltforge/` | Bolts, nuts and washers to print (STL and 3MF) |
+| 3D printing | ShopForge | Coming soon | Wood jigs, fixtures and shop tools to print |
+| Golf | FairwayWorks | Coming soon | The golf family name. Its tools are listed below |
+| Golf | FairwayWorks Scorecard | Planned | Track fairways, greens, putts and more |
+| Golf | FairwayWorks Tee Maker | Planned | 3D-printed golf mat tees in different heights |
+| Golf | FairwayWorks Course Finder | Planned | Golf courses near you, by location (latitude and longitude) |
+
+Naming: 3D printing tools end in "Forge" (BoltForge, ShopForge). Golf tools share the FairwayWorks name, written as "FairwayWorks" plus what the tool does.
 
 ## Making a change
 
