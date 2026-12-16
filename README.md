@@ -5,6 +5,9 @@ Source for https://apexfoundryworks.com: free card and tile game apps. GitHub Pa
 | Path | What it is |
 |---|---|
 | `index.html` | Homepage |
+| `blog/` | Blog posts, one folder each, plus `feed.xml` (RSS). Add new posts to `blog/index.html` and `feed.xml` too |
+| `about/` | About page |
+| `faq/` | FAQ page |
 | `contact/` | Contact form (Web3Forms) |
 | `assets/` | Shared icon, images and `site.css` |
 | `mahjong/` | Mahjong Hand Finder, see its README |
