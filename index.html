@@ -88,6 +88,9 @@
     }
     .sport:hover, .sport:focus-visible { transform: translateY(-3px); border-color: var(--blue); box-shadow: 0 12px 28px rgba(11,31,58,.1); }
     .sport-icon { position: absolute; top: 20px; right: 20px; width: 88px; height: 88px; }
+    /* keep the top lines clear of the corner icon: the title gets a 20px gap, the small label just clears it */
+    .sport strong { padding-right: 104px; }
+    .sport .number { padding-right: 84px; }
     .sport .number { color: var(--red); font-size: .78rem; font-weight: 800; letter-spacing: .12em; }
     .sport strong { font-size: 1.5rem; }
     .sport .app { align-self: flex-start; margin: 6px 0 14px; padding: 4px 11px; border-radius: 999px; background: #fdecef; color: var(--red); font-style: normal; font-size: .74rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
@@ -124,6 +127,11 @@
     .help-card.dark span:not(.eyebrow) { color: #c9d6e4; }
     .help-card.dark em { color: #ff8094; }
     footer { padding: 24px; text-align: center; color: var(--muted); font-size: .9rem; }
+    @media (max-width: 1100px) {
+      .sport-icon { width: 64px; height: 64px; }
+      .sport strong { padding-right: 80px; }
+      .sport .number { padding-right: 60px; }
+    }
     @media (max-width: 760px) {
       header { align-items: flex-start; flex-direction: column; gap: 12px; }
       .site-nav { gap: 6px 12px; }
@@ -136,6 +144,8 @@
       .sports { grid-template-columns: 1fr; }
       .sport { min-height: 140px; }
       .sport-icon { width: 68px; height: 68px; }
+      .sport strong { padding-right: 84px; }
+      .sport .number { padding-right: 64px; }
       .soon { grid-template-columns: repeat(2, 1fr); }
       .shots { grid-template-columns: 1fr; }
       .sports.two, .sports.games { grid-template-columns: 1fr; }
