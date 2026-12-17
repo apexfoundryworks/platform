@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-build" content="20261215-2100">
+<meta name="app-build" content="20261216-1800">
 <meta name="theme-color" content="#0f5a3c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -824,7 +824,7 @@ const NEWS={id:'2026-12-13-all',date:'December 13, 2026',intro:'Everything MJ Fi
     ['need','<b>Still need</b> lists the exact tiles each hand is missing.'],
     ['pin','<b>Pin</b> keeps your target hand at the top.'],
     ['conc','<b>Hide concealed (C) hands</b> after you\'ve exposed tiles.'],
-    ['','<b>View</b> shows the whole card with your top 3 hands highlighted.'],
+    ['','<b>View</b> shows the whole card with your top 3 hands highlighted, opened at your #1 pick.'],
     ['','<b>Card</b> menu to switch cards when there is more than one (for example 2026 and 2027).']]],
   ['Helpers',[
     ['pass3','<b>Best 3 to pass</b> for the Charleston. Tap a tile to take it off your rack.'],
@@ -1030,7 +1030,8 @@ function openView(r){
       return (first?`<h3 class="hv"><span></span><span>${esc(sc.name)}</span><span class="vl">VALUES</span></h3>`:`<h3>${esc(sc.name)}</h3>`)+rows.map(x=>`<div class="srow ${rk.has(x)?'on':'off'} ${x===h?'cur':''}">${badge(x)}${cardLine(x)}</div>`).join('')}).join('')}<div class="fade"></div></section></div>`}).join('');
   setBlur(true);
   $('modal').hidden=false;document.body.style.overflow='hidden';
-  const on=$('mpages').querySelector('.srow.cur'),pg=on&&on.closest('.pg'),box=$('mpages');
+  // open on the #1 pick (best hand), whichever hand's View was tapped
+  const top1=$('mpages').querySelector('.rk.r1'),on=(top1&&top1.closest('.srow'))||$('mpages').querySelector('.srow.cur'),pg=on&&on.closest('.pg'),box=$('mpages');
   if(pg){box.scrollLeft=pg.parentElement.offsetLeft-box.offsetLeft;pg.scrollTop=on.offsetTop-pg.offsetTop-pg.clientHeight/2+on.offsetHeight/2}
   fitNote();pageNum();moreState();$('mclose').focus();
 }
@@ -1394,7 +1395,7 @@ renderRack();
 </script>
 <div id="updbar" class="updbar" role="status" hidden><span>A new version is ready.</span><button type="button" id="updbtn">Update</button></div>
 <script>{/* App version: bump with each release and add a line to VERSIONS.md. */
-const APP_VERSION='2.7';const bs=(document.querySelector('meta[name=app-build]')||{}).content||'';
+const APP_VERSION='2.8';const bs=(document.querySelector('meta[name=app-build]')||{}).content||'';
 window.setVer=()=>{const v=document.getElementById('setver');if(!v)return;const y=window.mjCardYear||'';v.textContent='Mahjong Hand Finder v'+APP_VERSION+(y?' · '+y+' card':'')+(bs?' · build '+bs:'')};setVer();window.APP_VERSION=APP_VERSION}</script>
 <script>{/* Update check: Home Screen apps keep the old page; this fetches the page fresh and reloads when the build stamp changes. */
 const cur=(document.querySelector('meta[name=app-build]')||{}).content||'';let busy=false,nb='';

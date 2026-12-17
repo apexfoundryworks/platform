@@ -1,6 +1,6 @@
 # Mahjong Hand Finder versions
 
-Current version: **2.7** (shown at the bottom of **Settings**, with the build stamp, for example *Mahjong Hand Finder v2.7 · 2026 card · build 20261215-2100*).
+Current version: **2.8** (shown at the bottom of **Settings**, with the build stamp, for example *Mahjong Hand Finder v2.8 · 2026 card · build 20261216-1800*).
 
 The version number changes for each release. The build stamp changes every time the page is published, and phones use it to offer the update.
 
@@ -18,6 +18,7 @@ The version number changes for each release. The build stamp changes every time 
 | 2.5 | Dec 15, 2026 | New address apexfoundryworks.com/mahjong (offline and updates work there); no empty space under short Settings tabs; on phones each hand's title has its own line; version shown in Settings |
 | 2.6 | Dec 15, 2026 | Help and sharing at the bottom of Settings: How to use and How to install videos, the printable flyer (PDF), and Share the app |
 | 2.7 | Dec 15, 2026 | The version line at the bottom of Settings also shows which card year is loaded, for example *v2.7 · 2026 card* |
+| 2.8 | Dec 16, 2026 | **View** opens the card scrolled to your #1 pick, whichever hand you tapped View on |
 
 ## How to release a new version
 
