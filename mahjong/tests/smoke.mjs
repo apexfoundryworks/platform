@@ -126,6 +126,18 @@ await test('ranking: one tile short is 1 away and lists what is still needed', a
   ok((await page.textContent('#results .hand .need')).includes('9'), 'still need line missing 9 Crak');
 });
 
+await test('View opens the card at the #1 pick, even from another hand', async () => {
+  await page.click('#results .view >> nth=2');
+  await page.waitForSelector('#modal:not([hidden])');
+  const seen = await page.evaluate(() => {
+    const row = document.querySelector('#mpages .rk.r1').closest('.srow');
+    const r = row.getBoundingClientRect(), p = row.closest('.pg').getBoundingClientRect(), b = document.querySelector('#mpages').getBoundingClientRect();
+    return r.top >= p.top - 1 && r.bottom <= p.bottom + 1 && r.left >= b.left - 1 && r.right <= b.right + 1;
+  });
+  await page.click('#mclose');
+  ok(seen, '#1 pick is not in view');
+});
+
 await test('Charleston suggests 3 tiles and never a joker', async () => {
   await page.click('#newgame');
   await add(page, ['F', 'F', '2B', '0', '2B', '6B', '2C', '2C', '2C', 'J', '6D', '6D', '6D', 'N']);

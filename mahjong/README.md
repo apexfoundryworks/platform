@@ -33,7 +33,7 @@ These match the **What's new** card in the app.
 - **Still need** lists the exact tiles each hand is missing.
 - **Pin** keeps your target hand at the top.
 - **Hide concealed (C) hands** after you've exposed tiles.
-- **View** shows the whole card with your top 3 hands highlighted.
+- **View** shows the whole card with your top 3 hands highlighted, opened at your #1 pick.
 - **Card** menu to switch cards when there is more than one (for example 2026 and 2027).
 
 ### Helpers
