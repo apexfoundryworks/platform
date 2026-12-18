@@ -236,16 +236,17 @@
           LS.set('bf.material', v); LS.set('bf.clearance', String(c.clearance)); LS.set('bf.pinClearance', String(c.pinClearance)); renderControls(); schedule();
         }),
         field('Nut clearance (radial)', 'clearance', { onChange: v => { if (v >= 0 && v <= 1) LS.set('bf.clearance', String(v)); } }),
-        h('button', { type: 'button', class: 'wide', onclick: addFitStrip }, 'Add fit test strip to plate'),
-        note('Prints a short bolt and 7 nuts at clearances 0.15 to 0.45 mm. Pick the one that spins on smoothly, then type that value above. It is remembered on this device.')));
+        select('Test range', BF.FIT_STARTS.map(f => { const v = BF.fitClearances(f); return { value: String(f), label: `${v[0].toFixed(2)} to ${v[6].toFixed(2)}` }; }), () => String(S.fitFrom ?? BF.fitStartFor(c.clearance)), v => { S.fitFrom = parseFloat(v); }),
+        h('button', { type: 'button', class: 'wide', onclick: addFitTest }, 'Add clearance test print to plate'),
+        note('Prints a short bolt and a strip of 7 nuts, each marked with its clearance (55 means 0.55 mm). Find the nut that spins on smoothly without wobble, then type its value above. It is remembered on this device.')));
     }
     return out;
   }
-  function addFitStrip() {
-    const items = BF.fitTestItems(S.cfg);
-    if (plateCount() + items.length > Plate.maxParts) { S.plate = S.plate.filter(i => !/^(Fit test|Nut c=)/.test(i.label)); }
-    if (plateCount() + items.length > Plate.maxParts) { alert('The plate needs room for 8 parts. Remove some parts first.'); return; }
-    for (const it of items) S.plate.push(it);
+  function addFitTest() {
+    const items = BF.fitTestItems(S.cfg, S.fitFrom, S.plateSettings.width - S.plateSettings.gap);
+    const others = S.plate.filter(i => !/^(Fit test|Nut c=)/.test(i.label));
+    if (others.reduce((a, i) => a + i.count, 0) + items.length > Plate.maxParts) { alert('The plate needs room for 2 parts. Remove some parts first.'); return; }
+    S.plate = others.concat(items);
     S.mode = 'plate'; viewer.plateMode = undefined; renderControls(); schedule();
   }
   function afterStructure() { renderControls(); schedule(); }
@@ -368,7 +369,7 @@
         h('div', { class: 'row' },
           h('button', { type: 'button', onclick: () => { if (it.count > 1) { it.count--; renderControls(); schedule(); } } }, '−'), h('span', { class: 'cnt' }, '× ' + it.count),
           h('button', { type: 'button', onclick: () => { if (plateCount() < Plate.maxParts) { it.count++; renderControls(); schedule(); } } }, '+'),
-          h('button', { type: 'button', onclick: () => editItem(idx) }, 'Edit'), h('button', { type: 'button', onclick: () => { S.plate.splice(idx, 1); renderControls(); schedule(); } }, 'Remove')))) : note('Nothing here yet. Switch to Part, set up a part and press "Add to plate".')));
+          it.config.kind === 'Fit coupon' ? null : h('button', { type: 'button', onclick: () => editItem(idx) }, 'Edit'), h('button', { type: 'button', onclick: () => { S.plate.splice(idx, 1); renderControls(); schedule(); } }, 'Remove')))) : note('Nothing here yet. Switch to Part, set up a part and press "Add to plate".')));
     if (S.plate.length) {
       const dens = BF.MATERIALS[S.material].density; let tot = 0;
       const rows = S.plate.map(it => { let v = 0; try { v = itemShells(it.config).reduce((a, s) => a + s.mesh.signedVolume(), 0) / 1000; } catch (e) {} const g = v * dens * it.count; tot += g; return h('div', { class: 'bom' }, h('span', null, `${it.label} × ${it.count}`), h('em', null, g.toFixed(1) + ' g')); });

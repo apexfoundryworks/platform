@@ -1,6 +1,6 @@
 # BoltForge versions
 
-Current version: **4.7** (web and Mac) (shown next to the name in the web app, and as the version of BoltForge.app in Finder > Get Info).
+Current version: **4.8** (web and Mac) (shown next to the name in the web app, and as the version of BoltForge.app in Finder > Get Info).
 "Mac" = the Swift app. "Web" = BoltForge.html / index.html. A dash means not in that app.
 
 **Since Dec 16, 2026 the Mac app runs the web version**, so every row below, including the web-only ones, is in the Mac app too. The Mac column shows what the original native app had.
@@ -22,6 +22,7 @@ Current version: **4.7** (web and Mac) (shown next to the name in the web app, a
 | 4.5 | Dec 2026 | New heads: square head, T-bolt, eye bolt (prints flat). Washer-faced hex head and a high-detail corners option. Standoffs (thread hole + stud) and couplings, hex or round. Undo and redo, copy link, find-a-size box, keyboard shortcuts (press ?), inches display, make-matching nut or bolt. Slicer hints per part type, strength estimate in newtons and kg, 3MF with title and description | - | yes |
 | 4.6 | Dec 2026 | Fit tested on the P1S with Sunlu PLA+ 2.0 and 0.4 mm nozzle: the 0.45 mm nut on the strip fit best, so PLA+ and the default clearance are now 0.45 mm | yes | yes |
 | 4.7 | Dec 2026 | PLA+ and the default nut clearance are now 0.55 mm (was 0.45 mm). The "nut will be loose" warning now starts above 0.6 mm instead of 0.5 mm | yes | yes |
+| 4.8 | Dec 2026 | Clearance test print: the 7 test nuts are now one strip with the clearance printed next to each nut, and a second range covers 0.35 to 0.65 mm | - | yes |
 
 ## Not built
 Click-to-measure, print-in-place, web worker, precise print-time estimate, other languages.
@@ -29,4 +30,4 @@ Click-to-measure, print-in-place, web worker, precise print-time estimate, other
 ## Known status
 - The Mac app (web version in a native window) builds and runs on macOS with `./build_app.sh`.
 - Version 4.5 shapes (eye bolt, T-bolt, standoffs) are checked for closed, valid meshes by tests but not yet printed.
-- Nut clearance 0.45 mm was checked on a real printer (P1S, Sunlu PLA+ 2.0). The current PLA+ default is 0.55 mm. Other materials still use estimated values; print the strip to tune them.
+- Nut clearance 0.45 mm was checked on a real printer (P1S, Sunlu PLA+ 2.0). The current PLA+ default is 0.55 mm. Other materials still use estimated values; print the clearance test to tune them.
