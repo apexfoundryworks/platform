@@ -42,7 +42,7 @@ Tap the **gear** in the header to choose which features you want. Settings are s
 
 | Group | Setting |
 |---|---|
-| Display | Bigger tiles and text (5 tiles per row in the picker), Hide concealed (C) hands option, Hide hands that have pairs option, Match my rack to the #1 hand option |
+| Display | Bigger tiles and text (5 tiles per row in the picker), Hide C button, Hide pairs button, Match #1 button |
 | Charleston | Best 3 to pass, Safe to pass or discard |
 | During play | Still need, Rank by real chances, Pin a target hand, Dead tiles, Call helper, Their jokers and joker swap |
 | Extras | Share hand, Game log, Deal a practice hand, Mahjong Guru sound |
@@ -66,9 +66,10 @@ The **Call helper** needs **Dead tiles**: turning the call helper on also turns 
 - Under each hand: faded tiles are ones you still need; a purple **J** means one of your jokers fills that spot.
 - **Still need** – the exact tiles missing, like "3 Crak ×3". A red ring means none are left for a pair or single; an amber ring means only one is left.
 - **Pin** – keeps your target hand at the top. **Unpin** lets the list re-rank. The pass suggestions favor the pinned hand.
-- **Hide concealed (C) hands** – for after you've exposed tiles.
-- **Hide all hands that have pairs** – hides every hand with exactly two of a tile together as printed, such as FF, 11 or DD. 2026 doesn't count as a pair.
-- **Match my rack to the #1 hand** – lays out your rack in the top hand's groups as printed, like 222 · 5555 · DDDD. Faded tiles are the ones you still need (tapping them does nothing), jokers sit in the spots they fill, and tiles the hand doesn't use go below under **Not in this hand**. It follows along when the top hand changes, or stays on your pinned hand. Unchecked, the rack goes Bams, Craks, Dots, Winds, Other.
+- **Hide C**, **Hide pairs** and **Match #1** are buttons in one row above the hands. Tap one to turn it on (green with a check) and again to turn it off.
+- **Hide C** – hides concealed (C) hands, for after you've exposed tiles.
+- **Hide pairs** – hides every hand with exactly two of a tile together as printed, such as FF, 11 or DD. 2026 doesn't count as a pair.
+- **Match #1** – lays out your rack in the top hand's groups as printed, like 222 · 5555 · DDDD. Faded tiles are the ones you still need (tapping them does nothing), jokers sit in the spots they fill, and tiles the hand doesn't use go below under **Not in this hand**. It follows along when the top hand changes, or stays on your pinned hand. Off, the rack goes Bams, Craks, Dots, Winds, Other.
 - **Card** menu – shown when there is more than one card (for example 2026 and 2027). Pick the one you're playing.
 - **View** – shows the whole card with your top 3 hands highlighted (gold 1, silver 2, bronze 3). Swipe or tap Next for other pages; tap a hand for its description; **Show all rows** removes the blur.
 

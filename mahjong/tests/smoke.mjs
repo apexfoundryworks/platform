@@ -203,6 +203,21 @@ await test('pin keeps the chosen hand on top', async () => {
   await page.click('#results .pinb >> nth=0');
 });
 
+await test('Hide C, Hide pairs and Match #1 are one row of buttons that light up', async () => {
+  for (const w of [320, 390]) {
+    await page.setViewportSize({ width: w, height: 844 });
+    const b = await page.$$eval('.tog', l => l.map(x => { const r = x.getBoundingClientRect(); return [r.top, r.right, r.height]; }));
+    ok(b.length === 3 && b.every(x => x[0] === b[0][0]), `not one row at ${w}: ${JSON.stringify(b)}`);
+    ok(b.every(x => x[1] <= w && x[2] >= 44), `off screen or too small to tap at ${w}: ${JSON.stringify(b)}`);
+  }
+  const color = () => page.$eval('#conctog', x => getComputedStyle(x).backgroundColor), off = await color();
+  await page.click('#conctog');
+  ok(await page.isChecked('#hidec') && (await color()) !== off, 'tapping Hide C did not turn it on');
+  await page.locator('.togs').scrollIntoViewIfNeeded(); await page.screenshot({ path: path.join(out, `pills-${browserName}.png`) });
+  await page.focus('#hidec'); await page.keyboard.press('Space');
+  ok(!(await page.isChecked('#hidec')) && (await color()) === off, 'the space key did not turn it off');
+});
+
 await test('hide concealed hands', async () => {
   await page.check('#hidec');
   const names = await page.$$eval('#results .hand .cl .cc', l => l.length);

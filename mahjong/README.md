@@ -32,9 +32,9 @@ These match the **What's new** card in the app.
 - **Dead**: a hand that can no longer be made moves to the bottom.
 - **Still need** lists the exact tiles each hand is missing.
 - **Pin** keeps your target hand at the top.
-- **Hide concealed (C) hands** after you've exposed tiles.
-- **Hide all hands that have pairs**, for when you want hands jokers can help with.
-- **Match my rack to the #1 hand**: your rack is laid out in your best hand's groups, with faded tiles for the ones you still need.
+- **Hide C** button: hides concealed (C) hands, for after you've exposed tiles.
+- **Hide pairs** button: hides all hands that have pairs, for when you want hands jokers can help with.
+- **Match #1** button: your rack is laid out in your best hand's groups, with faded tiles for the ones you still need.
 - **View** shows the whole card with your top 3 hands highlighted, opened at your #1 pick.
 - **Card** menu to switch cards when there is more than one (for example 2026 and 2027).
 
