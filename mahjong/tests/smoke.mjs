@@ -373,6 +373,42 @@ await test('Share hand link opens the same rack, and Undo brings yours back', as
   ok((await page.$$eval('#rack .t', l => l.length)) === 1, 'undo did not bring back own tiles');
 });
 
+await test('Practice: deal, arrange, choose, compare with the same answer as Play, streak, and the real rack comes back', async () => {
+  const { ctx, page } = await fresh();
+  const tiles = sel => page.$$eval(sel, l => l.map(x => x.querySelector('b').textContent + x.querySelector('i').textContent));
+  // the same "random" tiles every time the seed is set
+  const seed = n => page.evaluate(n => { let x = n; Math.random = () => (x = (x * 16807) % 2147483647) / 2147483647; }, n);
+  const mark = async want => { for (const t of want) { const i = await page.$$eval('#prack .t', (l, t) => l.findIndex(x => !x.classList.contains('sel') && x.querySelector('b').textContent + x.querySelector('i').textContent === t), t); await page.locator('#prack .t').nth(i).click(); } };
+  await add(page, ['1B', '1B', '2C']); const real = await tiles('#rack .t');
+  await seed(4242); await page.click('#mprac');
+  ok((await page.$$('#prack .t')).length === 13, 'did not deal 13');
+  for (const s of ['#results', '#picker', '#rack', '#undo']) ok(!(await page.isVisible(s)), `${s} shows in Practice`);
+  ok(await page.isDisabled('#pcheck'), 'compare is on before any picks');
+  // drag the first tile to the last place
+  const before = await tiles('#prack .t'), a = await page.locator('#prack .t').first().boundingBox(), z = await page.locator('#prack .t').last().boundingBox();
+  await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await page.mouse.down(); await page.mouse.move(z.x + z.width / 2, z.y + z.height / 2, { steps: 8 }); await page.mouse.up();
+  ok((await tiles('#prack .t')).join() === [...before.slice(1), before[0]].join(), 'drag did not move the tile');
+  ok(!(await page.$('#prack .sel')) && !(await page.$('.pghost')), 'drag marked a tile or left a copy behind');
+  // round 1: any three tiles that aren't jokers
+  await mark((await tiles('#prack .t')).filter(t => t !== 'JJoker').slice(0, 3));
+  await page.locator('#plist button').last().click(); await page.click('#pcheck');
+  const top = await page.textContent('.pcol:nth-child(2) .hn'), topLine = await page.textContent('.pcol:nth-child(2) .cl'), app = await tiles('.pcol:nth-child(2) .ptiles .t');
+  ok(app.length === 3 && (await page.$$('.pcol')).length === 2, 'no side by side result');
+  // round 2: same tiles, MJ Finder's own answer
+  await seed(4242); await page.click('#pnext'); ok((await tiles('#prack .t')).join() === before.join(), 'seeded deal differs');
+  await mark(app);
+  const idx = await page.$$eval('#plist button', (l, want) => l.findIndex(b => b.textContent === want), topLine);
+  await page.locator('#plist button').nth(idx).click(); await page.click('#pcheck');
+  ok(/^3 of 3 good passes, same hand/.test(await page.textContent('#pscore')), 'matching answer not scored 3 of 3: ' + await page.textContent('#pscore'));
+  ok(+(await page.textContent('#pstreak')) >= 1, 'streak did not go up');
+  await page.screenshot({ path: path.join(out, 'practice.png'), fullPage: true });
+  // Play agrees about the same tiles, and the real rack was kept
+  await page.click('#mplay'); ok((await tiles('#rack .t')).join() === real.join(), 'real rack changed');
+  await page.click('#clear'); for (const t of before) await page.evaluate(t => [...document.querySelectorAll('#picker .t')].find(x => x.querySelector('b').textContent + x.querySelector('i').textContent === t).click(), t);
+  ok((await topHand(page)).startsWith(top + ' |'), 'Play has a different top hand'); ok((await tiles('#results .pass .tiles:first-of-type .t')).slice(0, 3).join() === app.join(), 'Play suggests different passes');
+  await page.reload(); ok(await page.isVisible('#rack') && !(await page.isVisible('#prack')), 'did not open in Play');
+  ok(!page.errors.length, page.errors.join()); await ctx.close();
+});
 await test('no page errors', async () => { ok(!page.errors.length, page.errors.join(' | ')); });
 await page.screenshot({ path: path.join(out, `app-${browserName}.png`), fullPage: true });
 await ctx.close();

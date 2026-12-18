@@ -25,6 +25,13 @@ These match the **What's new** card in the app.
 - **Deal a practice hand**: 14 random tiles for practice.
 - **Share hand**: send a link to your rack by Messages or email.
 
+### Practice
+
+- **Play / Practice** switch at the top. Practice is blue, deals 13 random tiles and shows no tips.
+- **Drag** tiles to arrange them, choose the hand you'd go for, and **tap 3** to pass.
+- **Compare with MJ Finder** shows your hand and passes beside the app's, with a reason for each difference, a score and a streak.
+- Your real rack is kept, and comes back when you tap **Play**.
+
 ### Best hands
 
 - Every hand on the card, **ranked by how close you are**: *N away* or *Mahjong!*
