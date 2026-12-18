@@ -181,6 +181,7 @@ await test('hand probability: a percent and dot by each hand at 13 tiles, update
   ok(top.away === '1 away' && /^\d+%$/.test(top.t), JSON.stringify(top));
   ok(val(top.t) >= 90 && /\bhi\b/.test(top.c), 'one of 7 Flowers left should be very likely: ' + top.t);
   ok(top.a === `Estimated chance of making this hand: ${parseInt(top.t)} percent`, top.a);
+  ok(a.every(x => !x.t || x.c.includes(val(x.t) >= 25 ? 'hi' : val(x.t) >= 8 ? 'mid' : 'lo')), 'a dot color does not match its percent');
   ok(a.some(x => x.t && val(x.t) < 8 && /\blo\b/.test(x.c)), 'no long shot is red');
   await page.evaluate(() => scrollTo(0, document.querySelector('#results .hand').getBoundingClientRect().top + scrollY - document.querySelector('.dock').offsetHeight - 30));
   await page.screenshot({ path: path.join(out, `probability-${browserName}.png`) });
@@ -425,7 +426,16 @@ await test('Practice: deal, arrange, choose, compare with the same answer as Pla
   for (let k = 0; k < nTabs; k++) { const b = page.locator('.ptabs button').nth(k); await b.click(); ok((await b.getAttribute('aria-selected')) === 'true', 'tab not selected'); perPage.push(await page.$$eval('#plist h4', l => l.map(x => x.textContent))); }
   const secs = JSON.parse(FIXTURE).sections.slice().sort((x, y) => x.sectionorder - y.sectionorder), want = [...new Set(secs.map(x => x.page))].sort((x, y) => x - y).map(p => secs.filter(x => x.page === p).map(x => x.name));
   ok(want.length > 1 && JSON.stringify(perPage) === JSON.stringify(want), 'pages: ' + JSON.stringify(perPage));
+  ok(!(await page.locator('#practice .prob, #pchance').count()), 'percents give the answer away before Compare');
   await page.locator('#plist button').last().click(); await page.click('#pcheck');
+  // both hands show a percent, on one line with the rank, and the chance line agrees with them
+  await page.waitForFunction(() => { const c = document.querySelector('#pchance'); return c && !/Working/.test(c.textContent); }, null, { timeout: 15000 });
+  const pcts = await page.$$eval('#practice .pcol .prob', l => l.map(x => x.textContent)), line = await page.textContent('#pchance');
+  ok(pcts.length === 2 && pcts.every(t => /^(<1|\d+)%$/.test(t)), 'percents: ' + pcts);
+  ok(await page.$$eval('#practice .pcol .prob', l => l.every(x => { const n = x.textContent === '<1%' ? 0 : parseInt(x.textContent); return x.classList.contains(n >= 25 ? 'hi' : n >= 8 ? 'mid' : 'lo'); })), 'a dot color does not match its percent');
+  ok(/about the same/.test(line) || pcts.every(t => line.includes(t)), line + ' vs ' + pcts);
+  ok(await page.$$eval('.pcol h4', l => l.every(h => h.scrollWidth <= h.clientWidth && h.offsetHeight < 34)), 'the heading wraps or overflows');
+  await page.screenshot({ path: path.join(out, `practice-chance-${browserName}.png`) });
   const top = await page.textContent('.pcol:nth-child(2) .hn'), topLine = await page.textContent('.pcol:nth-child(2) .cl'), app = await tiles('.pcol:nth-child(2) .ptiles .t');
   ok(app.length === 3 && (await page.$$('.pcol')).length === 2, 'no comparison');
   const ranks = await page.$$eval('.pcol .prank', l => l.map(x => { const r = x.getBoundingClientRect(), h = x.parentNode.getBoundingClientRect(); return r.width > 10 && r.left > h.left && r.right < h.left + h.width / 2 && r.top >= h.top - 2 && r.bottom <= h.bottom + 2 ? x.textContent : 'not beside the name'; })); ok(/^#\d+$/.test(ranks[0]) && ranks[1] === '#1', 'ranks: ' + ranks);
@@ -444,6 +454,9 @@ await test('Practice: deal, arrange, choose, compare with the same answer as Pla
   await page.click('#mplay'); ok((await tiles('#rack .t')).join() === real.join(), 'real rack changed');
   await page.click('#clear'); for (const t of before) await page.evaluate(t => [...document.querySelectorAll('#picker .t')].find(x => x.querySelector('b').textContent + x.querySelector('i').textContent === t).click(), t);
   ok((await topHand(page)).startsWith(top + ' |'), 'Play has a different top hand'); ok((await tiles('#results .pass .tiles:first-of-type .t')).slice(0, 3).join() === app.join(), 'Play suggests different passes');
+  // Play works out its own percents for the same 13 tiles and gets the same answer for MJ Finder's hand
+  await page.waitForSelector('#results[data-prob="done"]', { timeout: 15000 });
+  ok((await page.textContent('#results .hand .prob')) === pcts[1], 'Play and Practice give different percents');
   await page.reload(); ok(await page.isVisible('#rack') && !(await page.isVisible('#prack')), 'did not open in Play');
   ok(!page.errors.length, page.errors.join()); await ctx.close();
 });
