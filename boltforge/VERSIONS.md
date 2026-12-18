@@ -1,6 +1,6 @@
 # BoltForge versions
 
-Current version: **4.10** (web and Mac) (shown next to the name in the web app, and as the version of BoltForge.app in Finder > Get Info).
+Current version: **4.11** (web and Mac) (shown next to the name in the web app, and as the version of BoltForge.app in Finder > Get Info).
 "Mac" = the Swift app. "Web" = BoltForge.html / index.html. A dash means not in that app.
 
 **Since Dec 16, 2026 the Mac app runs the web version**, so every row below, including the web-only ones, is in the Mac app too. The Mac column shows what the original native app had.
@@ -25,6 +25,7 @@ Current version: **4.10** (web and Mac) (shown next to the name in the web app, 
 | 4.8 | Dec 2026 | Clearance test print: the 7 test nuts are now one strip with the clearance printed next to each nut, and a second range covers 0.35 to 0.65 mm | - | yes |
 | 4.9 | Dec 2026 | Each material remembers its own nut and pin clearance, and its thread profile if you want, with a button to go back to the suggested values. Before, switching material lost your tuned value | - | yes |
 | 4.10 | Dec 2026 | Copy link next to each favorite, so a saved setup can be shared. Favorites also keep the material and color, and opening a shared link shows its name | - | yes |
+| 4.11 | Dec 2026 | Print tips after each download: layer height, orientation, supports and walls for that part or plate. They can be turned off, and are also in the Print tips panel (was Slicer hints) and the 3MF description | - | yes |
 
 ## Not built
 Click-to-measure, print-in-place, web worker, precise print-time estimate, other languages.

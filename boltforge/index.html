@@ -71,6 +71,9 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(300px,400px) 
 .item{border:1px solid var(--line);border-radius:8px;padding:7px 9px;margin:6px 0}
 .item b{display:block;font-size:12.5px;overflow-wrap:anywhere}
 .item .row{display:flex;gap:6px;align-items:center;margin-top:6px}.item .cnt{min-width:32px;text-align:center}
+#tipCard{position:fixed;right:16px;bottom:16px;z-index:6;width:min(400px,calc(100vw - 24px));max-height:70vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:0 8px 28px rgba(0,0,0,.28)}
+#tipCard[hidden]{display:none}#tipCard h3{margin:0 0 8px;font-size:15px}#tipCard .row{display:flex;gap:8px;margin-top:12px}
+.tip{display:grid;grid-template-columns:92px 1fr;gap:8px;margin:5px 0;font-size:13px}.tip b{font-weight:600}
 #toast{font-size:12px;color:var(--mute)}
 @media (max-width:760px){.stage{order:-1}#controls{border-right:0;border-top:1px solid var(--line)}}
 
@@ -122,6 +125,7 @@ body{height:100vh;height:100dvh}
   .hud #ver{display:none}
   .group{padding:8px 11px 12px}
   .kind .seg button{min-height:44px}
+  #tipCard{left:12px;right:12px;width:auto;bottom:calc(78px + env(safe-area-inset-bottom))}
 }
 </style>
 </head>
@@ -153,12 +157,13 @@ body{height:100vh;height:100dvh}
     <div class="hud" id="hud"><div id="status"></div><div id="sbSum"></div><div id="sbRows"></div><div id="warn"></div><div id="ver"></div></div>
   </div>
 </main>
+<section id="tipCard" role="status" hidden></section>
 <script>
 'use strict';
 // BoltForge core: geometry for bolts, nuts, washers, split bolts, plate layout, STL / 3MF export, presets.
 // A port of the FastenerKit Swift sources. Pure functions, no DOM, so it runs in the browser and in Node.
 const BF = (() => {
-  const VERSION = '4.10';
+  const VERSION = '4.11';
   const PI = Math.PI, TAU = 2 * Math.PI;
   const clamp = (x, lo, hi) => Math.min(Math.max(x, lo), Math.max(lo, hi));
   const r1 = x => Math.round(x * 10) / 10;
@@ -1314,7 +1319,7 @@ const BF = (() => {
     const walls = 'Use 4 or more walls and 3 or more top and bottom layers so the thread is solid, and 15 to 40% infill.';
     if (c.kind === 'Bolt') {
       if (c.head === 'Eye ring') { h.push('Prints flat on its side with no supports. Use 5 or more walls; the ring is the weak spot.', 'The ring and the shank are separate overlapping shells. Slicers merge them; in Bambu Studio keep them as one object.'); }
-      else if (c.splitBolt) h.push('Print both halves cut-face down and the pins on their sides. Pins need 100% infill. Use 4 or more walls.');
+      else if (c.splitBolt) h.push('Print both halves cut-face down and the pins standing up, the way they are exported. Pins need 100% infill. Use 4 or more walls.');
       else if (c.printMode === 'Flat') h.push('Lies on its flat side: no supports. Use 4 or more walls. Layers run along the bolt, which makes it stronger in pull than upright.');
       else h.push(c.head === 'Hex' || c.head === 'Square head' ? 'Prints head-down with no supports. The head corners are chamfered for a clean first layer.' : 'Prints head-down with no supports.', 'Prints upright, so strength across layers is lower. Prefer a flat print for heavy loads.');
       h.push(walls, 'Layer height 0.12 to 0.16 mm gives smoother threads than 0.2 mm. Turn off "ironing" and "fuzzy skin". Make sure Elephant foot compensation is off or small.');
@@ -1323,6 +1328,39 @@ const BF = (() => {
     else h.push('Prints flat, no supports. 2 or more walls are enough.');
     h.push('Bambu Studio: import the 3MF, the part names and size are already set. Use Standard (not Tree) supports only if you changed the orientation.');
     return h;
+  }
+
+  // Print tips shown with a download: layer height, orientation and supports for one part, or for every part on the plate.
+  function partTips(config) {
+    const c = sanitized(config), coarse = c.kind === 'Washer', p = c.pitch;
+    const layer = coarse ? 0.2 : p < 0.8 ? 0.12 : p <= 1.5 ? 0.16 : 0.2;
+    let name = c.kind, pose = 'flat on the bed, as exported', supports = 'None.';
+    if (c.kind === 'Bolt') {
+      const tall = c.length / c.diameter > 4 ? ' Add a brim, because it is tall and thin.' : '';
+      if (c.splitBolt) { name = 'Split bolt'; pose = 'halves with the cut face down, pins standing up, as exported'; supports = 'None. Add a brim to the pins if they come loose.'; }
+      else if (c.head === 'Eye ring') { name = 'Eye bolt'; pose = 'on its side, as exported'; supports = 'None inside the ring. Add a brim, because the ring touches the bed on a thin line.'; }
+      else if (c.printMode === 'Flat') { name = 'Flat bolt'; pose = 'on its flat side, as exported'; }
+      else if (c.head === 'Threaded rod' || c.head === 'Set screw') { name = c.head; pose = 'standing on its end, as exported'; supports = 'None.' + tall; }
+      else if (c.head === 'Carriage') { name = 'Carriage bolt'; pose = 'dome down, as exported'; supports = 'The rounded dome touches the bed in a small circle. Add a brim, and supports from the bed only if the dome looks rough.' + (tall ? ' Or use Flat print mode.' : ''); }
+      else { pose = 'head down, as exported'; supports = 'None.' + tall; }
+    } else if (c.kind === 'Nut') {
+      if (c.nut === 'Cap (acorn)') { name = 'Cap nut'; pose = 'open end down, as exported'; supports = 'None. Turn off supports inside the thread; the dome closes by itself.'; }
+      else supports = 'None. Never put supports inside the thread.';
+    } else if (c.kind === 'Standoff') {
+      const ff = c.standoffStyle === 'Female-Female'; name = ff ? 'Coupling' : 'Standoff';
+      pose = ff ? 'standing on its end, as exported' : 'threaded hole down, stud up, as exported'; supports = 'None. Never put supports inside the thread.';
+    } else if (c.kind === 'Fit coupon') { name = 'Test nuts'; pose = 'numbers facing up, as exported'; supports = 'None. Never put supports inside the thread.'; }
+    return { name, layer, pose, supports };
+  }
+  function printTips(configs, material) {
+    const seen = new Map(); for (const t of configs.map(partTips)) seen.set(t.name + t.pose + t.supports, t);
+    const parts = [...seen.values()]; if (!parts.length) return [];
+    const join = k => [...new Set(parts.map(t => t[k]))].length === 1 ? parts[0][k] : parts.map(t => `${t.name}: ${t[k]}`).join(k === 'pose' ? '; ' : ' ');
+    const cap = s => s[0].toUpperCase() + s.slice(1);
+    if (material === 'Resin') return [['Layer height', '0.05 mm'], ['Orientation', 'Tilt the part about 30 to 45 degrees in your resin slicer.'], ['Supports', 'Add them in your resin slicer, and keep them off the threads.']];
+    const layer = Math.min(...parts.map(t => t.layer));
+    return [['Layer height', layer === 0.2 ? '0.2 mm' : layer === 0.16 ? '0.12 to 0.16 mm, for smooth threads' : '0.12 mm or finer, because the thread is small'], ['Orientation', cap(join('pose')) + '.'], ['Supports', join('supports')],
+      ['Walls', configs.every(c => c.kind === 'Washer') ? '2 or more' : '4 or more, so the threads are solid']];
   }
 
   // ---------------------------------------------------------------- ZIP + 3MF
@@ -1388,7 +1426,7 @@ const BF = (() => {
   }
 
   return {
-    VERSION, MATERIALS, strength, slicerHints, setItems, fitTestItems, generateAll, FIT_STARTS, fitClearances, fitStartFor, Mesh, PROFILE, HEADS, DRIVES, NUTS, metric, imperial, nearestMetric, defaultConfig, applyStandard, applyHeadDefaults, applyDriveDefaults,
+    VERSION, MATERIALS, strength, slicerHints, printTips, setItems, fitTestItems, generateAll, FIT_STARTS, fitClearances, fitStartFor, Mesh, PROFILE, HEADS, DRIVES, NUTS, metric, imperial, nearestMetric, defaultConfig, applyStandard, applyHeadDefaults, applyDriveDefaults,
     applyNutDefaults, applyWasher, supportsDrive, driveSizeLabel, nutSizeLabel, nutHasFlats, sanitized, generate, generateParts, warnings,
     suggestedFileName, Plate, threeMF, presetJSON, loadPreset, SplitBolt, boltSkeleton, crc32, zipStore,
   };
@@ -1750,10 +1788,12 @@ if (typeof module !== 'undefined') module.exports = BF;
       check('High-detail corners (bigger file)', () => c.smoothHex, v => c.smoothHex = v),
       note(ff ? 'A long nut that joins two bolts or rods end to end. The thread runs through the whole body.' : 'Prints with the threaded hole on the bed and the stud pointing up, with no supports. The stud screws into another part; the hole takes a bolt of the same size.'))];
   }
+  const tipRows = tips => tips.map(([k, v]) => h('div', { class: 'tip' }, h('b', null, k), h('span', null, v)));
   function hintsGroup() {
-    const kids = [h('summary', null, 'Slicer hints')];
+    const kids = [h('summary', null, 'Print tips')];
     const s = S.cfg.kind === 'Bolt' ? BF.strength(S.cfg, S.material) : null;
     if (s) kids.push(h('p', { class: 'note' }, 'Strength: ' + s.text + '. A rough guide only, not a rating.'));
+    kids.push(h('div', { class: 'tips' }, tipRows(BF.printTips([S.cfg], S.material))), check('Show these tips after each download', () => LS.get('bf.tips') !== '0', v => { LS.set('bf.tips', v ? '1' : '0'); S.skipDirty = true; }));
     for (const x of BF.slicerHints(S.cfg)) kids.push(h('p', { class: 'note' }, x));
     return h('details', { class: 'group hints' }, ...kids);
   }
@@ -1953,8 +1993,17 @@ if (typeof module !== 'undefined') module.exports = BF;
     if (S.mode === 'plate') { if (!S.plateBuild) return null; return { name: 'BoltForge-plate', parts: S.plateBuild.parts.map(p => ({ name: p.name, mesh: p.mesh })), merged: Plate.merged(S.plateBuild) }; }
     const shells = shellsFor(S.cfg); return { name: BF.suggestedFileName(S.cfg), parts: shells, merged: BF.generate(S.cfg) };
   }
-  document.getElementById('expSTL').onclick = () => { const e = exportParts(); if (!e) return; download(e.name + '.stl', e.merged.binarySTL(), 'model/stl'); };
-  document.getElementById('exp3MF').onclick = () => { const e = exportParts(); if (!e) return; download(e.name + '.3mf', BF.threeMF(e.parts, S.color, { title: e.name, description: `${S.cfg.kind} ${S.sizeName} · ${S.material} · nut clearance ${S.cfg.clearance} mm · BoltForge ${BF.VERSION}` }), 'model/3mf'); };
+  const exportTips = () => BF.printTips(S.mode === 'plate' ? S.plate.map(i => i.config) : [S.cfg], S.material);
+  const tipCard = document.getElementById('tipCard'), closeTips = () => { tipCard.hidden = true; };
+  function showTips() {
+    if (LS.get('bf.tips') === '0') return;
+    tipCard.replaceChildren(h('h3', null, 'Downloaded. Tips for printing it'), ...tipRows(exportTips()),
+      h('div', { class: 'row' }, h('button', { type: 'button', class: 'primary', onclick: closeTips }, 'Got it'),
+        h('button', { type: 'button', onclick: () => { LS.set('bf.tips', '0'); closeTips(); renderControls(); } }, "Don't show again")));
+    tipCard.hidden = false;
+  }
+  document.getElementById('expSTL').onclick = () => { const e = exportParts(); if (!e) return; download(e.name + '.stl', e.merged.binarySTL(), 'model/stl'); showTips(); };
+  document.getElementById('exp3MF').onclick = () => { const e = exportParts(); if (!e) return; download(e.name + '.3mf', BF.threeMF(e.parts, S.color, { title: e.name, description: `${S.cfg.kind} ${S.sizeName} · ${S.material} · nut clearance ${S.cfg.clearance} mm · BoltForge ${BF.VERSION}. ${exportTips().map(([k, v]) => k + ': ' + v.replace(/\.$/, '')).join('. ')}.` }), 'model/3mf'); showTips(); };
   document.getElementById('addPlate').onclick = () => {
     if (plateCount() >= Plate.maxParts) return;
     S.plate.push({ config: JSON.parse(JSON.stringify(S.cfg)), count: 1, label: BF.suggestedFileName(S.cfg) });
@@ -2068,6 +2117,7 @@ if (typeof module !== 'undefined') module.exports = BF;
     if (mod && k === 'z' && !typing) { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
     if (mod && k === 'y' && !typing) { e.preventDefault(); redo(); return; }
     if (mod && k === 'enter') { e.preventDefault(); document.getElementById('addPlate').click(); return; }
+    if (k === 'escape') { closeTips(); return; }
     if (typing || mod || e.altKey) return;
     if (k === 'p') document.getElementById(S.mode === 'part' ? 'modePlate' : 'modePart').click();
     else if (k === 't') document.getElementById('topView').click();

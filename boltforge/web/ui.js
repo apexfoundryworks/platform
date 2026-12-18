@@ -351,10 +351,12 @@
       check('High-detail corners (bigger file)', () => c.smoothHex, v => c.smoothHex = v),
       note(ff ? 'A long nut that joins two bolts or rods end to end. The thread runs through the whole body.' : 'Prints with the threaded hole on the bed and the stud pointing up, with no supports. The stud screws into another part; the hole takes a bolt of the same size.'))];
   }
+  const tipRows = tips => tips.map(([k, v]) => h('div', { class: 'tip' }, h('b', null, k), h('span', null, v)));
   function hintsGroup() {
-    const kids = [h('summary', null, 'Slicer hints')];
+    const kids = [h('summary', null, 'Print tips')];
     const s = S.cfg.kind === 'Bolt' ? BF.strength(S.cfg, S.material) : null;
     if (s) kids.push(h('p', { class: 'note' }, 'Strength: ' + s.text + '. A rough guide only, not a rating.'));
+    kids.push(h('div', { class: 'tips' }, tipRows(BF.printTips([S.cfg], S.material))), check('Show these tips after each download', () => LS.get('bf.tips') !== '0', v => { LS.set('bf.tips', v ? '1' : '0'); S.skipDirty = true; }));
     for (const x of BF.slicerHints(S.cfg)) kids.push(h('p', { class: 'note' }, x));
     return h('details', { class: 'group hints' }, ...kids);
   }
@@ -554,8 +556,17 @@
     if (S.mode === 'plate') { if (!S.plateBuild) return null; return { name: 'BoltForge-plate', parts: S.plateBuild.parts.map(p => ({ name: p.name, mesh: p.mesh })), merged: Plate.merged(S.plateBuild) }; }
     const shells = shellsFor(S.cfg); return { name: BF.suggestedFileName(S.cfg), parts: shells, merged: BF.generate(S.cfg) };
   }
-  document.getElementById('expSTL').onclick = () => { const e = exportParts(); if (!e) return; download(e.name + '.stl', e.merged.binarySTL(), 'model/stl'); };
-  document.getElementById('exp3MF').onclick = () => { const e = exportParts(); if (!e) return; download(e.name + '.3mf', BF.threeMF(e.parts, S.color, { title: e.name, description: `${S.cfg.kind} ${S.sizeName} · ${S.material} · nut clearance ${S.cfg.clearance} mm · BoltForge ${BF.VERSION}` }), 'model/3mf'); };
+  const exportTips = () => BF.printTips(S.mode === 'plate' ? S.plate.map(i => i.config) : [S.cfg], S.material);
+  const tipCard = document.getElementById('tipCard'), closeTips = () => { tipCard.hidden = true; };
+  function showTips() {
+    if (LS.get('bf.tips') === '0') return;
+    tipCard.replaceChildren(h('h3', null, 'Downloaded. Tips for printing it'), ...tipRows(exportTips()),
+      h('div', { class: 'row' }, h('button', { type: 'button', class: 'primary', onclick: closeTips }, 'Got it'),
+        h('button', { type: 'button', onclick: () => { LS.set('bf.tips', '0'); closeTips(); renderControls(); } }, "Don't show again")));
+    tipCard.hidden = false;
+  }
+  document.getElementById('expSTL').onclick = () => { const e = exportParts(); if (!e) return; download(e.name + '.stl', e.merged.binarySTL(), 'model/stl'); showTips(); };
+  document.getElementById('exp3MF').onclick = () => { const e = exportParts(); if (!e) return; download(e.name + '.3mf', BF.threeMF(e.parts, S.color, { title: e.name, description: `${S.cfg.kind} ${S.sizeName} · ${S.material} · nut clearance ${S.cfg.clearance} mm · BoltForge ${BF.VERSION}. ${exportTips().map(([k, v]) => k + ': ' + v.replace(/\.$/, '')).join('. ')}.` }), 'model/3mf'); showTips(); };
   document.getElementById('addPlate').onclick = () => {
     if (plateCount() >= Plate.maxParts) return;
     S.plate.push({ config: JSON.parse(JSON.stringify(S.cfg)), count: 1, label: BF.suggestedFileName(S.cfg) });
@@ -669,6 +680,7 @@
     if (mod && k === 'z' && !typing) { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
     if (mod && k === 'y' && !typing) { e.preventDefault(); redo(); return; }
     if (mod && k === 'enter') { e.preventDefault(); document.getElementById('addPlate').click(); return; }
+    if (k === 'escape') { closeTips(); return; }
     if (typing || mod || e.altKey) return;
     if (k === 'p') document.getElementById(S.mode === 'part' ? 'modePlate' : 'modePart').click();
     else if (k === 't') document.getElementById('topView').click();

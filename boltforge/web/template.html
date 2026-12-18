@@ -71,6 +71,9 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(300px,400px) 
 .item{border:1px solid var(--line);border-radius:8px;padding:7px 9px;margin:6px 0}
 .item b{display:block;font-size:12.5px;overflow-wrap:anywhere}
 .item .row{display:flex;gap:6px;align-items:center;margin-top:6px}.item .cnt{min-width:32px;text-align:center}
+#tipCard{position:fixed;right:16px;bottom:16px;z-index:6;width:min(400px,calc(100vw - 24px));max-height:70vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:0 8px 28px rgba(0,0,0,.28)}
+#tipCard[hidden]{display:none}#tipCard h3{margin:0 0 8px;font-size:15px}#tipCard .row{display:flex;gap:8px;margin-top:12px}
+.tip{display:grid;grid-template-columns:92px 1fr;gap:8px;margin:5px 0;font-size:13px}.tip b{font-weight:600}
 #toast{font-size:12px;color:var(--mute)}
 @media (max-width:760px){.stage{order:-1}#controls{border-right:0;border-top:1px solid var(--line)}}
 
@@ -122,6 +125,7 @@ body{height:100vh;height:100dvh}
   .hud #ver{display:none}
   .group{padding:8px 11px 12px}
   .kind .seg button{min-height:44px}
+  #tipCard{left:12px;right:12px;width:auto;bottom:calc(78px + env(safe-area-inset-bottom))}
 }
 </style>
 </head>
@@ -153,6 +157,7 @@ body{height:100vh;height:100dvh}
     <div class="hud" id="hud"><div id="status"></div><div id="sbSum"></div><div id="sbRows"></div><div id="warn"></div><div id="ver"></div></div>
   </div>
 </main>
+<section id="tipCard" role="status" hidden></section>
 <script>
 /*CORE*/
 </script>

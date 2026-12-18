@@ -2,7 +2,7 @@
 // BoltForge core: geometry for bolts, nuts, washers, split bolts, plate layout, STL / 3MF export, presets.
 // A port of the FastenerKit Swift sources. Pure functions, no DOM, so it runs in the browser and in Node.
 const BF = (() => {
-  const VERSION = '4.10';
+  const VERSION = '4.11';
   const PI = Math.PI, TAU = 2 * Math.PI;
   const clamp = (x, lo, hi) => Math.min(Math.max(x, lo), Math.max(lo, hi));
   const r1 = x => Math.round(x * 10) / 10;
@@ -1158,7 +1158,7 @@ const BF = (() => {
     const walls = 'Use 4 or more walls and 3 or more top and bottom layers so the thread is solid, and 15 to 40% infill.';
     if (c.kind === 'Bolt') {
       if (c.head === 'Eye ring') { h.push('Prints flat on its side with no supports. Use 5 or more walls; the ring is the weak spot.', 'The ring and the shank are separate overlapping shells. Slicers merge them; in Bambu Studio keep them as one object.'); }
-      else if (c.splitBolt) h.push('Print both halves cut-face down and the pins on their sides. Pins need 100% infill. Use 4 or more walls.');
+      else if (c.splitBolt) h.push('Print both halves cut-face down and the pins standing up, the way they are exported. Pins need 100% infill. Use 4 or more walls.');
       else if (c.printMode === 'Flat') h.push('Lies on its flat side: no supports. Use 4 or more walls. Layers run along the bolt, which makes it stronger in pull than upright.');
       else h.push(c.head === 'Hex' || c.head === 'Square head' ? 'Prints head-down with no supports. The head corners are chamfered for a clean first layer.' : 'Prints head-down with no supports.', 'Prints upright, so strength across layers is lower. Prefer a flat print for heavy loads.');
       h.push(walls, 'Layer height 0.12 to 0.16 mm gives smoother threads than 0.2 mm. Turn off "ironing" and "fuzzy skin". Make sure Elephant foot compensation is off or small.');
@@ -1167,6 +1167,39 @@ const BF = (() => {
     else h.push('Prints flat, no supports. 2 or more walls are enough.');
     h.push('Bambu Studio: import the 3MF, the part names and size are already set. Use Standard (not Tree) supports only if you changed the orientation.');
     return h;
+  }
+
+  // Print tips shown with a download: layer height, orientation and supports for one part, or for every part on the plate.
+  function partTips(config) {
+    const c = sanitized(config), coarse = c.kind === 'Washer', p = c.pitch;
+    const layer = coarse ? 0.2 : p < 0.8 ? 0.12 : p <= 1.5 ? 0.16 : 0.2;
+    let name = c.kind, pose = 'flat on the bed, as exported', supports = 'None.';
+    if (c.kind === 'Bolt') {
+      const tall = c.length / c.diameter > 4 ? ' Add a brim, because it is tall and thin.' : '';
+      if (c.splitBolt) { name = 'Split bolt'; pose = 'halves with the cut face down, pins standing up, as exported'; supports = 'None. Add a brim to the pins if they come loose.'; }
+      else if (c.head === 'Eye ring') { name = 'Eye bolt'; pose = 'on its side, as exported'; supports = 'None inside the ring. Add a brim, because the ring touches the bed on a thin line.'; }
+      else if (c.printMode === 'Flat') { name = 'Flat bolt'; pose = 'on its flat side, as exported'; }
+      else if (c.head === 'Threaded rod' || c.head === 'Set screw') { name = c.head; pose = 'standing on its end, as exported'; supports = 'None.' + tall; }
+      else if (c.head === 'Carriage') { name = 'Carriage bolt'; pose = 'dome down, as exported'; supports = 'The rounded dome touches the bed in a small circle. Add a brim, and supports from the bed only if the dome looks rough.' + (tall ? ' Or use Flat print mode.' : ''); }
+      else { pose = 'head down, as exported'; supports = 'None.' + tall; }
+    } else if (c.kind === 'Nut') {
+      if (c.nut === 'Cap (acorn)') { name = 'Cap nut'; pose = 'open end down, as exported'; supports = 'None. Turn off supports inside the thread; the dome closes by itself.'; }
+      else supports = 'None. Never put supports inside the thread.';
+    } else if (c.kind === 'Standoff') {
+      const ff = c.standoffStyle === 'Female-Female'; name = ff ? 'Coupling' : 'Standoff';
+      pose = ff ? 'standing on its end, as exported' : 'threaded hole down, stud up, as exported'; supports = 'None. Never put supports inside the thread.';
+    } else if (c.kind === 'Fit coupon') { name = 'Test nuts'; pose = 'numbers facing up, as exported'; supports = 'None. Never put supports inside the thread.'; }
+    return { name, layer, pose, supports };
+  }
+  function printTips(configs, material) {
+    const seen = new Map(); for (const t of configs.map(partTips)) seen.set(t.name + t.pose + t.supports, t);
+    const parts = [...seen.values()]; if (!parts.length) return [];
+    const join = k => [...new Set(parts.map(t => t[k]))].length === 1 ? parts[0][k] : parts.map(t => `${t.name}: ${t[k]}`).join(k === 'pose' ? '; ' : ' ');
+    const cap = s => s[0].toUpperCase() + s.slice(1);
+    if (material === 'Resin') return [['Layer height', '0.05 mm'], ['Orientation', 'Tilt the part about 30 to 45 degrees in your resin slicer.'], ['Supports', 'Add them in your resin slicer, and keep them off the threads.']];
+    const layer = Math.min(...parts.map(t => t.layer));
+    return [['Layer height', layer === 0.2 ? '0.2 mm' : layer === 0.16 ? '0.12 to 0.16 mm, for smooth threads' : '0.12 mm or finer, because the thread is small'], ['Orientation', cap(join('pose')) + '.'], ['Supports', join('supports')],
+      ['Walls', configs.every(c => c.kind === 'Washer') ? '2 or more' : '4 or more, so the threads are solid']];
   }
 
   // ---------------------------------------------------------------- ZIP + 3MF
@@ -1232,7 +1265,7 @@ const BF = (() => {
   }
 
   return {
-    VERSION, MATERIALS, strength, slicerHints, setItems, fitTestItems, generateAll, FIT_STARTS, fitClearances, fitStartFor, Mesh, PROFILE, HEADS, DRIVES, NUTS, metric, imperial, nearestMetric, defaultConfig, applyStandard, applyHeadDefaults, applyDriveDefaults,
+    VERSION, MATERIALS, strength, slicerHints, printTips, setItems, fitTestItems, generateAll, FIT_STARTS, fitClearances, fitStartFor, Mesh, PROFILE, HEADS, DRIVES, NUTS, metric, imperial, nearestMetric, defaultConfig, applyStandard, applyHeadDefaults, applyDriveDefaults,
     applyNutDefaults, applyWasher, supportsDrive, driveSizeLabel, nutSizeLabel, nutHasFlats, sanitized, generate, generateParts, warnings,
     suggestedFileName, Plate, threeMF, presetJSON, loadPreset, SplitBolt, boltSkeleton, crc32, zipStore,
   };
