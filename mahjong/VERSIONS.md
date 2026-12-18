@@ -1,6 +1,6 @@
 # Mahjong Hand Finder versions
 
-Current version: **2.14** (shown at the bottom of **Settings**, with the build stamp, for example *Mahjong Hand Finder v2.14 · 2026 card · build 20261218-2100*).
+Current version: **2.15** (shown at the bottom of **Settings**, with the build stamp, for example *Mahjong Hand Finder v2.15 · 2026 card · build 20261218-2200*).
 
 The version number changes for each release. The build stamp changes every time the page is published, and phones use it to offer the update.
 
@@ -25,6 +25,7 @@ The version number changes for each release. The build stamp changes every time 
 | 2.12 | Dec 18, 2026 | The three checkboxes above the hands are now one row of buttons: **Hide C**, **Hide pairs**, **Match #1** |
 | 2.13 | Dec 18, 2026 | **Play / Practice** switch at the top. Practice deals 13 tiles with no tips: arrange them, choose a hand and 3 to pass, then compare with MJ Finder's answer. Keeps a streak, and leaves the real rack alone |
 | 2.14 | Dec 18, 2026 | Practice: **You** and **MJ Finder** are full-width rows, one above the other, with each hand's rank (like *#7*) beside the name, so the comparison fits on a phone without scrolling. **Page tabs** above the list of hands match the pages of the printed card |
+| 2.15 | Dec 18, 2026 | **Hand probability**: a percent with a green, amber or red dot by each hand, estimated by playing out random games from your rack. Updates as tiles change; can be turned off in Settings |
 
 ## How to release a new version
 

@@ -168,6 +168,35 @@ await test('pass tiles are rack size and they leave the rack only after Confirm'
   ok((await page.$$eval('#rack .t', l => l.length)) === n, 'undo did not put it back');
 });
 
+await test('hand probability: a percent and dot by each hand at 13 tiles, updated by dead tiles, and off in Settings', async () => {
+  const { ctx, page } = await fresh();
+  const read = () => page.$$eval('#results .hand', l => l.map(d => { const p = d.querySelector('.prob'); return { away: d.querySelector('.away').textContent, t: p && p.textContent, c: p && p.className, a: p && p.getAttribute('aria-label') }; }));
+  const done = () => page.waitForSelector('#results[data-prob="done"]', { timeout: 15000 });
+  const val = t => t === '<1%' ? 0 : parseInt(t);
+  // 13 tiles, one Flower short of FF 2026 2222 6666
+  await add(page, ['2B', '0', '2B', '6B', '2C', '2C', '2C', '2C', '6D', '6D', '6D', '6D']);
+  ok(!(await page.locator('.prob').count()), 'shown before 13 tiles');
+  await add(page, ['F']); await done();
+  const a = await read(), top = a[0];
+  ok(top.away === '1 away' && /^\d+%$/.test(top.t), JSON.stringify(top));
+  ok(val(top.t) >= 90 && /\bhi\b/.test(top.c), 'one of 7 Flowers left should be very likely: ' + top.t);
+  ok(top.a === `Estimated chance of making this hand: ${parseInt(top.t)} percent`, top.a);
+  ok(a.some(x => x.t && val(x.t) < 8 && /\blo\b/.test(x.c)), 'no long shot is red');
+  await page.evaluate(() => scrollTo(0, document.querySelector('#results .hand').getBoundingClientRect().top + scrollY - document.querySelector('.dock').offsetHeight - 30));
+  await page.screenshot({ path: path.join(out, `probability-${browserName}.png`) });
+  await page.click('#mdead'); await add(page, ['F', 'F', 'F', 'F', 'F', 'F']); await done();
+  const b = (await read())[0];
+  ok(b.away === '1 away' && val(b.t) < val(top.t) - 15, `one Flower left should be less likely: ${top.t} then ${b.t}`);
+  await page.click('#mrack'); await page.click('#rack .t >> nth=0');
+  ok(!(await page.locator('.prob').count()), 'still shown at 12 tiles');
+  await page.click('#undo'); await done();
+  ok((await read())[0].t === b.t, 'the same tiles should give the same percent');
+  await page.click('#setbtn'); await page.click('.stab:has-text("During play")'); await page.click('.sw:has(input[data-f="prob"])'); await page.click('#setclose');
+  ok(!(await page.locator('.prob').count()), 'off in Settings but still shown');
+  ok(!page.errors.length, page.errors.join('; '));
+  await ctx.close();
+});
+
 await test('dead tiles mark a hand Dead when its pair can no longer be made', async () => {
   await page.click('#newgame');
   await add(page, ['2B', '2B', '0', '6B', '2C', '2C', '2C', '2C', '6D', '6D', '6D', '6D', 'N', 'J']);
@@ -295,7 +324,7 @@ await test('Settings: Simple hides the helpers and still ranks hands', async () 
 await test('Settings: Everything brings them back, and the call helper needs Dead tiles', async () => {
   await page.click('#setbtn'); await page.click('#pall');
   await page.click('.stab:has-text("During play")');
-  ok((await page.locator('#spanel .sw').count()) === 6, 'During play tab should show 6 switches');
+  ok((await page.locator('#spanel .sw').count()) === 7, 'During play tab should show 7 switches');
   await page.click('.sw:has(input[data-f="dead"])');
   ok(!(await page.isChecked('input[data-f="call"]')), 'call helper left on without dead tiles');
   await page.click('.sw:has(input[data-f="call"])');

@@ -55,7 +55,7 @@ Tap the **gear** in the header to choose which features you want. Settings are s
 |---|---|
 | Display | Bigger tiles and text (5 tiles per row in the picker), Hide C button, Hide pairs button, Match #1 button |
 | Charleston | Best 3 to pass, Safe to pass or discard |
-| During play | Still need, Rank by real chances, Pin a target hand, Dead tiles, Call helper, Their jokers and joker swap |
+| During play | Still need, Rank by real chances, Hand probability, Pin a target hand, Dead tiles, Call helper, Their jokers and joker swap |
 | Extras | Share hand, Game log, Deal a practice hand, Mahjong Guru sound |
 
 **Help and sharing** (bottom of Settings, always shown): **How to use (video)**, **How to install (video)**, **Printable flyer (PDF)** and **Share the app**, which opens the share sheet with apexfoundryworks.com/mahjong (or copies the link). The videos and flyer open in a separate view with Done, so your rack stays as it was; they need internet. The version, the card year (for example *2026 card*) and the build stamp are shown under them.
@@ -74,6 +74,7 @@ The **Call helper** needs **Dead tiles**: turning the call helper on also turns 
 
 - **Best hands to go for** – every hand on the card, ranked. Hands that need tiles that are nearly gone, or more jokers than are left, rank lower than hands the same number of tiles away.
 - **N away / Mahjong! / Dead** – how many tiles a hand still needs. **Dead** means a pair or single it needs can no longer be made (all copies are gone, and jokers can't fill pairs or singles). Dead hands move to the bottom.
+- **Hand probability** – the percent beside *N away* estimates your chance of finishing that hand if you go for it. It shows once you have 13 tiles and updates with every change. Green is 25% or more (better than an even share of a 4-player game), amber is 8% to 24%, red is under 8%. Your phone plays out about 1,200 random games from your rack, counting the tiles still unseen, jokers, which discards you could call, and the chance another player wins first. It's an estimate: it can't see other racks and doesn't count Charleston passes, so expect percents to rise as you pass. Marking dead tiles sharpens it. It doesn't change the order of the hands.
 - Under each hand: faded tiles are ones you still need; a purple **J** means one of your jokers fills that spot.
 - **Still need** – the exact tiles missing, like "3 Crak ×3". A red ring means none are left for a pair or single; an amber ring means only one is left.
 - **Pin** – keeps your target hand at the top. **Unpin** lets the list re-rank. The pass suggestions favor the pinned hand.

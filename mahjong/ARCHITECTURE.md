@@ -375,7 +375,18 @@ A hand's result is its best variant: not dead first, then fewest missing plus th
 - **Joker swap**: any tile on the rack that matches a joker marked on another rack.
 - **Practice** (`PR`, `pJudge`): the same ranking (`bestVar`, `byRank`) and the same `charleston` picks, run on a separate 13-tile rack. A pass that differs still counts when it costs the top 5 hands no more than the app's tile. The real rack's state is never touched.
 
-### 8.4 Performance
+### 8.4 Hand probability
+
+`probWorker` runs in a web worker built from its own source (a Blob URL), so the app stays one file and works offline. If a worker can't start, the percents are simply left out. `pbUpdate` sends the card once, then the rack, unseen tiles and a request id after each change; answers to older requests are ignored.
+
+- **One game**: shuffle the unseen tiles. Each turn you draw one tile and see three discards. Discards are called only to finish a group of 3+ (never in a concealed hand) or for Mahjong. After each tile the rack is cut back to 13, keeping what the closest version of the hand uses.
+- **How long it lasts**: until the wall runs out (unseen tiles less 13 per other player, up to 25 turns), or another player wins, with a chance of `.0078 * (turn - 4)` per turn after turn 4. That rate was fitted to published American averages (about 10% wall games, about 35 tiles left after a win: ilovemahj.com/mah-jongg-statistics).
+- **Result**: wins / games, over 1,200 games (stops after 3 seconds on a slow phone, never under 200). The first 200 are shown right away. The random seed is fixed, so the same tiles give the same percent. Sampling error is about 1 point.
+- **Each hand** is tried on its own, with its 16 closest versions. Percents don't add up to 100.
+- **Not modeled**: the Charleston, swapping for exposed jokers, and other players holding what they need.
+- **Checked against exact math** for a hand one pair tile short: 80.5% (exact 80.5%) with 3 left at the start, 28.4% (exact 28.5%) with 1 left late in a game. Ranking does not use the percent.
+
+### 8.5 Performance
 
 Measured with a made-up 73-hand card and the CPU slowed 6× (standing in for an older iPhone): every tap is under about 60 ms, and the 14th tile with Best 3 to pass is about 31 ms. `fastMiss` was checked against the full `score` on 572,400 random comparisons with no differences.
 
@@ -453,7 +464,7 @@ Each version has `<meta name="app-build" content="YYYYMMDD-HHMM">`. On open, the
 
 ## 14. Testing and CI
 
-- **`tests/smoke.mjs`**: Playwright runs the real `mahjong.html` with `tests/fixture_card.json` (made-up hands) served in place of the locked card. It covers about 26 checks: tile entry, ranking, Mahjong, Best 3 to pass, dead tiles, the call helper, joker swap, Pin, Hide concealed, Settings presets, starting settings, Share hand, the game log, VoiceOver labels, admin tabs, the pull-down bar, What's new and offline use.
+- **`tests/smoke.mjs`**: Playwright runs the real `mahjong.html` with `tests/fixture_card.json` (made-up hands) served in place of the locked card. It covers about 33 checks: tile entry, ranking, Mahjong, Best 3 to pass, dead tiles, the call helper, joker swap, Pin, Hide concealed, Settings presets, starting settings, Share hand, the game log, VoiceOver labels, admin tabs, the pull-down bar, What's new and offline use.
 - **`mahjong-tests.yml`**: runs on every push to `mahjong/`, in **Chromium** and **WebKit** (Safari's engine), and uploads screenshots.
 - **`pages-retry.yml`**: if GitHub's *pages build and deployment* fails (it sometimes stalls copying files), re-runs it up to 2 more times.
 - **On a real iPhone**: [mahjong_iphone_checklist.md](mahjong_iphone_checklist.md) covers what automation can't (sound, status bar spacing, the share sheet, Home Screen offline).

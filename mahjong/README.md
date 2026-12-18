@@ -36,6 +36,7 @@ These match the **What's new** card in the app.
 
 - Every hand on the card, **ranked by how close you are**: *N away* or *Mahjong!*
 - Hands that need tiles that are **nearly gone** rank lower.
+- **Hand probability**: a percent by each hand, with a green, amber or red dot, estimating how often you'd finish it.
 - **Dead**: a hand that can no longer be made moves to the bottom.
 - **Still need** lists the exact tiles each hand is missing.
 - **Pin** keeps your target hand at the top.
