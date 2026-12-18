@@ -34,7 +34,7 @@ These match the **What's new** card in the app.
 - **Pin** keeps your target hand at the top.
 - **Hide concealed (C) hands** after you've exposed tiles.
 - **Hide all hands that have pairs**, for when you want hands jokers can help with.
-- **Match my rack to the #1 hand**: your rack lines up in the order of your best hand.
+- **Match my rack to the #1 hand**: your rack is laid out in your best hand's groups, with faded tiles for the ones you still need.
 - **View** shows the whole card with your top 3 hands highlighted, opened at your #1 pick.
 - **Card** menu to switch cards when there is more than one (for example 2026 and 2027).
 

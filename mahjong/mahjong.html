@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-build" content="20261218-1230">
+<meta name="app-build" content="20261218-1330">
 <meta name="theme-color" content="#0f5a3c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -51,6 +51,11 @@ header p{margin:6px 0 0;color:#bfe0cc;max-width:60ch;font-size:clamp(15px,4vw,17
 .dock{position:sticky;top:0;z-index:5;background:var(--felt);color:#fff;padding:8px 0 10px;padding-top:max(8px,env(safe-area-inset-top));box-shadow:0 6px 12px -8px #0008}
 .rack{background:#7a4a24;border-radius:12px;padding:8px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;min-height:calc((100vw - 28px - 46px)/7*4/3 + 16px);box-shadow:inset 0 -5px 0 #5d3618;align-content:center}
 .rack .t{width:100%;cursor:pointer}.rack .t b{font-size:clamp(15px,4.6vw,24px)}.rack .t i{font-size:clamp(8px,2.1vw,11px)}
+/* rack in the #1 hand's groups: 9 tiles across on a phone, so a hand fits in 2 rows. Heights are reserved so the page doesn't jump between taps */
+.rgw{grid-column:1/-1;container-type:inline-size;--gw:min(46px,calc((100cqw - 41px)/9))}.rgs{display:flex;flex-wrap:wrap;gap:7px 10px;align-content:flex-start;min-height:calc(var(--gw)*8/3 + 7px)}.rg{display:flex;flex-wrap:wrap;gap:5px 2px}
+.rack .rgw .t{width:var(--gw)}.rack .rgw .t b{font-size:clamp(14px,4vw,21px)}.rack .rgw .t i{font-size:clamp(7px,1.9vw,10px);margin-top:2px}body.big .rack .rgw .t b{font-size:clamp(18px,5.2vw,24px)}body.big .rack .rgw .t i{font-size:clamp(8px,2.2vw,10px)}
+.rack .t.want{opacity:.42;box-shadow:none;cursor:default}.rx{display:flex;flex-wrap:wrap;gap:5px 2px;margin-top:8px;padding-top:4px;border-top:1px dashed #f1dcc266;min-height:calc(var(--gw)*4/3 + 25px);align-content:flex-start}.rxl{flex:0 0 100%;color:#f1dcc2;font-size:12px;font-weight:600;line-height:15px}
+@media(min-width:800px){.rgs{min-height:0}}
 .rack .empty{grid-column:1/-1;color:#f1dcc2;font-size:15px;padding:0 6px;text-align:center}
 .dock .grip,.grip{background:transparent;border:0;box-shadow:none}.grip{display:flex;justify-content:center;align-items:center;width:100%;min-height:22px;margin:6px 0 -6px;padding:0;border:0;background:transparent;touch-action:none;cursor:grab}
 .grip span{width:46px;height:5px;border-radius:3px;background:#ffffff8c}.grip:active span,.grip[aria-expanded=true] span{background:#fff}
@@ -586,12 +591,14 @@ function sortT(a){a.sort((x,y)=>ORDER.indexOf(x)-ORDER.indexOf(y))}
 function sortHand(){sortT(hand)}
 function counts(arr){const o={};arr.forEach(t=>o[t]=(o[t]||0)+1);return o}
 
-/* "Match my rack to the #1 hand": the tiles that hand uses, in the order it is printed (jokers in the spots they fill), then the tiles it doesn't use.
-   Only the order shown changes; hand itself stays sorted. Called by renderResults, which knows the #1 hand. */
-function matchOrder(r){const left=hand.map((t,i)=>[t,i]),take=t=>left.splice(left.findIndex(x=>x[0]===t),1)[0][1],idx=[];
-  r.g.forEach((gr,gi)=>gr.tiles.forEach((t,ti)=>{const m=r.s.marks[gi][ti];if(m!=='no')idx.push(take(m==='jk'?'J':t))}));return idx.concat(left.map(x=>x[1]))}
-function drawRack(r){const idx=r&&F.match&&$('matchtop').checked?matchOrder(r):hand.map((t,i)=>i);
-  $('rack').innerHTML=hand.length?idx.map(i=>tile(hand[i],'',`role="button" tabindex="0" data-i="${i}" aria-label="Remove ${tname(hand[i])} from your rack"`)).join(''):'<span class="empty">Your tiles will show here</span>'}
+/* "Match my rack to the #1 hand": the rack in that hand's groups, as printed. Jokers sit in the spots they fill, faded tiles (.want) are still needed,
+   and tiles the hand doesn't use go below. Only the display changes; hand itself stays sorted. Called by renderResults, which knows the #1 hand. */
+const rackTile=i=>tile(hand[i],'',`role="button" tabindex="0" data-i="${i}" aria-label="Remove ${tname(hand[i])} from your rack"`);
+function rackGroups(r){const left=hand.map((t,i)=>[t,i]),take=t=>left.splice(left.findIndex(x=>x[0]===t),1)[0][1];
+  const groups=r.g.map((gr,gi)=>`<span class="rg">${gr.tiles.map((t,ti)=>{const m=r.s.marks[gi][ti];return m==='no'?tile(t,'want','disabled aria-hidden="true"'):rackTile(take(m==='jk'?'J':t))}).join('')}</span>`).join('');
+  return `<div class="rgw"><div class="rgs">${groups}</div><div class="rx"><span class="rxl">Not in this hand${left.length?'':': none'}</span>${left.map(x=>rackTile(x[1])).join('')}</div></div>`}
+function drawRack(r){
+  $('rack').innerHTML=!hand.length?'<span class="empty">Your tiles will show here</span>':r&&F.match&&$('matchtop').checked?rackGroups(r):hand.map((t,i)=>rackTile(i)).join('')}
 function renderRack(){
   sortHand();
   $('count').textContent=hand.length+' / 14';$('count').setAttribute('aria-label',hand.length+' of 14 tiles');
@@ -834,11 +841,11 @@ function drawLog(){const l=getLog(),pts=l.reduce((a,x)=>a+(x.pts||0),0);$('logsu
   $('logundo').onclick=()=>{const k=getLog();k.pop();store.set('mj.log',JSON.stringify(k));drawLog()};
   $('logclear').onclick=()=>{if(!logArm){logArm=true;$('logclear').textContent='Tap again to clear all wins';return}logArm=false;store.set('mj.log','[]');drawLog()}}
 /* ---------- What's new: shown once after an update (not on a first visit) ---------- */
-const NEWS={id:'2026-12-18-2.9',date:'December 18, 2026',intro:'New in this update, then everything MJ Finder can do:',groups:[
+const NEWS={id:'2026-12-18-2.10',date:'December 18, 2026',intro:'New in this update, then everything MJ Finder can do:',groups:[
   ['New',[
     ['pairs','<b>Hide all hands that have pairs</b>, under Hide concealed (C) hands.'],
     ['','<b>Confirm before passing</b>: tap the suggested tiles, then Confirm. The suggestions stay put until you do.'],
-    ['match','<b>Match my rack to the #1 hand</b>: your rack lines up in the order of your best hand, with the tiles it doesn\'t use at the end.'],
+    ['match','<b>Match my rack to the #1 hand</b>: your rack is laid out in your best hand\'s groups. Faded tiles are the ones you still need.'],
     ['','<b>Ask for the password</b> can be turned off in Settings (Extras tab) to stay signed in on your phone.']]],
   ['Entering tiles',[
     ['','<b>Tap tiles</b> to add them to your rack; tap a rack tile to take it back. <b>Undo</b> and <b>Clear</b> are under the rack.'],
@@ -991,7 +998,7 @@ $('deal').onclick=()=>{snap();const w=WALL.slice();for(let i=w.length-1;i>0;i--)
   hand=w.slice(0,14);dead=[];jx=[];setDisc('');store.set('mj.pin','');setMode('rack');$('phint').textContent='Practice hand dealt (14 tiles, as East). Pass 3 using Best 3 to pass, or tap Deal again for a new one.'};
 /* ---------- settings: which features are on ---------- */
 const FEATS=[['Display',[['big','Bigger tiles and text','5 tiles per row in the picker, larger results'],['conc','Hide concealed (C) hands option','A checkbox above the results, for after you\'ve exposed tiles'],['pairs','Hide hands that have pairs option','A checkbox above the results. Jokers can\'t fill pairs'],
-    ['match','Match my rack to the #1 hand option','A checkbox above the results that puts your rack in the order of your #1 hand']]],
+    ['match','Match my rack to the #1 hand option','A checkbox above the results that lays out your rack in your #1 hand\'s groups, with faded tiles for what you still need']]],
   ['Charleston',[['pass3','Best 3 to pass','Suggests the 3 tiles your top hands need least'],['safe','Safe to pass or discard','Tiles none of your top 3 hands use']]],
   ['During play',[['need','Still need','Lists the exact tiles each hand is missing'],['chance','Rank by real chances','Hands needing tiles that are nearly gone rank lower'],['pin','Pin a target hand','Keeps your chosen hand at the top'],
     ['dead','Dead tiles','Mark discards and exposures; hands that can\'t be made are marked Dead'],['call','Call helper','Says whether to call the last discard (needs Dead tiles)'],['jx','Their jokers and joker swap','Tells you when you can swap a tile for a joker on another rack']]],
@@ -1443,7 +1450,7 @@ renderRack();
 </script>
 <div id="updbar" class="updbar" role="status" hidden><span>A new version is ready.</span><button type="button" id="updbtn">Update</button></div>
 <script>{/* App version: bump with each release and add a line to VERSIONS.md. */
-const APP_VERSION='2.9';const bs=(document.querySelector('meta[name=app-build]')||{}).content||'';
+const APP_VERSION='2.10';const bs=(document.querySelector('meta[name=app-build]')||{}).content||'';
 window.setVer=()=>{const v=document.getElementById('setver');if(!v)return;const y=window.mjCardYear||'';v.textContent='Mahjong Hand Finder v'+APP_VERSION+(y?' · '+y+' card':'')+(bs?' · build '+bs:'')};setVer();window.APP_VERSION=APP_VERSION}</script>
 <script>{/* Update check: Home Screen apps keep the old page; this fetches the page fresh and reloads when the build stamp changes. */
 const cur=(document.querySelector('meta[name=app-build]')||{}).content||'';let busy=false,nb='';
