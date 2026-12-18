@@ -94,7 +94,7 @@ It uses the same geometry, presets and 3MF/STL export as the Mac app, plus a few
 - **Carriage bolt** head (dome with square neck; the length does not include the neck) and **lock nut** (prevailing-torque: tighter at the top of the bore).
 - **Smooth thread runout** (partial thread blends into the shank) and **tip taper**.
 - **Show a matching nut on the bolt** preview.
-- **Favorites**: named part settings saved in the browser.
+- **Favorites**: named part settings saved in the browser, with the material and color. *Copy link* next to a favorite makes a link that opens that exact part, with its name, on any device.
 - Add it to the iPhone/iPad home screen from the browser's Share menu.
 Not included in either version: eye bolts and a click-to-measure tool (dimensions show in the status line).
 
