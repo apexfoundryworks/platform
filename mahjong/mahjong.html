@@ -167,6 +167,9 @@ body.f-no-log #gamelog,body.f-no-log .wonbtn,body.f-no-share #share{display:none
 .tog::before{content:"";width:18px;height:18px;flex:none;border:2px solid var(--mut);border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;line-height:1}
 .tog:has(input:checked){background:#0f5a3c;border-color:#0f5a3c;color:#fff}.tog:has(input:checked)::before{content:"✓";background:#fff;border-color:#fff;color:#0f5a3c}
 .tog:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
+/* sized so the row stays on one line even when the Figtree font can't load and a wider one is used */
+@media(max-width:430px){.tog{font-size:14px;gap:5px;padding:0 10px 0 7px}.tog::before{width:17px;height:17px;font-size:12px}}
+@media(max-width:389px){.togs{gap:4px}.tog{font-size:13px;gap:4px;padding:0 8px 0 6px}.tog::before{width:16px;height:16px}}
 @media(max-width:359px){.togs{gap:3px}.tog{font-size:12px;gap:3px;padding:0 6px 0 4px}.tog::before{width:15px;height:15px;font-size:11px}}
 .pass .sub{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}
 .need{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:8px;font-size:14px;color:var(--mut);font-weight:700}

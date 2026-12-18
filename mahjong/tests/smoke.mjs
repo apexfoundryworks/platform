@@ -204,7 +204,7 @@ await test('pin keeps the chosen hand on top', async () => {
 });
 
 await test('Hide C, Hide pairs and Match #1 are one row of buttons that light up', async () => {
-  for (const w of [320, 390]) {
+  for (const w of [320, 360, 375, 431, 390]) {
     await page.setViewportSize({ width: w, height: 844 });
     const b = await page.$$eval('.tog', l => l.map(x => { const r = x.getBoundingClientRect(); return [r.top, r.right, r.height]; }));
     ok(b.length === 3 && b.every(x => x[0] === b[0][0]), `not one row at ${w}: ${JSON.stringify(b)}`);
