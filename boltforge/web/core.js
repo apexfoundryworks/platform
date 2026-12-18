@@ -2,7 +2,7 @@
 // BoltForge core: geometry for bolts, nuts, washers, split bolts, plate layout, STL / 3MF export, presets.
 // A port of the FastenerKit Swift sources. Pure functions, no DOM, so it runs in the browser and in Node.
 const BF = (() => {
-  const VERSION = '4.8';
+  const VERSION = '4.9';
   const PI = Math.PI, TAU = 2 * Math.PI;
   const clamp = (x, lo, hi) => Math.min(Math.max(x, lo), Math.max(lo, hi));
   const r1 = x => Math.round(x * 10) / 10;
