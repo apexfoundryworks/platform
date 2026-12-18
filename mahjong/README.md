@@ -33,12 +33,13 @@ These match the **What's new** card in the app.
 - **Still need** lists the exact tiles each hand is missing.
 - **Pin** keeps your target hand at the top.
 - **Hide concealed (C) hands** after you've exposed tiles.
+- **Hide all hands that have pairs**, for when you want hands jokers can help with.
 - **View** shows the whole card with your top 3 hands highlighted, opened at your #1 pick.
 - **Card** menu to switch cards when there is more than one (for example 2026 and 2027).
 
 ### Helpers
 
-- **Best 3 to pass** for the Charleston. Tap a tile to take it off your rack.
+- **Best 3 to pass** for the Charleston. Tap the tiles, then **Confirm** to take them off your rack.
 - **Safe to pass or discard**: tiles none of your top hands use.
 - **Call helper**: says whether to call the last discard, and why.
 - **Joker swap**: tells you when you can trade a tile for a joker on another rack.
@@ -47,6 +48,8 @@ These match the **What's new** card in the app.
 ### Settings and more
 
 - **Settings** (the gear): *Simple*, *Everything*, or features one by one. **Bigger tiles** are there too.
+- **Tiles in card order**: Flowers, Craks, Bams, Dots, Winds, Dragons, Jokers.
+- **Ask for the password** can be turned off to stay signed in on your phone.
 - Scrolled down? **Pull the bar under the rack** to see the title and gear.
 - **Works without internet** once opened, and **updates itself** when a new version or card is published.
 - Works with **VoiceOver**: tiles are read by name.

@@ -215,6 +215,8 @@ sequenceDiagram
 
 `unlockJson(j, pw)` derives an AES-256 key from the password with PBKDF2-SHA256 (salt and iteration count from the file) and decrypts `data` with AES-GCM. A wrong password fails the GCM check, and the app shows "wrong password". The decrypted text is kept in `sessionStorage` (`mj.card`) for the session, so the password is asked once per session, not on every reload.
 
+With **Ask for the password** off, the app also saves the password as a non-extractable PBKDF2 `CryptoKey` in IndexedDB (database `mjfinder`, store `keys`). `askUnlock` tries it first and only shows the password box if it fails, so it keeps working after the card is republished, until the password changes. The card file stays encrypted. Turning the setting back on deletes the key.
+
 ---
 
 ## 7. Writing the card
@@ -389,7 +391,8 @@ Measured with a made-up 73-hand card and the CPU slowed 6× (standing in for an 
 | `mj.card`, `mj.title`, `mj.dirty` | Plain card text, title, unpublished-edits flag |
 | `mj.filesig`, `mj.lastfile`, `mj.cardfile`, `mj.cardidx` | Which card file was loaded, which is chosen, saved card list |
 | `mj.adminhash`, `mj.ghtoken` | Admin password hash; GitHub token (admin devices only) |
-| `mj.settings`, `mj.defset`, `mj.big`, `mj.hidec` | Own settings, card's starting settings, bigger tiles, hide concealed |
+| `mj.settings`, `mj.defset`, `mj.hidec`, `mj.hidep` | Own settings, card's starting settings, hide concealed, hide hands with pairs |
+| `mj.big`, `mj.order`, `mj.login` | Personal settings: bigger tiles, tiles in card order, ask for the password |
 | `mj.log`, `mj.seennews` | Game log (up to 500 wins), last What's new seen |
 
 `sessionStorage` (cleared when the app is closed): `mj.card` (unlocked card text), `mj.dirty`, `mj.admin` (signed in), `mj.atab` (last admin tab).
@@ -402,7 +405,7 @@ All access goes through `store` and `sess`, which ignore errors (for example, pr
 
 - Features are listed in `FEATS` (key, label, description), grouped into the Settings tabs.
 - **Presets**: `ALL` (Everything) and `SIMPLE`. A saved set remembers its preset, so features added later follow it.
-- **Order of precedence**: the player's own settings (`mj.settings`) → the card's starting settings (`settings` in the card file) → Everything. Bigger tiles is always personal (`mj.big`).
+- **Order of precedence**: the player's own settings (`mj.settings`) → the card's starting settings (`settings` in the card file) → Everything. The settings in `LOCAL` (bigger tiles, card order, ask for the password) are always personal and not part of the presets.
 - Turning a feature off adds a class `f-no-<key>` to `<body>` (hiding its controls) and the engine skips it.
 - **Dependencies**: the call helper needs Dead tiles; the panel turns them on and off together.
 
