@@ -391,13 +391,22 @@ await test('Practice: deal, arrange, choose, compare with the same answer as Pla
   ok(!(await page.$('#prack .sel')) && !(await page.$('.pghost')), 'drag marked a tile or left a copy behind');
   // round 1: any three tiles that aren't jokers
   await mark((await tiles('#prack .t')).filter(t => t !== 'JJoker').slice(0, 3));
+  // each page tab shows only that page's sections, and together they hold the whole card
+  const perPage = [], nTabs = await page.locator('.ptabs button').count();
+  for (let k = 0; k < nTabs; k++) { const b = page.locator('.ptabs button').nth(k); await b.click(); ok((await b.getAttribute('aria-selected')) === 'true', 'tab not selected'); perPage.push(await page.$$eval('#plist h4', l => l.map(x => x.textContent))); }
+  const secs = JSON.parse(FIXTURE).sections.slice().sort((x, y) => x.sectionorder - y.sectionorder), want = [...new Set(secs.map(x => x.page))].sort((x, y) => x - y).map(p => secs.filter(x => x.page === p).map(x => x.name));
+  ok(want.length > 1 && JSON.stringify(perPage) === JSON.stringify(want), 'pages: ' + JSON.stringify(perPage));
   await page.locator('#plist button').last().click(); await page.click('#pcheck');
   const top = await page.textContent('.pcol:nth-child(2) .hn'), topLine = await page.textContent('.pcol:nth-child(2) .cl'), app = await tiles('.pcol:nth-child(2) .ptiles .t');
-  ok(app.length === 3 && (await page.$$('.pcol')).length === 2, 'no side by side result');
+  ok(app.length === 3 && (await page.$$('.pcol')).length === 2, 'no comparison');
+  const ranks = await page.$$eval('.pcol .prank', l => l.map(x => { const r = x.getBoundingClientRect(), h = x.parentNode.getBoundingClientRect(); return r.width > 10 && r.left > h.left && r.right < h.left + h.width / 2 && r.top >= h.top - 2 && r.bottom <= h.bottom + 2 ? x.textContent : 'not beside the name'; })); ok(/^#\d+$/.test(ranks[0]) && ranks[1] === '#1', 'ranks: ' + ranks);
+  const fit = await page.evaluate(() => { const d = document.querySelector('.dock').getBoundingClientRect().bottom, r = [...document.querySelectorAll('.pcol')].map(x => x.getBoundingClientRect()), one = [...document.querySelectorAll('.pcol .pat')].every(p => new Set([...p.querySelectorAll('.t')].map(t => Math.round(t.getBoundingClientRect().top))).size === 1); return { top: r[0].top >= d, bottom: r[1].bottom, one }; });
+  ok(fit.top && fit.bottom <= 700 && fit.one, 'comparison does not fit without scrolling: ' + JSON.stringify(fit));
   // round 2: same tiles, MJ Finder's own answer
   await seed(4242); await page.click('#pnext'); ok((await tiles('#prack .t')).join() === before.join(), 'seeded deal differs');
   await mark(app);
-  const idx = await page.$$eval('#plist button', (l, want) => l.findIndex(b => b.textContent === want), topLine);
+  let idx = -1;
+  for (let k = 0; k < perPage.length && idx < 0; k++) { await page.locator('.ptabs button').nth(k).click(); idx = await page.$$eval('#plist button', (l, want) => l.findIndex(b => b.textContent === want), topLine); }
   await page.locator('#plist button').nth(idx).click(); await page.click('#pcheck');
   ok(/^3 of 3 good passes, same hand/.test(await page.textContent('#pscore')), 'matching answer not scored 3 of 3: ' + await page.textContent('#pscore'));
   ok(+(await page.textContent('#pstreak')) >= 1, 'streak did not go up');

@@ -38,7 +38,7 @@ The **Play / Practice** switch is at the top of the main screen. The app always 
 
 - Practice deals 13 random tiles and hides the tips. The screen turns blue so it isn't mistaken for a real game. Your real rack, dead tiles and Undo are left alone and come back when you tap **Play**.
 - **Drag** a tile to move it. **Tap** a tile to mark it to pass (3 at most, never a joker). With a keyboard: arrow keys move a tile, Enter marks it.
-- Choose the hand you'd go for from the whole card, then tap **Compare with MJ Finder**.
+- Choose the hand you'd go for. The **Page** tabs above the list match the pages of the printed card (the page set for each section in the admin Builder). Then tap **Compare with MJ Finder**. Your hand and the app's are shown one above the other, each with its rank (like **#7**) beside the name.
 - **Good passes**: each tile that matches one of the app's best 3, or that sets the top 5 hands back no more than the app's tile would.
 - **Streak**: goes up when your hand is in the top 3 and at least 2 passes are good. Otherwise it starts over. **New tiles** skips a round without changing the streak.
 - The hand and passes come from the same ranking as Play. Hide C, Hide pairs and Pin are ignored.
