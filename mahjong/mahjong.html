@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-build" content="20261218-2200">
+<meta name="app-build" content="20261218-2230">
 <meta name="theme-color" content="#0f5a3c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -505,7 +505,7 @@ body:not(.admin) .admin-only{display:none!important}
 .sw input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:left .15s}
 .sw input:checked{background:#0f5a3c}.sw input:checked::after{left:23px}.sw input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .setadmin{margin-top:16px;padding-top:6px;border-top:2px solid var(--line)}body.admin #admsignrow{display:none}.setsheet h3{margin:10px 0 0;font-size:17px}
-body.f-no-dead #mdead,body.f-no-dead #deadbox,body.f-no-jx #mjx,body.f-no-jx #jxbox,body.f-no-deal #deal,body.f-no-conc #conctog,body.f-no-pairs #pairtog,body.f-no-match #matchtog,body.f-no-prob #pbhint,body.f-no-pin .pinb,body.f-no-pin .pinlab{display:none!important}
+body.f-no-dead #mdead,body.f-no-dead #deadbox,body.f-no-jx #mjx,body.f-no-jx #jxbox,body.f-no-deal #deal,body.f-no-conc #conctog,body.f-no-pairs #pairtog,body.f-no-match #matchtog,body.f-no-prob #pbhint,body.f-no-prob #practice .prob,body.f-no-prob #pchance,body.f-no-pin .pinb,body.f-no-pin .pinlab{display:none!important}
 body.f-no-dead.f-no-jx .mode{display:none!important}
 .guru{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .guru.talk{animation:gurubob .5s ease-in-out 5}@keyframes gurubob{50%{transform:scale(1.08) rotate(-3deg)}}
@@ -906,25 +906,27 @@ function probWorker(){
       const done=g>=GAMES||(g>=FIRST&&Date.now()-t0>3000);if(g===FIRST||done)postMessage({id:me,done,games:g,p:ps.map(p=>p?p.win/g:0)});if(done)return}}
   onmessage=e=>{const q=e.data;if(q.hands){hands=q.hands;id=0}else run(q)}}
 let pbW=null,pbOff=false,pbCard=null,pbKey='',pbId=0,pbRes=null;
-const PBMIN=13,pbShow=r=>F.prob&&!pbOff&&hand.length>=PBMIN&&!r.s.dead&&r.s.miss>0;
+const PBMIN=13,pbShow=r=>F.prob&&!pbOff&&(PR.on||hand.length>=PBMIN)&&!r.s.dead&&r.s.miss>0;
 // green: better than an even share of a 4-player game (25%). red: a long shot
-const pbLevel=p=>p>=.25?'hi':p>=.08?'mid':'lo',pbText=p=>p<.01?'<1%':Math.min(99,Math.round(p*100))+'%';
+const pbLevel=p=>{const n=Math.round(p*100);return n>=25?'hi':n>=8?'mid':'lo'},pbText=p=>p<.01?'<1%':Math.min(99,Math.round(p*100))+'%';
 function pbPaint(el){const p=pbRes?pbRes[+el.dataset.p]:null;el.className='prob '+(p===null?'wait':pbLevel(p));el.lastChild.textContent=p===null?'…':pbText(p);
   el.setAttribute('aria-label',p===null?'Working out the chance':`Estimated chance of making this hand: ${p<.01?'under 1':Math.min(99,Math.round(p*100))} percent`)}
 const probHTML=r=>pbShow(r)?`<span class="prob wait" role="img" data-p="${card.hands.indexOf(r.h)}"><i></i><b>…</b></span>`:'';
-const pbAll=()=>document.querySelectorAll('#results .prob').forEach(pbPaint);
-function pbUpdate(){if(!F.prob||pbOff||hand.length<PBMIN)return;
-  const have=counts(hand),dc=F.dead?counts(dead):{},xj=F.jx?jx.length:0,key=JSON.stringify([have,dc,xj]);
+const pbAll=done=>{document.querySelectorAll(PR.on?'#practice .prob':'#results .prob').forEach(pbPaint);if(PR.on&&done)pChance()};
+const pbStop=()=>{pbOff=true;document.querySelectorAll('.prob,#pchance').forEach(x=>x.remove())};
+// Play uses your rack. Practice uses the 13 tiles dealt, and only once you've compared, so the percents never give the answer away
+function pbUpdate(){if(!F.prob||pbOff||(PR.on?!PR.res:hand.length<PBMIN))return;
+  const have=counts(PR.on?PR.tiles.map(x=>x.t):hand),dc=F.dead&&!PR.on?counts(dead):{},xj=F.jx&&!PR.on?jx.length:0,key=JSON.stringify([have,dc,xj]);
   if(pbCard!==card||pbKey!==key){
     try{if(!pbW){pbW=new Worker(URL.createObjectURL(new Blob([`(${probWorker})()`],{type:'text/javascript'})));
-        pbW.onmessage=e=>{if(e.data.id!==pbId)return;pbRes=e.data.p;$('results').dataset.prob=e.data.done?'done':'part';pbAll()};
-        pbW.onerror=()=>{pbOff=true;document.querySelectorAll('#results .prob').forEach(x=>x.remove())}}
+        pbW.onmessage=e=>{if(e.data.id!==pbId)return;pbRes=e.data.p;$('results').dataset.prob=e.data.done?'done':'part';pbAll(e.data.done)};
+        pbW.onerror=pbStop}
       if(pbCard!==card){pbW.postMessage({hands:card.hands.map(h=>({conc:h.conc,vars:h.vars.map(g=>{const[nat,jok]=need(g),m={};nat.forEach(([t,n])=>m[t]=[n,0]);jok.forEach(([t,n])=>(m[t]=m[t]||[0,0])[1]=n);
         return Int8Array.from(Object.entries(m).flatMap(([t,x])=>[ORDER.indexOf(t),...x]))})}))});pbCard=card}
-    }catch(e){pbOff=true;document.querySelectorAll('#results .prob').forEach(x=>x.remove());return}
+    }catch(e){pbStop();return}
     pbKey=key;pbRes=null;delete $('results').dataset.prob;
     pbW.postMessage({id:++pbId,have:ORDER.map(t=>have[t]||0),left:ORDER.map(t=>Math.max(0,maxOf(t)-(have[t]||0)-(dc[t]||0)-(t==='J'?xj:0)))})}
-  pbAll()}
+  pbAll($('results').dataset.prob==='done')}
 function minMiss(h,hv){let m=99;for(const g of h.vars){const x=fastMiss(g,hv);if(x<m)m=x;if(!m)break}return m}
 function natUse(h,hv){let best=null,bg=null;for(const g of h.vars){const x=score(g,hv);if(!best||x.miss<best.miss){best=x;bg=g}}const o={};
   bg.forEach((gr,gi)=>{if(!gr.jok)gr.tiles.forEach((t,ti)=>{if(best.marks[gi][ti]==='ok')o[t]=(o[t]||0)+1})});return o}
@@ -955,7 +957,7 @@ function drawLog(){const l=getLog(),pts=l.reduce((a,x)=>a+(x.pts||0),0);$('logsu
 /* ---------- What's new: shown once after an update (not on a first visit) ---------- */
 const NEWS={id:'2026-12-18-2.15',date:'December 18, 2026',intro:'New in this update, then everything MJ Finder can do:',groups:[
   ['New',[
-    ['','<b>Play / Practice</b> switch at the top: in Practice you get 13 random tiles, arrange them, pick a hand and 3 to pass, then compare with MJ Finder. Your real rack is kept.'],
+    ['','<b>Play / Practice</b> switch at the top: in Practice you get 13 random tiles, arrange them, pick a hand and 3 to pass, then compare with MJ Finder, including the chance of making each hand. Your real rack is kept.'],
     ['prob','<b>Hand probability</b>: a percent by each hand, with a green, amber or red dot. It\'s an estimate of how often you\'d finish that hand, from random games played out on your phone. Mark dead tiles to sharpen it.'],
     ['pairs','<b>Hide pairs</b> button above the results: hides all hands that have pairs.'],
     ['','<b>Confirm before passing</b>: tap the suggested tiles, then Confirm. The suggestions stay put until you do.'],
@@ -1198,17 +1200,20 @@ function pHandWhy(r){const a=r.me.s,b=r.best.s;
   if(a.miss>b.miss)return rk+`It needs ${pl(a.miss-b.miss,'more tile')} than MJ Finder's.`;
   if(a.eff>b.eff+1e-9)return rk+(a.miss<b.miss?'It is closer, but the tiles it needs are harder to get.':'Both are as close, but the tiles yours needs are harder to get.');
   return rk+'Both are as close, but MJ Finder\'s is worth more points.'}
+// the chance line under the comparison, once the percents are final. Points out when your hand has the better chance, since ranking goes mostly by tiles away
+function pChance(){const el=$('pchance'),r=PR.res;if(!el||!r||!pbRes)return;const tx=p=>esc(pbText(p)),pc=x=>x.s.dead?0:x.s.miss?pbRes[card.hands.indexOf(x.h)]:1,a=pc(r.me),b=pc(r.best);
+  el.lastChild.innerHTML=`<b>Chance.</b> ${r.me===r.best?`About ${tx(a)} for this hand.`:a-b>=.03?`Yours has the better chance, ${tx(a)} to ${tx(b)}. MJ Finder ranks mostly by tiles away.`:b-a>=.03?`MJ Finder's has the better chance, ${tx(b)} to ${tx(a)}.`:'Both have about the same chance.'} Estimated from the 13 tiles you were dealt, before passing.`}
 function pResult(el,stats){const r=PR.res,names=l=>{const u=[...new Set(l.map(x=>hname(x.h)))];return esc(u.slice(0,2).join(', '))+(u.length>2?' and more':'')};
   const needs=o=>`${o.hurt.length} of the top ${r.n} hands need${o.hurt.length===1?'s':''} it`;
   const whyMe=o=>`<b>You passed ${tname(o.t)}.</b> `+(o.good?(o.hurt.length?`Just as good: it costs no more than MJ Finder's pass.`:`Just as good: none of the top ${r.n} hands need it.`):`Better to keep it: ${needs(o)} (${names(o.hurt)}).`)+(o.own?' The hand you chose needs it too.':'');
   const whyApp=o=>`<b>MJ Finder passed ${tname(o.t)}.</b> `+(o.hurt.length?`Only ${needs(o)}.`:`None of the top ${r.n} hands need it.`)+(o.own?' The hand you chose does use it.':'');
-  const col=(t,rk,x,ts)=>`<div class="pcol"><h4>${t} <span class="prank" role="img" aria-label="rank ${rk}">#${rk}</span><span class="aw">${x.s.dead?'Dead':x.s.miss?x.s.miss+' away':'Mahjong!'}</span></h4><div class="hn">${esc(hname(x.h))}</div>${cardLine(x.h)}${patHTML(x)}<div class="ptiles"><span class="lab">Pass</span>${ts.map(q=>tile(q)).join('')}</div></div>`;
+  const col=(t,rk,x,ts)=>`<div class="pcol"><h4>${t} <span class="prank" role="img" aria-label="rank ${rk}">#${rk}</span>${probHTML(x)}<span class="aw">${x.s.dead?'Dead':x.s.miss?x.s.miss+' away':'Mahjong!'}</span></h4><div class="hn">${esc(hname(x.h))}</div>${cardLine(x.h)}${patHTML(x)}<div class="ptiles"><span class="lab">Pass</span>${ts.map(q=>tile(q)).join('')}</div></div>`;
   el.innerHTML=stats+`<div class="pstep"><p class="pscore" id="pscore" tabindex="-1" style="color:var(--ink);font-size:20px">${r.hits} of 3 good passes, ${r.me===r.best?'same hand':r.handGood?'a top hand':'a different hand'}</p>
     <p>${r.good?'Good round! Your streak goes up.':'A good round is a top 3 hand and at least 2 good passes. Your streak starts over.'}</p>
     <div class="pcmp">${col('You',r.tied?1:r.rank,r.me,r.mine)}${col('MJ Finder',1,r.best,r.app)}</div>
-    <ul class="pwhy"><li><span class="ic" aria-hidden="true">${r.handGood?'✓':'✗'}</span><span><b>Hand.</b> ${pHandWhy(r)}</span></li>${r.um.map(o=>`<li>${tile(o.t)}<span>${whyMe(o)}</span></li>`).join('')}${r.ua.map(o=>`<li>${tile(o.t)}<span>${whyApp(o)}</span></li>`).join('')}${r.um.length?'':'<li><span class="ic" aria-hidden="true">✓</span><span><b>Passes.</b> You passed the same 3 tiles.</span></li>'}</ul>
+    <ul class="pwhy"><li><span class="ic" aria-hidden="true">${r.handGood?'✓':'✗'}</span><span><b>Hand.</b> ${pHandWhy(r)}</span></li>${F.prob&&!pbOff&&r.best.s.miss&&!r.best.s.dead?'<li id="pchance"><span class="ic" aria-hidden="true">%</span><span><b>Chance.</b> Working it out…</span></li>':''}${r.um.map(o=>`<li>${tile(o.t)}<span>${whyMe(o)}</span></li>`).join('')}${r.ua.map(o=>`<li>${tile(o.t)}<span>${whyApp(o)}</span></li>`).join('')}${r.um.length?'':'<li><span class="ic" aria-hidden="true">✓</span><span><b>Passes.</b> You passed the same 3 tiles.</span></li>'}</ul>
     <button type="button" id="pnext">Next round</button></div>`;
-  $('pnext').onclick=()=>{pDeal();scrollTo(0,0)}}
+  $('pnext').onclick=()=>{pDeal();scrollTo(0,0)};pbUpdate()}
 /* ---------- settings: which features are on ---------- */
 const FEATS=[['Display',[['big','Bigger tiles and text','5 tiles per row in the picker, larger results'],['conc','Hide C button','Above the results. Hides concealed (C) hands, for after you\'ve exposed tiles'],['pairs','Hide pairs button','Above the results. Hides all hands that have pairs, since jokers can\'t fill pairs'],
     ['match','Match #1 button','Above the results. Lays out your rack in your #1 hand\'s groups, with faded tiles for what you still need']]],
@@ -1662,7 +1667,7 @@ renderRack();
 </script>
 <div id="updbar" class="updbar" role="status" hidden><span>A new version is ready.</span><button type="button" id="updbtn">Update</button></div>
 <script>{/* App version: bump with each release and add a line to VERSIONS.md. */
-const APP_VERSION='2.15';const bs=(document.querySelector('meta[name=app-build]')||{}).content||'';
+const APP_VERSION='2.16';const bs=(document.querySelector('meta[name=app-build]')||{}).content||'';
 window.setVer=()=>{const v=document.getElementById('setver');if(!v)return;const y=window.mjCardYear||'';v.textContent='Mahjong Hand Finder v'+APP_VERSION+(y?' · '+y+' card':'')+(bs?' · build '+bs:'')};setVer();window.APP_VERSION=APP_VERSION}</script>
 <script>{/* Update check: Home Screen apps keep the old page; this fetches the page fresh and reloads when the build stamp changes. */
 const cur=(document.querySelector('meta[name=app-build]')||{}).content||'';let busy=false,nb='';

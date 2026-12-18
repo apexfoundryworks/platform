@@ -373,7 +373,7 @@ A hand's result is its best variant: not dead first, then fewest missing plus th
 - **Safe to pass**: tiles that none of the top 3 hands use.
 - **Call helper**: add the last discard to the rack. If a hand becomes complete, it's Mahjong. If it completes a group of 3+ in an exposed hand, call it. Otherwise explain why not (pair, single, or concealed hand).
 - **Joker swap**: any tile on the rack that matches a joker marked on another rack.
-- **Practice** (`PR`, `pJudge`): the same ranking (`bestVar`, `byRank`) and the same `charleston` picks, run on a separate 13-tile rack. A pass that differs still counts when it costs the top 5 hands no more than the app's tile. The real rack's state is never touched.
+- **Practice** (`PR`, `pJudge`): the same ranking (`bestVar`, `byRank`) and the same `charleston` picks, run on a separate 13-tile rack. A pass that differs still counts when it costs the top 5 hands no more than the app's tile. The real rack's state is never touched. After Compare, `pbUpdate` works out the percents for the 13 tiles dealt, and `pChance` writes the line comparing them; nothing is worked out before that. The percents don't affect the score or streak.
 
 ### 8.4 Hand probability
 

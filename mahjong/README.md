@@ -29,7 +29,7 @@ These match the **What's new** card in the app.
 
 - **Play / Practice** switch at the top. Practice is blue, deals 13 random tiles and shows no tips.
 - **Drag** tiles to arrange them, choose the hand you'd go for, and **tap 3** to pass.
-- **Compare with MJ Finder** shows your hand and passes beside the app's, with a reason for each difference, a score and a streak.
+- **Compare with MJ Finder** shows your hand and passes beside the app's, the chance of making each hand, with a reason for each difference, a score and a streak.
 - Your real rack is kept, and comes back when you tap **Play**.
 
 ### Best hands
