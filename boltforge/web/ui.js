@@ -262,7 +262,8 @@
       } }, `Back to the suggested ${S.material} values`);
       const showMine = () => {
         const mine = savedMaterials()[S.material], std = BF.MATERIALS[S.material];
-        mineNote.textContent = mine ? `Using your own ${S.material} values. Suggested nut clearance: ${std.clearance.toFixed(2)} mm.` : `Using the suggested ${S.material} values. Change them and they are remembered for ${S.material} on this device.`;
+        const usual = mine && inRange(mine.clearance, 1) ? mine.clearance : std.clearance;
+        mineNote.textContent = c.clearance !== usual ? `This part came with its own clearance. Your usual ${S.material} value is ${usual.toFixed(2)} mm.` : mine ? `Using your own ${S.material} values. Suggested nut clearance: ${std.clearance.toFixed(2)} mm.` : `Using the suggested ${S.material} values. Change them and they are remembered for ${S.material} on this device.`;
         mineReset.hidden = !mine;
       };
       showMine();
@@ -372,6 +373,8 @@
     for (const it of items) S.plate.push(it);
     S.mode = 'plate'; viewer.plateMode = undefined; renderControls(); schedule();
   }
+  function partState() { return { cfg: JSON.parse(JSON.stringify(S.cfg)), system: S.system, sizeName: S.sizeName, fine: S.fine, partialThread: S.partialThread, color: S.color, material: S.material }; }
+  function setColor(hex) { if (!/^#[0-9a-f]{6}$/i.test(hex)) return; S.color = hex.toUpperCase(); document.getElementById('colorPick').value = document.getElementById('colorHex').value = S.color; }
   function favList() { try { return JSON.parse(LS.get('bf.favs') || '[]'); } catch (e) { return []; } }
   function favSave(list) { LS.set('bf.favs', JSON.stringify(list)); }
   function favoritesGroup() {
@@ -379,13 +382,13 @@
     return group('Favorites',
       h('div', { class: 'row' }, name, h('button', { type: 'button', onclick: () => {
         const n = name.value.trim() || BF.suggestedFileName(S.cfg); const l = favList().filter(f => f.name !== n);
-        S.loaded = n; S.modified = false; l.push({ name: n, cfg: S.cfg, system: S.system, sizeName: S.sizeName, fine: S.fine, partialThread: S.partialThread }); favSave(l); renderControls();
+        S.loaded = n; S.modified = false; l.push(Object.assign({ name: n }, partState())); favSave(l); renderControls();
       } }, 'Save')),
       list.map((f, i) => h('div', { class: 'item' }, h('b', null, f.name), h('div', { class: 'row' },
         h('button', { type: 'button', onclick: () => {
-          S.cfg = Object.assign(BF.defaultConfig(), JSON.parse(JSON.stringify(f.cfg))); S.system = f.system; S.sizeName = f.sizeName; S.fine = f.fine; S.partialThread = f.partialThread; S.refit = true; S.loaded = f.name; S.modified = false; S.skipDirty = true; renderControls(); schedule();
-        } }, 'Load'), h('button', { type: 'button', onclick: () => { const l = favList(); l.splice(i, 1); favSave(l); renderControls(); } }, 'Delete')))),
-      list.length ? null : note('Save the current part settings here. Favorites stay in this browser.'),
+          S.cfg = Object.assign(BF.defaultConfig(), JSON.parse(JSON.stringify(f.cfg))); S.system = f.system; S.sizeName = f.sizeName; S.fine = f.fine; S.partialThread = f.partialThread; if (BF.MATERIALS[f.material]) S.material = f.material; if (f.color) setColor(f.color); S.refit = true; S.loaded = f.name; S.modified = false; S.skipDirty = true; renderControls(); schedule();
+        } }, 'Load'), h('button', { type: 'button', onclick: () => copyLink(f) }, 'Copy link'), h('button', { type: 'button', onclick: () => { const l = favList(); l.splice(i, 1); favSave(l); renderControls(); } }, 'Delete')))),
+      list.length ? null : note('Save the current part settings here. Favorites stay in this browser; use Copy link to share one.'),
       h('div', { class: 'row' },
         h('button', { type: 'button', onclick: () => { download('BoltForge-favorites.json', JSON.stringify({ format: 'BoltForgeFavorites', favs: favList() }, null, 2), 'application/json'); } }, 'Export favorites'),
         h('span', { class: 'filebtn' }, h('button', { type: 'button' }, 'Import favorites'), h('input', { type: 'file', accept: '.json,application/json', onchange: async e => {
@@ -636,24 +639,26 @@
   const baseSchedule = schedule;
   schedule = function () { baseSchedule(); clearTimeout(hist.timer); hist.timer = setTimeout(pushHist, 500); };
   document.getElementById('undo').onclick = undo; document.getElementById('redo').onclick = redo;
-  function shareLink() {
-    const j = JSON.stringify({ cfg: S.cfg, system: S.system, sizeName: S.sizeName, fine: S.fine, partialThread: S.partialThread, color: S.color, material: S.material });
+  function copyLink(o) { // o: partState(), or a favorite, which also has a name
+    const j = JSON.stringify(o);
     const url = location.href.split('#')[0] + '#s=' + btoa(unescape(encodeURIComponent(j)));
     try { history.replaceState(null, '', url); } catch (e) {}
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(() => toast('Link copied'), () => toast('Link is in the address bar')); else toast('Link is in the address bar');
   }
-  document.getElementById('share').onclick = shareLink;
+  document.getElementById('share').onclick = () => copyLink(partState());
   function loadShared() {
     const m = /[#&]s=([^&]+)/.exec(location.hash); if (!m) return false;
     try {
       const o = JSON.parse(decodeURIComponent(escape(atob(m[1]))));
       S.cfg = Object.assign(BF.defaultConfig(), o.cfg); S.system = o.system || 'Metric'; S.sizeName = o.sizeName || 'M8'; S.fine = !!o.fine; S.partialThread = !!o.partialThread;
-      if (o.color && /^#[0-9a-f]{6}$/i.test(o.color)) { S.color = o.color.toUpperCase(); document.getElementById('colorPick').value = document.getElementById('colorHex').value = S.color; }
+      if (o.color) setColor(o.color);
+      S.loaded = typeof o.name === 'string' && o.name ? o.name.slice(0, 40) : null; S.modified = false;
       if (o.material && BF.MATERIALS[o.material]) S.material = o.material;
       return true;
     } catch (e) { return false; }
   }
   loadShared();
+  window.addEventListener('hashchange', () => { if (loadShared()) { S.mode = 'part'; viewer.plateMode = undefined; S.skipDirty = true; renderControls(); schedule(); } });
   const inchBtn = document.getElementById('units');
   const inchLabel = () => { inchBtn.textContent = S.inches ? 'Units: inches' : 'Units: mm'; };
   S.inches = LS.get('bf.inches') === '1'; inchLabel();
