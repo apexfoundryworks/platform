@@ -108,7 +108,7 @@ public struct PartConfig: Hashable, Sendable, Codable {
     public var leftHand: Bool = false
     public var profile: ThreadProfile = .iso
     /// Radial gap between bolt and nut thread (nut bore is enlarged by this much).
-    public var clearance: Double = 0.55
+    public var clearance: Double = 0.6
 
     // Bolt
     public var head: HeadStyle = .hex

@@ -1,6 +1,6 @@
 # BoltForge versions
 
-Current version: **4.11** (web and Mac) (shown next to the name in the web app, and as the version of BoltForge.app in Finder > Get Info).
+Current version: **4.12** (web and Mac) (shown next to the name in the web app, and as the version of BoltForge.app in Finder > Get Info).
 "Mac" = the Swift app. "Web" = BoltForge.html / index.html. A dash means not in that app.
 
 **Since Dec 16, 2026 the Mac app runs the web version**, so every row below, including the web-only ones, is in the Mac app too. The Mac column shows what the original native app had.
@@ -26,6 +26,7 @@ Current version: **4.11** (web and Mac) (shown next to the name in the web app, 
 | 4.9 | Dec 2026 | Each material remembers its own nut and pin clearance, and its thread profile if you want, with a button to go back to the suggested values. Before, switching material lost your tuned value | - | yes |
 | 4.10 | Dec 2026 | Copy link next to each favorite, so a saved setup can be shared. Favorites also keep the material and color, and opening a shared link shows its name | - | yes |
 | 4.11 | Dec 2026 | Print tips after each download: layer height, orientation, supports and walls for that part or plate. They can be turned off, and are also in the Print tips panel (was Slicer hints) and the 3MF description | - | yes |
+| 4.12 | Dec 2026 | PLA+ and the default nut clearance are now 0.60 mm, the best fit on the printed clearance test. The "nut will be loose" warning now starts above 0.65 mm | yes | yes |
 
 ## Not built
 Click-to-measure, print-in-place, web worker, precise print-time estimate, other languages.
@@ -33,4 +34,4 @@ Click-to-measure, print-in-place, web worker, precise print-time estimate, other
 ## Known status
 - The Mac app (web version in a native window) builds and runs on macOS with `./build_app.sh`.
 - Version 4.5 shapes (eye bolt, T-bolt, standoffs) are checked for closed, valid meshes by tests but not yet printed.
-- Nut clearance 0.45 mm was checked on a real printer (P1S, Sunlu PLA+ 2.0). The current PLA+ default is 0.55 mm. Other materials still use estimated values; print the clearance test to tune them.
+- PLA+ nut clearance 0.60 mm was the best fit on a printed clearance test. Other materials still use estimated values; print the clearance test to tune them.

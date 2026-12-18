@@ -98,7 +98,7 @@ public enum PrintMaterial: String, CaseIterable, Identifiable {
     case plaPlus = "PLA+", pla = "PLA", petg = "PETG", abs = "ABS / ASA", resin = "Resin"
     public var id: String { rawValue }
     public var clearance: Double {
-        switch self { case .plaPlus: return 0.55; case .pla: return 0.25; case .petg: return 0.35; case .abs: return 0.30; case .resin: return 0.15 }
+        switch self { case .plaPlus: return 0.6; case .pla: return 0.25; case .petg: return 0.35; case .abs: return 0.30; case .resin: return 0.15 }
     }
     /// Solid density in g/cm³.
     public var density: Double {
@@ -226,8 +226,8 @@ public enum Fastener {
                 w.append("Clearance below 0.15 mm will likely fuse bolt and nut when printed. Print the fit test strip.")
             } else if c.clearance < 0.25 {
                 w.append("Clearance under 0.25 mm may be snug on FDM printers. Print the fit test strip to find your value.")
-            } else if c.clearance > 0.6 {
-                w.append("Clearance above 0.6 mm will likely make the nut loose.")
+            } else if c.clearance > 0.65 {
+                w.append("Clearance above 0.65 mm will likely make the nut loose.")
             }
             if c.pitch < 1 && c.clearance < 0.25 {
                 w.append("Fine pitch threads need more clearance on FDM printers (try 0.3 mm or more).")
