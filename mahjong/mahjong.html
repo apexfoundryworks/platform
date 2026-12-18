@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-build" content="20261218-1430">
+<meta name="app-build" content="20261218-1500">
 <meta name="theme-color" content="#0f5a3c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -160,7 +160,17 @@ body.big .pass .t b{font-size:clamp(22px,6.4vw,30px)}body.big .pass .t i{font-si
 body.f-no-log #gamelog,body.f-no-log .wonbtn,body.f-no-share #share{display:none!important}
 #more{margin-top:4px}
 .cardpick{display:flex;align-items:center;gap:8px;font-weight:700;margin:0 0 10px}.cardpick select{font:inherit;font-weight:600;min-height:40px;border-radius:10px;border:1px solid var(--line);padding:0 10px;background:var(--card);color:var(--ink)}
-.tog{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;margin:0 0 12px;flex-wrap:wrap}.tog input{width:20px;height:20px;accent-color:#0f5a3c}.tog .meta{font-weight:400;color:var(--mut);font-size:13px}
+/* Hide C / Hide pairs / Match #1: checkboxes drawn as a row of pills. The real checkbox covers the pill, unseen, so taps, keys and VoiceOver work as usual */
+.togs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.tog{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 13px 0 9px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-weight:700;font-size:15px;white-space:nowrap;cursor:pointer;-webkit-user-select:none;user-select:none}
+.tog input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.tog::before{content:"";width:18px;height:18px;flex:none;border:2px solid var(--mut);border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;line-height:1}
+.tog:has(input:checked){background:#0f5a3c;border-color:#0f5a3c;color:#fff}.tog:has(input:checked)::before{content:"✓";background:#fff;border-color:#fff;color:#0f5a3c}
+.tog:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
+/* sized so the row stays on one line even when the Figtree font can't load and a wider one is used */
+@media(max-width:430px){.tog{font-size:14px;gap:5px;padding:0 10px 0 7px}.tog::before{width:17px;height:17px;font-size:12px}}
+@media(max-width:389px){.togs{gap:4px}.tog{font-size:13px;gap:4px;padding:0 8px 0 6px}.tog::before{width:16px;height:16px}}
+@media(max-width:359px){.togs{gap:3px}.tog{font-size:12px;gap:3px;padding:0 6px 0 4px}.tog::before{width:15px;height:15px;font-size:11px}}
 .pass .sub{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}
 .need{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:8px;font-size:14px;color:var(--mut);font-weight:700}
 .need .t{width:clamp(20px,5.6vw,26px);box-shadow:0 2px 0 #cfc3a2}.need .t b{font-size:clamp(12px,3.4vw,15px)}.need .t i{font-size:clamp(6px,1.6vw,7.5px);margin-top:1px}
@@ -180,9 +190,11 @@ body.f-no-log #gamelog,body.f-no-log .wonbtn,body.f-no-share #share{display:none
   <h2>Best hands to go for</h2>
   <label class="cardpick" id="cardpick" hidden>Card <select id="cardsel"></select></label>
   <p class="leg">Faded tiles are ones you still need. A purple J means one of your jokers fills that spot. Hands that need scarce tiles rank lower. Tap Pin to keep your target hand on top.</p>
-  <label class="tog" id="conctog"><input type="checkbox" id="hidec"> Hide concealed (C) hands <span class="meta">for after you've exposed tiles</span></label>
-  <label class="tog" id="pairtog"><input type="checkbox" id="hidep"> Hide all hands that have pairs <span class="meta">jokers can't fill pairs</span></label>
-  <label class="tog" id="matchtog"><input type="checkbox" id="matchtop"> Match my rack to the #1 hand <span class="meta">off: Bams, Craks, Dots, Winds, Other</span></label>
+  <div class="togs" role="group" aria-label="Show hands and rack">
+    <label class="tog" id="conctog"><input type="checkbox" id="hidec" aria-label="Hide concealed (C) hands">Hide C</label>
+    <label class="tog" id="pairtog"><input type="checkbox" id="hidep" aria-label="Hide all hands that have pairs">Hide pairs</label>
+    <label class="tog" id="matchtog"><input type="checkbox" id="matchtop" aria-label="Match my rack to the number 1 hand">Match #1</label>
+  </div>
   <p id="srtop" class="sr-only" aria-live="polite"></p>
   <div id="results"></div>
   <details id="gamelog" class="gamelog"><summary>Game log <span id="logsum" class="meta"></span></summary><div id="logbody"></div></details>
@@ -596,7 +608,7 @@ function sortT(a){a.sort((x,y)=>ORDER.indexOf(x)-ORDER.indexOf(y))}
 function sortHand(){sortT(hand)}
 function counts(arr){const o={};arr.forEach(t=>o[t]=(o[t]||0)+1);return o}
 
-/* "Match my rack to the #1 hand": the rack in that hand's groups, as printed. Jokers sit in the spots they fill, faded tiles (.want) are still needed,
+/* "Match #1": the rack in that hand's groups, as printed. Jokers sit in the spots they fill, faded tiles (.want) are still needed,
    and tiles the hand doesn't use go below. Only the display changes; hand itself stays sorted. Called by renderResults, which knows the #1 hand. */
 const rackTile=i=>tile(hand[i],'',`role="button" tabindex="0" data-i="${i}" aria-label="Remove ${tname(hand[i])} from your rack"`);
 function rackGroups(r){const left=hand.map((t,i)=>[t,i]),take=t=>left.splice(left.findIndex(x=>x[0]===t),1)[0][1];
@@ -755,7 +767,7 @@ function renderResults(){
   const ranked=card.hands.filter(h=>!(hideC&&h.conc)&&!(hideP&&hasPair(h))).map(h=>({h,...pick(h,have)}))
     .sort((a,b)=>(+(handKey(b.h)===pin))-(+(handKey(a.h)===pin))||(+a.s.dead)-(+b.s.dead)||a.s.eff-b.s.eff||a.s.miss-b.s.miss||b.h.pts-a.h.pts);
   lastRanked=ranked;if(ranked.length)drawRack(ranked[0]);
-  if(!ranked.length){el.innerHTML=`<p class="none">Every hand on the card is hidden. Untick ${[hideC&&'"Hide concealed (C) hands"',hideP&&'"Hide all hands that have pairs"'].filter(Boolean).join(' or ')} to see them.</p>`;return}
+  if(!ranked.length){el.innerHTML=`<p class="none">Every hand on the card is hidden. Turn off ${[hideC&&'<b>Hide C</b>',hideP&&'<b>Hide pairs</b>'].filter(Boolean).join(' or ')} to see them.</p>`;return}
   const live=ranked.filter(r=>!r.s.dead||handKey(r.h)===pin),top=live.slice(0,3);
   const passT=hand.filter(t=>t!=='J'&&top.length&&top.every(r=>r.s.unused.includes(t)));
   const passUnique=[];const pc=counts(passT);const tc=top.map(r=>counts(r.s.unused));
@@ -848,9 +860,9 @@ function drawLog(){const l=getLog(),pts=l.reduce((a,x)=>a+(x.pts||0),0);$('logsu
 /* ---------- What's new: shown once after an update (not on a first visit) ---------- */
 const NEWS={id:'2026-12-18-2.10',date:'December 18, 2026',intro:'New in this update, then everything MJ Finder can do:',groups:[
   ['New',[
-    ['pairs','<b>Hide all hands that have pairs</b>, under Hide concealed (C) hands.'],
+    ['pairs','<b>Hide pairs</b> button above the results: hides all hands that have pairs.'],
     ['','<b>Confirm before passing</b>: tap the suggested tiles, then Confirm. The suggestions stay put until you do.'],
-    ['match','<b>Match my rack to the #1 hand</b>: your rack is laid out in your best hand\'s groups. Faded tiles are the ones you still need.']]],
+    ['match','<b>Match #1</b> button: your rack is laid out in your best hand\'s groups. Faded tiles are the ones you still need.']]],
   ['Entering tiles',[
     ['','<b>Tap tiles</b> to add them to your rack; tap a rack tile to take it back. <b>Undo</b> and <b>Clear</b> are under the rack.'],
     ['dead','<b>Dead tiles</b> switch: mark tiles other players discard or expose.'],
@@ -864,7 +876,7 @@ const NEWS={id:'2026-12-18-2.10',date:'December 18, 2026',intro:'New in this upd
     ['dead','<b>Dead</b>: a hand that can no longer be made moves to the bottom.'],
     ['need','<b>Still need</b> lists the exact tiles each hand is missing.'],
     ['pin','<b>Pin</b> keeps your target hand at the top.'],
-    ['conc','<b>Hide concealed (C) hands</b> after you\'ve exposed tiles.'],
+    ['conc','<b>Hide C</b> button: hides concealed (C) hands, for after you\'ve exposed tiles.'],
     ['','<b>View</b> shows the whole card with your top 3 hands highlighted, opened at your #1 pick.'],
     ['','<b>Card</b> menu to switch cards when there is more than one (for example 2026 and 2027).']]],
   ['Helpers',[
@@ -1001,8 +1013,8 @@ addEventListener('hashchange',openShared);
 $('deal').onclick=()=>{snap();const w=WALL.slice();for(let i=w.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[w[i],w[j]]=[w[j],w[i]]}
   hand=w.slice(0,14);dead=[];jx=[];setDisc('');store.set('mj.pin','');setMode('rack');$('phint').textContent='Practice hand dealt (14 tiles, as East). Pass 3 using Best 3 to pass, or tap Deal again for a new one.'};
 /* ---------- settings: which features are on ---------- */
-const FEATS=[['Display',[['big','Bigger tiles and text','5 tiles per row in the picker, larger results'],['conc','Hide concealed (C) hands option','A checkbox above the results, for after you\'ve exposed tiles'],['pairs','Hide hands that have pairs option','A checkbox above the results. Jokers can\'t fill pairs'],
-    ['match','Match my rack to the #1 hand option','A checkbox above the results that lays out your rack in your #1 hand\'s groups, with faded tiles for what you still need']]],
+const FEATS=[['Display',[['big','Bigger tiles and text','5 tiles per row in the picker, larger results'],['conc','Hide C button','Above the results. Hides concealed (C) hands, for after you\'ve exposed tiles'],['pairs','Hide pairs button','Above the results. Hides all hands that have pairs, since jokers can\'t fill pairs'],
+    ['match','Match #1 button','Above the results. Lays out your rack in your #1 hand\'s groups, with faded tiles for what you still need']]],
   ['Charleston',[['pass3','Best 3 to pass','Suggests the 3 tiles your top hands need least'],['safe','Safe to pass or discard','Tiles none of your top 3 hands use']]],
   ['During play',[['need','Still need','Lists the exact tiles each hand is missing'],['chance','Rank by real chances','Hands needing tiles that are nearly gone rank lower'],['pin','Pin a target hand','Keeps your chosen hand at the top'],
     ['dead','Dead tiles','Mark discards and exposures; hands that can\'t be made are marked Dead'],['call','Call helper','Says whether to call the last discard (needs Dead tiles)'],['jx','Their jokers and joker swap','Tells you when you can swap a tile for a joker on another rack']]],
@@ -1453,7 +1465,7 @@ renderRack();
 </script>
 <div id="updbar" class="updbar" role="status" hidden><span>A new version is ready.</span><button type="button" id="updbtn">Update</button></div>
 <script>{/* App version: bump with each release and add a line to VERSIONS.md. */
-const APP_VERSION='2.11';const bs=(document.querySelector('meta[name=app-build]')||{}).content||'';
+const APP_VERSION='2.12';const bs=(document.querySelector('meta[name=app-build]')||{}).content||'';
 window.setVer=()=>{const v=document.getElementById('setver');if(!v)return;const y=window.mjCardYear||'';v.textContent='Mahjong Hand Finder v'+APP_VERSION+(y?' · '+y+' card':'')+(bs?' · build '+bs:'')};setVer();window.APP_VERSION=APP_VERSION}</script>
 <script>{/* Update check: Home Screen apps keep the old page; this fetches the page fresh and reloads when the build stamp changes. */
 const cur=(document.querySelector('meta[name=app-build]')||{}).content||'';let busy=false,nb='';
