@@ -219,15 +219,26 @@ await test('hide hands that have pairs', async () => {
   await page.uncheck('#hidep');
 });
 
-await test('Tiles in card order: Flowers first, kept after a reload and by Simple/Everything', async () => {
-  const labs = () => page.$$eval('#picker .lab', l => l.map(x => x.textContent).join());
-  ok((await labs()).startsWith('Bams,Craks,Dots'), 'standard order changed: ' + await labs());
-  const flip = async () => { await page.click('#setbtn'); await page.click('.stab:has-text("Display")'); await page.click('.sw:has(input[data-f="order"])'); await page.click('#pall'); await page.click('#setclose'); };
-  await flip(); await page.reload(); await page.waitForTimeout(800);
-  ok((await labs()) === 'Flowers,Craks,Bams,Dots,Winds,Dragons and Jokers', await labs());
-  ok((await page.$$eval('#picker .t', l => l.length)) === 36, 'a tile is missing');
-  await page.screenshot({ path: path.join(out, `order-${browserName}.png`) });
-  await flip();
+await test('Match my rack to the #1 hand: hand order, spare tiles last, the right tile comes off, kept after a reload', async () => {
+  const rack = () => page.$$eval('#rack .t', l => l.map(x => x.querySelector('b').textContent + x.querySelector('i').textContent[0]).join(' '));
+  await page.click('#newgame');
+  await add(page, ['F', 'F', '2B', '2B', '2B', '4B', '4B', '4B', '4B', '6B', '6B', 'N', 'J', 'J']);
+  const std = await rack();
+  await page.check('#matchtop');
+  // what the #1 hand shows as filled, in its own order, then whatever it doesn't use
+  const want = await page.$eval('#results .hand .pat', p => [...p.querySelectorAll('.t:not(.no)')].map(x => x.classList.contains('jk') ? 'JJ' : x.querySelector('b').textContent + x.querySelector('i').textContent[0]).join(' '));
+  const got = await rack();
+  ok(got !== std && got.startsWith(want), `rack ${got} / hand ${want}`);
+  ok(got.split(' ').sort().join() === std.split(' ').sort().join(), 'tiles lost or added');
+  ok(got.endsWith('NN'), 'the spare North is not last: ' + got);
+  await page.screenshot({ path: path.join(out, `match-${browserName}.png`) });
+  await page.click('#rack .t >> nth=13');
+  ok(!(await rack()).includes('NN'), 'tapping the last tile took off a different one');
+  await page.click('#undo');
+  await page.reload(); await page.waitForTimeout(800);
+  ok((await rack()) === got, 'not kept after a reload: ' + await rack());
+  await page.uncheck('#matchtop');
+  ok((await rack()) === std, 'unchecking did not bring back the usual order');
 });
 
 await test('practice deal gives 14 tiles and New game clears them (Undo restores)', async () => {

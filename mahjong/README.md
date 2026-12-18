@@ -34,6 +34,7 @@ These match the **What's new** card in the app.
 - **Pin** keeps your target hand at the top.
 - **Hide concealed (C) hands** after you've exposed tiles.
 - **Hide all hands that have pairs**, for when you want hands jokers can help with.
+- **Match my rack to the #1 hand**: your rack lines up in the order of your best hand.
 - **View** shows the whole card with your top 3 hands highlighted, opened at your #1 pick.
 - **Card** menu to switch cards when there is more than one (for example 2026 and 2027).
 
@@ -48,7 +49,6 @@ These match the **What's new** card in the app.
 ### Settings and more
 
 - **Settings** (the gear): *Simple*, *Everything*, or features one by one. **Bigger tiles** are there too.
-- **Tiles in card order**: Flowers, Craks, Bams, Dots, Winds, Dragons, Jokers.
 - **Ask for the password** can be turned off to stay signed in on your phone.
 - Scrolled down? **Pull the bar under the rack** to see the title and gear.
 - **Works without internet** once opened, and **updates itself** when a new version or card is published.

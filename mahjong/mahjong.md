@@ -42,7 +42,7 @@ Tap the **gear** in the header to choose which features you want. Settings are s
 
 | Group | Setting |
 |---|---|
-| Display | Bigger tiles and text (5 tiles per row in the picker), Hide concealed (C) hands option, Hide hands that have pairs option, Tiles in card order |
+| Display | Bigger tiles and text (5 tiles per row in the picker), Hide concealed (C) hands option, Hide hands that have pairs option, Match my rack to the #1 hand option |
 | Charleston | Best 3 to pass, Safe to pass or discard |
 | During play | Still need, Rank by real chances, Pin a target hand, Dead tiles, Call helper, Their jokers and joker swap |
 | Extras | Share hand, Game log, Deal a practice hand, Mahjong Guru sound, Ask for the password |
@@ -53,9 +53,8 @@ The **Call helper** needs **Dead tiles**: turning the call helper on also turns 
 
 **Simple and Everything stay in step with new features:** if a setup was chosen with Simple or Everything, features added in later updates follow that choice (off for Simple, on for Everything).
 
-**Personal settings:** **Bigger tiles**, **Tiles in card order** and **Ask for the password** stay as you set them when you tap Simple or Everything, and they aren't part of the card's starting settings.
+**Personal settings:** **Bigger tiles** and **Ask for the password** stay as you set them when you tap Simple or Everything, and they aren't part of the card's starting settings.
 
-- **Tiles in card order** (off at first) lists tiles as Flowers, Craks, Bams, Dots, Winds, Dragons, Jokers, in the picker and on your rack.
 - **Ask for the password** (on at first): turn it off to stay signed in on this phone. The app may ask one more time, and it asks again if the card password changes. The card file itself stays locked, and the admin password is separate.
 
 **Starting settings:** the card can include starting settings chosen by the admin. A player who hasn't changed anything follows them, and changing a personal setting alone doesn't count as a change. Once a player changes a setting, their own choices stay; **Use the card's starting settings** goes back. Without starting settings in the card, everything is on.
@@ -69,6 +68,7 @@ The **Call helper** needs **Dead tiles**: turning the call helper on also turns 
 - **Pin** – keeps your target hand at the top. **Unpin** lets the list re-rank. The pass suggestions favor the pinned hand.
 - **Hide concealed (C) hands** – for after you've exposed tiles.
 - **Hide all hands that have pairs** – hides every hand with exactly two of a tile together as printed, such as FF, 11 or DD. 2026 doesn't count as a pair.
+- **Match my rack to the #1 hand** – lines up your rack in the order the top hand is printed, with jokers in the spots they fill and the tiles it doesn't use at the end. It follows along when the top hand changes, or stays on your pinned hand. Unchecked, the rack goes Bams, Craks, Dots, Winds, Other.
 - **Card** menu – shown when there is more than one card (for example 2026 and 2027). Pick the one you're playing.
 - **View** – shows the whole card with your top 3 hands highlighted (gold 1, silver 2, bronze 3). Swipe or tap Next for other pages; tap a hand for its description; **Show all rows** removes the blur.
 

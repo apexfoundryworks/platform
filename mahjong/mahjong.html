@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-build" content="20261218-1130">
+<meta name="app-build" content="20261218-1230">
 <meta name="theme-color" content="#0f5a3c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -177,6 +177,7 @@ body.f-no-log #gamelog,body.f-no-log .wonbtn,body.f-no-share #share{display:none
   <p class="leg">Faded tiles are ones you still need. A purple J means one of your jokers fills that spot. Hands that need scarce tiles rank lower. Tap Pin to keep your target hand on top.</p>
   <label class="tog" id="conctog"><input type="checkbox" id="hidec"> Hide concealed (C) hands <span class="meta">for after you've exposed tiles</span></label>
   <label class="tog" id="pairtog"><input type="checkbox" id="hidep"> Hide all hands that have pairs <span class="meta">jokers can't fill pairs</span></label>
+  <label class="tog" id="matchtog"><input type="checkbox" id="matchtop"> Match my rack to the #1 hand <span class="meta">off: Bams, Craks, Dots, Winds, Other</span></label>
   <p id="srtop" class="sr-only" aria-live="polite"></p>
   <div id="results"></div>
   <details id="gamelog" class="gamelog"><summary>Game log <span id="logsum" class="meta"></span></summary><div id="logbody"></div></details>
@@ -459,7 +460,7 @@ body:not(.admin) .admin-only{display:none!important}
 .sw input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:left .15s}
 .sw input:checked{background:#0f5a3c}.sw input:checked::after{left:23px}.sw input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .setadmin{margin-top:16px;padding-top:6px;border-top:2px solid var(--line)}.setadmin h3{margin:10px 0 0;font-size:17px}
-body.f-no-dead #mdead,body.f-no-dead #deadbox,body.f-no-jx #mjx,body.f-no-jx #jxbox,body.f-no-deal #deal,body.f-no-conc #conctog,body.f-no-pairs #pairtog,body.f-no-pin .pinb,body.f-no-pin .pinlab{display:none!important}
+body.f-no-dead #mdead,body.f-no-dead #deadbox,body.f-no-jx #mjx,body.f-no-jx #jxbox,body.f-no-deal #deal,body.f-no-conc #conctog,body.f-no-pairs #pairtog,body.f-no-match #matchtog,body.f-no-pin .pinb,body.f-no-pin .pinlab{display:none!important}
 body.f-no-dead.f-no-jx .mode{display:none!important}
 .guru{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .guru.talk{animation:gurubob .5s ease-in-out 5}@keyframes gurubob{50%{transform:scale(1.08) rotate(-3deg)}}
@@ -546,10 +547,8 @@ body.f-no-dead.f-no-jx .mode{display:none!important}
 <script>
 {
 const SUITS=['B','C','D'],SN={B:'Bam',C:'Crak',D:'Dot'},DRAG={B:'G',C:'R',D:'0'};
-const ROWS_STD=[['Bams',[1,2,3,4,5,6,7,8,9].map(n=>n+'B')],['Craks',[1,2,3,4,5,6,7,8,9].map(n=>n+'C')],['Dots',[1,2,3,4,5,6,7,8,9].map(n=>n+'D')],['Winds',['N','E','W','S']],['Other',['R','G','0','F','J']]];
-// "Tiles in card order" setting: Flowers first, then Craks, Bams, Dots, Winds, Dragons, with Jokers last
-const ROWS_CARD=[['Flowers',['F']],ROWS_STD[1],ROWS_STD[0],ROWS_STD[2],ROWS_STD[3],['Dragons and Jokers',['R','G','0','J']]];
-const STD_ORDER=ROWS_STD.flatMap(r=>r[1]);let ROWS=ROWS_STD,ORDER=STD_ORDER;
+const ROWS=[['Bams',[1,2,3,4,5,6,7,8,9].map(n=>n+'B')],['Craks',[1,2,3,4,5,6,7,8,9].map(n=>n+'C')],['Dots',[1,2,3,4,5,6,7,8,9].map(n=>n+'D')],['Winds',['N','E','W','S']],['Other',['R','G','0','F','J']]];
+const ORDER=ROWS.flatMap(r=>r[1]);
 const HON={N:['N','North'],E:['E','East'],W:['W','West'],S:['S','South'],R:['中','Red'],G:['發','Green'],'0':['0','Soap'],F:['F','Flower'],J:['J','Joker']};
 const maxOf=t=>t==='F'||t==='J'?8:4;
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -587,9 +586,14 @@ function sortT(a){a.sort((x,y)=>ORDER.indexOf(x)-ORDER.indexOf(y))}
 function sortHand(){sortT(hand)}
 function counts(arr){const o={};arr.forEach(t=>o[t]=(o[t]||0)+1);return o}
 
+/* "Match my rack to the #1 hand": the tiles that hand uses, in the order it is printed (jokers in the spots they fill), then the tiles it doesn't use.
+   Only the order shown changes; hand itself stays sorted. Called by renderResults, which knows the #1 hand. */
+function matchOrder(r){const left=hand.map((t,i)=>[t,i]),take=t=>left.splice(left.findIndex(x=>x[0]===t),1)[0][1],idx=[];
+  r.g.forEach((gr,gi)=>gr.tiles.forEach((t,ti)=>{const m=r.s.marks[gi][ti];if(m!=='no')idx.push(take(m==='jk'?'J':t))}));return idx.concat(left.map(x=>x[1]))}
+function drawRack(r){const idx=r&&F.match&&$('matchtop').checked?matchOrder(r):hand.map((t,i)=>i);
+  $('rack').innerHTML=hand.length?idx.map(i=>tile(hand[i],'',`role="button" tabindex="0" data-i="${i}" aria-label="Remove ${tname(hand[i])} from your rack"`)).join(''):'<span class="empty">Your tiles will show here</span>'}
 function renderRack(){
   sortHand();
-  $('rack').innerHTML=hand.length?hand.map((t,i)=>tile(t,'',`role="button" tabindex="0" data-i="${i}" aria-label="Remove ${tname(t)} from your rack"`)).join(''):'<span class="empty">Your tiles will show here</span>';
   $('count').textContent=hand.length+' / 14';$('count').setAttribute('aria-label',hand.length+' of 14 tiles');
   const c=counts(hand),dc=counts(dead);
   const xc=counts(jx),deadMode=mode==='dead';$('picker').classList.toggle('dead',deadMode);
@@ -723,6 +727,7 @@ const handKey=h=>h.sec+'|'+h.pat;
 const once=(b,c)=>b.split(c).length===2;
 const hasPair=h=>h.alts.some(a=>a.groups.some(g=>g.body.match(/(.)\1*/g).some(x=>x.length===2)||[['p',h.pset],['q',h.qset]].some(([v,set])=>once(g.body,v)&&(set||[]).some(n=>once(g.body,String(n))))));
 function renderResults(){
+  drawRack();
   const el=$('results');
   if(!hand.length){el.innerHTML='<p class="none">Add your tiles above to see which hands you\'re closest to.</p>';return}
   if(!card.hands.length){el.innerHTML='<p class="none">Add some hands to your card below.</p>';return}
@@ -737,7 +742,7 @@ function renderResults(){
     return{s:best,g:bg}};
   const ranked=card.hands.filter(h=>!(hideC&&h.conc)&&!(hideP&&hasPair(h))).map(h=>({h,...pick(h,have)}))
     .sort((a,b)=>(+(handKey(b.h)===pin))-(+(handKey(a.h)===pin))||(+a.s.dead)-(+b.s.dead)||a.s.eff-b.s.eff||a.s.miss-b.s.miss||b.h.pts-a.h.pts);
-  lastRanked=ranked;
+  lastRanked=ranked;if(ranked.length)drawRack(ranked[0]);
   if(!ranked.length){el.innerHTML=`<p class="none">Every hand on the card is hidden. Untick ${[hideC&&'"Hide concealed (C) hands"',hideP&&'"Hide all hands that have pairs"'].filter(Boolean).join(' or ')} to see them.</p>`;return}
   const live=ranked.filter(r=>!r.s.dead||handKey(r.h)===pin),top=live.slice(0,3);
   const passT=hand.filter(t=>t!=='J'&&top.length&&top.every(r=>r.s.unused.includes(t)));
@@ -811,7 +816,7 @@ function charleston(top,have){const W=[5,4,3,2,1],w=top.map((r,i)=>W[i]*3/(1+r.s
     for(const t of Object.keys(cur)){if(t==='J'||!(cur[t]>0))continue;const nx={...cur,[t]:cur[t]-1};const m=top.map(r=>minMiss(r.h,nx));
       // tie-break: keep tiles that sit in a pair or single (a joker can never replace them)
       const cost=m.reduce((a,v,i)=>a+w[i]*(v-base[i])+(cur[t]-(nu[i][t]||0)<1?w[i]*.01:0),0);
-      if(!best||cost<best.cost-1e-9||(Math.abs(cost-best.cost)<1e-9&&STD_ORDER.indexOf(t)>STD_ORDER.indexOf(best.t)))best={t,cost,nx,m}}
+      if(!best||cost<best.cost-1e-9||(Math.abs(cost-best.cost)<1e-9&&ORDER.indexOf(t)>ORDER.indexOf(best.t)))best={t,cost,nx,m}}
     if(!best)break;picks.push(best.t);cur=best.nx;base=best.m}
   return picks}
 /* ---------- game log (saved on this phone) ---------- */
@@ -833,7 +838,7 @@ const NEWS={id:'2026-12-18-2.9',date:'December 18, 2026',intro:'New in this upda
   ['New',[
     ['pairs','<b>Hide all hands that have pairs</b>, under Hide concealed (C) hands.'],
     ['','<b>Confirm before passing</b>: tap the suggested tiles, then Confirm. The suggestions stay put until you do.'],
-    ['order','<b>Tiles in card order</b>: Flowers, Craks, Bams, Dots, Winds, Dragons, Jokers.'],
+    ['match','<b>Match my rack to the #1 hand</b>: your rack lines up in the order of your best hand, with the tiles it doesn\'t use at the end.'],
     ['','<b>Ask for the password</b> can be turned off in Settings (Extras tab) to stay signed in on your phone.']]],
   ['Entering tiles',[
     ['','<b>Tap tiles</b> to add them to your rack; tap a rack tile to take it back. <b>Undo</b> and <b>Clear</b> are under the rack.'],
@@ -986,18 +991,18 @@ $('deal').onclick=()=>{snap();const w=WALL.slice();for(let i=w.length-1;i>0;i--)
   hand=w.slice(0,14);dead=[];jx=[];setDisc('');store.set('mj.pin','');setMode('rack');$('phint').textContent='Practice hand dealt (14 tiles, as East). Pass 3 using Best 3 to pass, or tap Deal again for a new one.'};
 /* ---------- settings: which features are on ---------- */
 const FEATS=[['Display',[['big','Bigger tiles and text','5 tiles per row in the picker, larger results'],['conc','Hide concealed (C) hands option','A checkbox above the results, for after you\'ve exposed tiles'],['pairs','Hide hands that have pairs option','A checkbox above the results. Jokers can\'t fill pairs'],
-    ['order','Tiles in card order','Flowers, Craks, Bams, Dots, Winds, Dragons, Jokers']]],
+    ['match','Match my rack to the #1 hand option','A checkbox above the results that puts your rack in the order of your #1 hand']]],
   ['Charleston',[['pass3','Best 3 to pass','Suggests the 3 tiles your top hands need least'],['safe','Safe to pass or discard','Tiles none of your top 3 hands use']]],
   ['During play',[['need','Still need','Lists the exact tiles each hand is missing'],['chance','Rank by real chances','Hands needing tiles that are nearly gone rank lower'],['pin','Pin a target hand','Keeps your chosen hand at the top'],
     ['dead','Dead tiles','Mark discards and exposures; hands that can\'t be made are marked Dead'],['call','Call helper','Says whether to call the last discard (needs Dead tiles)'],['jx','Their jokers and joker swap','Tells you when you can swap a tile for a joker on another rack']]],
   ['Extras',[['share','Share hand','A button that sends a link to your rack'],['log','Game log','Save your wins and see the hands you make most'],['deal','Deal a practice hand','A button that deals 14 random tiles'],['guru','Mahjong Guru sound','Double-tap the Guru on the lock screen'],
     ['login','Ask for the password','Turn off to stay signed in on this phone. It may ask one more time, and again if the password changes']]]];
 /* personal settings: kept on this phone only, never part of Simple, Everything or the card's starting settings. [storage key, value when on, value when off, on by default] */
-const LOCAL={big:['mj.big','1','0',false],order:['mj.order','1','0',false],login:['mj.login','1','0',true]};
+const LOCAL={big:['mj.big','1','0',false],login:['mj.login','1','0',true]};
 const getLocal=k=>{const[key,on,,def]=LOCAL[k],v=store.get(key);return v===null?def:v===on};
 const locals=o=>Object.fromEntries(Object.keys(LOCAL).map(k=>[k,o[k]]));
 const FKEYS=FEATS.flatMap(g=>g[1].map(f=>f[0])),ALL=Object.fromEntries(FKEYS.map(k=>[k,LOCAL[k]?LOCAL[k][3]:true]));
-const SIMPLE=Object.fromEntries(FKEYS.map(k=>[k,['need','conc','pairs','guru'].includes(k)]));
+const SIMPLE=Object.fromEntries(FKEYS.map(k=>[k,['need','conc','pairs','match','guru'].includes(k)]));
 const NEEDS={call:'dead'};
 let defSet=null;try{defSet=JSON.parse(store.get('mj.defset')||'null')}catch(e){}
 function ownSet(){try{return JSON.parse(store.get('mj.settings')||'null')}catch(e){return null}}
@@ -1005,8 +1010,8 @@ const presetOf=o=>o&&o.preset==='simple'?SIMPLE:ALL;
 const baseSet=()=>Object.fromEntries(FKEYS.map(k=>[k,defSet&&k in defSet?!!defSet[k]:presetOf(defSet)[k]]));
 function curSet(){const o=ownSet()||{},b=o.preset?presetOf(o):baseSet();const c=Object.fromEntries(FKEYS.map(k=>[k,k in o?!!o[k]:b[k]]));Object.keys(LOCAL).forEach(k=>c[k]=getLocal(k));return c}
 let F=curSet();
-function applyF(){F=curSet();ROWS=F.order?ROWS_CARD:ROWS_STD;ORDER=ROWS.flatMap(r=>r[1]);FKEYS.forEach(k=>document.body.classList.toggle('f-no-'+k,!F[k]));document.body.classList.toggle('big',F.big);tileMeasured=false;
-  if(!F.conc)$('hidec').checked=false;if(!F.pairs)$('hidep').checked=false;
+function applyF(){F=curSet();FKEYS.forEach(k=>document.body.classList.toggle('f-no-'+k,!F[k]));document.body.classList.toggle('big',F.big);tileMeasured=false;
+  if(!F.conc)$('hidec').checked=false;if(!F.pairs)$('hidep').checked=false;if(!F.match)$('matchtop').checked=false;
   if((mode==='dead'&&!F.dead)||(mode==='jx'&&!F.jx))setMode('rack');else renderRack()}
 function setF(next,changed){Object.entries(NEEDS).forEach(([k,need])=>{if(next[k]&&!next[need]){if(changed===need)next[k]=false;else next[need]=true}});
   Object.entries(LOCAL).forEach(([k,[key,on,off]])=>store.set(key,next[k]?on:off));if(changed==='login')loginChanged(next.login);const b=baseSet(),mine={};FKEYS.forEach(k=>{if(!LOCAL[k])mine[k]=!!next[k]});
@@ -1045,6 +1050,7 @@ document.addEventListener('keydown',e=>{if($('setdlg').hidden)return;if(e.key===
 applyF();drawLog();openShared();showNews();
 $('setnews').onclick=()=>{closeSet();showNews(true);setTimeout(()=>{const y=$('news').getBoundingClientRect().top+scrollY-document.querySelector('.dock').offsetHeight-8;scrollTo({top:Math.max(0,y)});$('newsok').focus({preventScroll:true})},50)};
 $('hidec').checked=store.get('mj.hidec')==='1';$('hidec').onchange=()=>{store.set('mj.hidec',$('hidec').checked?'1':'0');renderResults()};
+$('matchtop').checked=store.get('mj.match')==='1';$('matchtop').onchange=()=>{store.set('mj.match',$('matchtop').checked?'1':'0');renderResults()};
 $('hidep').checked=store.get('mj.hidep')==='1';$('hidep').onchange=()=>{store.set('mj.hidep',$('hidep').checked?'1':'0');renderResults()};
 
 
