@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-build" content="20261218-2100">
+<meta name="app-build" content="20261218-2200">
 <meta name="theme-color" content="#0f5a3c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -158,6 +158,7 @@ body.practice header p{color:#cfdcf3}body.practice .dock button:not(.grip),body.
 .cl .end{flex:1 1 90px;display:flex;align-items:baseline;gap:4px}.cl .dots{flex:1 1 20px;align-self:flex-end;height:.9em;background:radial-gradient(circle,var(--cn) 1.2px,transparent 1.6px) 0 100%/7px 6px repeat-x;margin-bottom:.2em}
 .cl .vx{white-space:nowrap}.cl .xx{color:var(--cr)}.cl .cc{color:var(--cb)}.cl .pp{color:var(--cn)}
 :root{--cg:light-dark(#178a3a,#4cc46e);--cr:light-dark(#c8261a,#ff6b5e);--cn:light-dark(#16213f,#d6def2);--cb:light-dark(#1d4fb8,#82a6ff)}.crow em{font-size:13px;color:var(--mut)}
+.prob{display:inline-flex;align-items:center;gap:5px;font-size:14px;color:var(--mut);white-space:nowrap;min-width:46px}.prob i{width:10px;height:10px;border-radius:50%;background:#9aa39d;flex:none}.prob b{font-weight:700}.prob.hi i{background:#1f9d55}.prob.mid i{background:#e3a008}.prob.lo i{background:#d13b22}body.big .prob{font-size:17px}
 .hand .away.win{color:#fff;background:var(--acc)}
 .pat{display:flex;flex-wrap:wrap;gap:8px 9px;margin-top:10px}
 .grp{display:flex;gap:2px}
@@ -216,7 +217,7 @@ body.f-no-log #gamelog,body.f-no-log .wonbtn,body.f-no-share #share{display:none
 <section class="wrap res">
   <h2>Best hands to go for</h2>
   <label class="cardpick" id="cardpick" hidden>Card <select id="cardsel"></select></label>
-  <p class="leg">Faded tiles are ones you still need. A purple J means one of your jokers fills that spot. Hands that need scarce tiles rank lower. Tap Pin to keep your target hand on top.</p>
+  <p class="leg">Faded tiles are ones you still need. A purple J means one of your jokers fills that spot. Hands that need scarce tiles rank lower. Tap Pin to keep your target hand on top. <span id="pbhint">The percent estimates your chance of finishing that hand.</span></p>
   <div class="togs" role="group" aria-label="Show hands and rack">
     <label class="tog" id="conctog"><input type="checkbox" id="hidec" aria-label="Hide concealed (C) hands">Hide C</label>
     <label class="tog" id="pairtog"><input type="checkbox" id="hidep" aria-label="Hide all hands that have pairs">Hide pairs</label>
@@ -504,7 +505,7 @@ body:not(.admin) .admin-only{display:none!important}
 .sw input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:left .15s}
 .sw input:checked{background:#0f5a3c}.sw input:checked::after{left:23px}.sw input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .setadmin{margin-top:16px;padding-top:6px;border-top:2px solid var(--line)}body.admin #admsignrow{display:none}.setsheet h3{margin:10px 0 0;font-size:17px}
-body.f-no-dead #mdead,body.f-no-dead #deadbox,body.f-no-jx #mjx,body.f-no-jx #jxbox,body.f-no-deal #deal,body.f-no-conc #conctog,body.f-no-pairs #pairtog,body.f-no-match #matchtog,body.f-no-pin .pinb,body.f-no-pin .pinlab{display:none!important}
+body.f-no-dead #mdead,body.f-no-dead #deadbox,body.f-no-jx #mjx,body.f-no-jx #jxbox,body.f-no-deal #deal,body.f-no-conc #conctog,body.f-no-pairs #pairtog,body.f-no-match #matchtog,body.f-no-prob #pbhint,body.f-no-pin .pinb,body.f-no-pin .pinlab{display:none!important}
 body.f-no-dead.f-no-jx .mode{display:none!important}
 .guru{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .guru.talk{animation:gurubob .5s ease-in-out 5}@keyframes gurubob{50%{transform:scale(1.08) rotate(-3deg)}}
@@ -836,7 +837,7 @@ function renderResults(){
     const fewL=[...fewM].filter(([t])=>!short.has(t));
     return`<div class="need">Still need: ${ts.map(t=>tile(t,short.has(t)?'gone':fewM.has(t)?'few':'')+(nd[t]>1?`<span class="x">×${nd[t]}</span>`:'')).join('')}${short.size?`<span class="note">Not enough left for a pair or single, which jokers can't fill: ${[...short].map(t=>`${tname(t)} (need ${(()=>{let n=0;g.forEach((gr,gi)=>gr.tiles.forEach((x,ti)=>{if(x===t&&!gr.jok&&s.marks[gi][ti]==='no')n++}));return n})()}, ${left(t)} left)`).join(', ')}</span>`:''}${fewL.length?`<span class="note fewn">${fewL.map(([t,L])=>`${tname(t)}: ${L?'only 1':'none'} left`).join(', ')}${fewL.some(([,L])=>!L)?' (a joker must fill it)':''}</span>`:''}</div>`};
   const cardHTML=r=>{const {h,s,g}=r,pinned=handKey(h)===pin;const away=s.dead?'Dead':s.miss===0?'Mahjong!':s.miss+' away';
-    return `<div class="hand ${s.dead?'isdead':''} ${pinned?'pinned':''}"><div class="top"><span class="nm"></span><span class="away ${s.dead?'dead':s.miss===0?'win':''}">${away}</span><button class="pinb" data-i="${ranked.indexOf(r)}" aria-pressed="${pinned}" aria-label="${pinned?'Unpin this hand':'Pin this hand to the top'}">${pinned?'Unpin':'Pin'}</button><button class="view" data-i="${ranked.indexOf(r)}">View</button></div>
+    return `<div class="hand ${s.dead?'isdead':''} ${pinned?'pinned':''}"><div class="top"><span class="nm"></span><span class="away ${s.dead?'dead':s.miss===0?'win':''}">${away}</span>${probHTML(r)}<button class="pinb" data-i="${ranked.indexOf(r)}" aria-pressed="${pinned}" aria-label="${pinned?'Unpin this hand':'Pin this hand to the top'}">${pinned?'Unpin':'Pin'}</button><button class="view" data-i="${ranked.indexOf(r)}">View</button></div>
     ${pinned?'<div class="pinlab">Pinned: your target hand</div>':''}${cardLine(h)}
     ${patHTML(r)}<p class="sr-only">You have ${14-s.miss} of the 14 tiles${s.ju?`, with ${s.ju} joker${s.ju>1?'s':''}`:''}.</p>${needHTML(r)}${s.miss===0&&!s.dead&&hand.length===14?`<button type="button" class="wonbtn" data-i="${ranked.indexOf(r)}">I won with this hand</button>`:''}</div>`};
   const show=n=>{el.innerHTML=callHTML+swapHTML+passHTML+ranked.slice(0,n).map(cardHTML).join('')+(ranked.length>n?`<button id="more">Show all ${ranked.length} hands</button>`:'');
@@ -857,10 +858,73 @@ function renderResults(){
         tookMsg=`Took off ${out.map(tname).join(', ')}. Undo puts ${out.length>1?'them':'it'} back.`;renderRack()};
       paint()}
     el.querySelectorAll('.wonbtn').forEach(b=>b.onclick=()=>{logWin(ranked[+b.dataset.i].h);b.outerHTML='<p class="wonmsg" role="status">Saved to your game log. Tap New game for the next hand.</p>'});
-    const mb=$('more');if(mb)mb.onclick=()=>show(ranked.length)};
+    const mb=$('more');if(mb)mb.onclick=()=>show(ranked.length);pbUpdate()};
   show(8);
   const tp=ranked[0];const say=tp?`Best hand: ${tp.h.sec||tp.h.name}, ${tp.s.dead?'dead':tp.s.miss===0?'Mahjong':tp.s.miss+' away'}.`:'';if($('srtop').textContent!==say)$('srtop').textContent=say;
 }
+/* ---------- hand probability: an estimate, from playing out random games ----------
+   Runs in a web worker so taps stay fast. Each game shuffles the unseen tiles; every turn you draw one and see three discards.
+   For each hand, you keep what helps its closest version, call a discard only to finish a group of 3+ (not in C hands) or for Mahjong,
+   and the game stops when another player wins or the wall runs out. A hand's percent is how often it was finished, if you go for it.
+   Another player's chance of winning on a turn, .0078*(turn-4), fits published American averages: about 10% wall games and about 35 tiles left after a win.
+   Not counted: Charleston passes, swapping for exposed jokers, and what other players choose to keep. */
+function probWorker(){
+  const T=36,J=35,GAMES=1200,STEP=100,FIRST=200,KEEP=16;let hands=[],id=0; // T kinds of tile in ORDER's order; J is the joker, last
+  const rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  // tiles missing from a version v: [tile, real tiles only, jokers allowed, ...]. Same result as fastMiss
+  const miss=(v,hv)=>{let m=0,q=0;for(let k=0;k<v.length;k+=3){const h=hv[v[k]],n=v[k+1],r=h-n;if(r<0){m-=r;q+=v[k+2]}else if(r<v[k+2])q+=v[k+2]-r}const j=hv[J];return m+(q>j?q-j:0)};
+  // the versions worth chasing from this rack, and how useful each tile is to them
+  function plan(h,have,left,n0){const c=[];
+    for(const v of h.vars){let nat=0,bad=false,few=0;for(let k=0;k<v.length;k+=3){const t=v[k],x=v[k+1]-have[t];if(x>0){if(x>left[t]){bad=true;break}nat+=x;few+=x/(left[t]-x+1)}}
+      if(!bad)c.push([miss(v,have),nat*.3+few*.3,v])}
+    if(!c.length)return null;c.sort((a,b)=>a[0]+a[1]-b[0]-b[1]);c.length=Math.min(KEEP,c.length);
+    const use=new Float64Array(T),lo=Math.min(...c.map(x=>x[0])),vs=c.map(x=>x[2]);c.forEach(([m,,v])=>{for(let k=0;k<v.length;k+=3)use[v[k]]+=2**(lo-m)});use[J]=1e9;
+    const hv=new Int8Array(T);let junk=n0;for(let t=0;t<T;t++)if(use[t]){hv[t]=have[t];junk-=have[t]}
+    return{vs,use,hv,junk,conc:h.conc,win:0}}
+  const hv=new Int8Array(T);
+  function play(p,pool,turns,n0){const{vs,use}=p;hv.set(p.hv);let junk=p.junk,at=0,b=0,bm=99;
+    const look=()=>{bm=99;for(let i=0;i<vs.length;i++){const m=miss(vs[i],hv);if(m<bm){bm=m;b=i}}};
+    const drop=()=>{if(junk>0){junk--;return}const v=vs[b];let w=-1,lo=Infinity;
+      for(let t=0;t<T;t++){if(!hv[t])continue;let n=0;if(t!==J)for(let k=0;k<v.length;k+=3)if(v[k]===t)n=v[k+1]+v[k+2];if(hv[t]>n&&use[t]<lo){lo=use[t];w=t}}
+      if(w>=0){hv[w]--;look()}};
+    const gain=t=>{hv[t]++;look();if(!bm)return true;drop();return false};
+    look();if(n0>13)drop();
+    for(let r=0;r<turns;r++){
+      if(r||n0<14){const t=pool[at++];if(use[t]&&gain(t))return 1}
+      for(let d=0;d<3;d++){const t=pool[at++];if(t===J||!use[t])continue;const was=bm,wb=b;hv[t]++;look();if(!bm)return 1;const now=bm;hv[t]--;bm=was;b=wb;
+        if(p.conc||now>=was)continue;const v=vs[b];let g=0;for(let k=0;k<v.length;k+=3)if(v[k]===t&&v[k+2])g=v[k+1]+v[k+2]-hv[t];
+        if(g>0&&g-1<=hv[J])gain(t)}}
+    return 0}
+  async function run(q){const me=id=q.id,have=q.have,left=q.left,n0=have.reduce((a,x)=>a+x,0),pool=[];left.forEach((n,t)=>{for(let i=0;i<n;i++)pool.push(t)});
+    // the wall is what's unseen, less 13 tiles on each other rack; a full wall is 25 turns each
+    const max=Math.max(1,Math.min(25,Math.floor((pool.length-39)/4))),gone=25-max,rnd=rng(20261218),ps=hands.map(h=>plan(h,have,left,n0)),t0=Date.now();
+    for(let g=0;g<GAMES;){
+      for(const end=g+STEP;g<end;g++){let turns=0;while(turns<max&&rnd()>=.0078*Math.max(0,gone+turns-3))turns++;
+        const n=Math.min(pool.length,turns*4);for(let i=0;i<n;i++){const j=i+Math.floor(rnd()*(pool.length-i)),x=pool[i];pool[i]=pool[j];pool[j]=x}
+        if(turns)for(const p of ps)if(p)p.win+=play(p,pool,turns,n0)}
+      await new Promise(r=>setTimeout(r));if(me!==id)return;
+      const done=g>=GAMES||(g>=FIRST&&Date.now()-t0>3000);if(g===FIRST||done)postMessage({id:me,done,games:g,p:ps.map(p=>p?p.win/g:0)});if(done)return}}
+  onmessage=e=>{const q=e.data;if(q.hands){hands=q.hands;id=0}else run(q)}}
+let pbW=null,pbOff=false,pbCard=null,pbKey='',pbId=0,pbRes=null;
+const PBMIN=13,pbShow=r=>F.prob&&!pbOff&&hand.length>=PBMIN&&!r.s.dead&&r.s.miss>0;
+// green: better than an even share of a 4-player game (25%). red: a long shot
+const pbLevel=p=>p>=.25?'hi':p>=.08?'mid':'lo',pbText=p=>p<.01?'<1%':Math.min(99,Math.round(p*100))+'%';
+function pbPaint(el){const p=pbRes?pbRes[+el.dataset.p]:null;el.className='prob '+(p===null?'wait':pbLevel(p));el.lastChild.textContent=p===null?'…':pbText(p);
+  el.setAttribute('aria-label',p===null?'Working out the chance':`Estimated chance of making this hand: ${p<.01?'under 1':Math.min(99,Math.round(p*100))} percent`)}
+const probHTML=r=>pbShow(r)?`<span class="prob wait" role="img" data-p="${card.hands.indexOf(r.h)}"><i></i><b>…</b></span>`:'';
+const pbAll=()=>document.querySelectorAll('#results .prob').forEach(pbPaint);
+function pbUpdate(){if(!F.prob||pbOff||hand.length<PBMIN)return;
+  const have=counts(hand),dc=F.dead?counts(dead):{},xj=F.jx?jx.length:0,key=JSON.stringify([have,dc,xj]);
+  if(pbCard!==card||pbKey!==key){
+    try{if(!pbW){pbW=new Worker(URL.createObjectURL(new Blob([`(${probWorker})()`],{type:'text/javascript'})));
+        pbW.onmessage=e=>{if(e.data.id!==pbId)return;pbRes=e.data.p;$('results').dataset.prob=e.data.done?'done':'part';pbAll()};
+        pbW.onerror=()=>{pbOff=true;document.querySelectorAll('#results .prob').forEach(x=>x.remove())}}
+      if(pbCard!==card){pbW.postMessage({hands:card.hands.map(h=>({conc:h.conc,vars:h.vars.map(g=>{const[nat,jok]=need(g),m={};nat.forEach(([t,n])=>m[t]=[n,0]);jok.forEach(([t,n])=>(m[t]=m[t]||[0,0])[1]=n);
+        return Int8Array.from(Object.entries(m).flatMap(([t,x])=>[ORDER.indexOf(t),...x]))})}))});pbCard=card}
+    }catch(e){pbOff=true;document.querySelectorAll('#results .prob').forEach(x=>x.remove());return}
+    pbKey=key;pbRes=null;delete $('results').dataset.prob;
+    pbW.postMessage({id:++pbId,have:ORDER.map(t=>have[t]||0),left:ORDER.map(t=>Math.max(0,maxOf(t)-(have[t]||0)-(dc[t]||0)-(t==='J'?xj:0)))})}
+  pbAll()}
 function minMiss(h,hv){let m=99;for(const g of h.vars){const x=fastMiss(g,hv);if(x<m)m=x;if(!m)break}return m}
 function natUse(h,hv){let best=null,bg=null;for(const g of h.vars){const x=score(g,hv);if(!best||x.miss<best.miss){best=x;bg=g}}const o={};
   bg.forEach((gr,gi)=>{if(!gr.jok)gr.tiles.forEach((t,ti)=>{if(best.marks[gi][ti]==='ok')o[t]=(o[t]||0)+1})});return o}
@@ -889,9 +953,10 @@ function drawLog(){const l=getLog(),pts=l.reduce((a,x)=>a+(x.pts||0),0);$('logsu
   $('logundo').onclick=()=>{const k=getLog();k.pop();store.set('mj.log',JSON.stringify(k));drawLog()};
   $('logclear').onclick=()=>{if(!logArm){logArm=true;$('logclear').textContent='Tap again to clear all wins';return}logArm=false;store.set('mj.log','[]');drawLog()}}
 /* ---------- What's new: shown once after an update (not on a first visit) ---------- */
-const NEWS={id:'2026-12-18-2.13',date:'December 18, 2026',intro:'New in this update, then everything MJ Finder can do:',groups:[
+const NEWS={id:'2026-12-18-2.15',date:'December 18, 2026',intro:'New in this update, then everything MJ Finder can do:',groups:[
   ['New',[
     ['','<b>Play / Practice</b> switch at the top: in Practice you get 13 random tiles, arrange them, pick a hand and 3 to pass, then compare with MJ Finder. Your real rack is kept.'],
+    ['prob','<b>Hand probability</b>: a percent by each hand, with a green, amber or red dot. It\'s an estimate of how often you\'d finish that hand, from random games played out on your phone. Mark dead tiles to sharpen it.'],
     ['pairs','<b>Hide pairs</b> button above the results: hides all hands that have pairs.'],
     ['','<b>Confirm before passing</b>: tap the suggested tiles, then Confirm. The suggestions stay put until you do.'],
     ['match','<b>Match #1</b> button: your rack is laid out in your best hand\'s groups. Faded tiles are the ones you still need.']]],
@@ -1148,7 +1213,7 @@ function pResult(el,stats){const r=PR.res,names=l=>{const u=[...new Set(l.map(x=
 const FEATS=[['Display',[['big','Bigger tiles and text','5 tiles per row in the picker, larger results'],['conc','Hide C button','Above the results. Hides concealed (C) hands, for after you\'ve exposed tiles'],['pairs','Hide pairs button','Above the results. Hides all hands that have pairs, since jokers can\'t fill pairs'],
     ['match','Match #1 button','Above the results. Lays out your rack in your #1 hand\'s groups, with faded tiles for what you still need']]],
   ['Charleston',[['pass3','Best 3 to pass','Suggests the 3 tiles your top hands need least'],['safe','Safe to pass or discard','Tiles none of your top 3 hands use']]],
-  ['During play',[['need','Still need','Lists the exact tiles each hand is missing'],['chance','Rank by real chances','Hands needing tiles that are nearly gone rank lower'],['pin','Pin a target hand','Keeps your chosen hand at the top'],
+  ['During play',[['need','Still need','Lists the exact tiles each hand is missing'],['chance','Rank by real chances','Hands needing tiles that are nearly gone rank lower'],['prob','Hand probability','A small percent by each hand: your estimated chance of finishing it. Shows at 13 tiles'],['pin','Pin a target hand','Keeps your chosen hand at the top'],
     ['dead','Dead tiles','Mark discards and exposures; hands that can\'t be made are marked Dead'],['call','Call helper','Says whether to call the last discard (needs Dead tiles)'],['jx','Their jokers and joker swap','Tells you when you can swap a tile for a joker on another rack']]],
   ['Extras',[['share','Share hand','A button that sends a link to your rack'],['log','Game log','Save your wins and see the hands you make most'],['deal','Deal a practice hand','A button that deals 14 random tiles'],['guru','Mahjong Guru sound','Double-tap the Guru on the lock screen']]]];
 /* personal settings: kept on this phone only, never part of Simple, Everything or the card's starting settings. [storage key, value when on, value when off, on by default] */
@@ -1597,7 +1662,7 @@ renderRack();
 </script>
 <div id="updbar" class="updbar" role="status" hidden><span>A new version is ready.</span><button type="button" id="updbtn">Update</button></div>
 <script>{/* App version: bump with each release and add a line to VERSIONS.md. */
-const APP_VERSION='2.14';const bs=(document.querySelector('meta[name=app-build]')||{}).content||'';
+const APP_VERSION='2.15';const bs=(document.querySelector('meta[name=app-build]')||{}).content||'';
 window.setVer=()=>{const v=document.getElementById('setver');if(!v)return;const y=window.mjCardYear||'';v.textContent='Mahjong Hand Finder v'+APP_VERSION+(y?' · '+y+' card':'')+(bs?' · build '+bs:'')};setVer();window.APP_VERSION=APP_VERSION}</script>
 <script>{/* Update check: Home Screen apps keep the old page; this fetches the page fresh and reloads when the build stamp changes. */
 const cur=(document.querySelector('meta[name=app-build]')||{}).content||'';let busy=false,nb='';
