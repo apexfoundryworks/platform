@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-build" content="20261218-1330">
+<meta name="app-build" content="20261218-1430">
 <meta name="theme-color" content="#0f5a3c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -364,7 +364,7 @@ body:not(.admin) .admin-only{display:none!important}
       <li><code>-or-</code> between two patterns makes one hand with two ways to make it, e.g. <code>222/1 444/1 6666/1 8888/1 -or- 222/1 444/1 6666/2 8888/2</code>. Use this for "Any 1 or 2 Suits".</li>
     </ul>
     <p><strong>Hand builder:</strong> the easiest way to add or change hands. Type the hand as it is printed on the card, tap each group to set its color and whether its numbers can change, then tap Add hand. It writes the pattern for you.</p>
-    <p><strong>Admin mode:</strong> tap the title or the gear 5 times quickly to sign in. Only signed-in admins see the admin tabs (Builder, Hands, Publish, Cards, Backups and Help); players just see the card name. The admin password is saved into the card file when you use Copy as JSON or Lock with password.</p>
+    <p><strong>Admin mode:</strong> open Settings (the gear), tap <b>Admin</b> at the bottom and type the admin password. Only signed-in admins see the admin tabs (Builder, Hands, Publish, Cards, Backups and Help); players just see the card name. The admin password is saved into the card file when you use Copy as JSON or Lock with password.</p>
     <p><strong>Locking with a password:</strong> "Lock with password" makes a scrambled copy of your hands that can only be read with the password. Save it as <code>mahjong_hands.json</code> and share it. Whoever opens it is asked for the password once per browser session. Edits made while a locked card is open last only for that session.</p>
     <p><strong>Page and section order:</strong> each section has a <code>"page"</code> (which panel of the card it is on) and a <code>"sectionorder"</code> (its place in the list of sections, 1 = first). In the text box the page goes on the heading line, like <code># 2026 | page 1</code>, and the section order is the order of the headings.</p>
     <p><strong>Total rows:</strong> each section has a <code>"totalrows"</code>, the number of hands under that heading. Copy as JSON fills it in for you.</p>
@@ -464,7 +464,7 @@ body:not(.admin) .admin-only{display:none!important}
 .sw input{appearance:none;-webkit-appearance:none;width:50px;height:30px;border-radius:15px;background:#c9c3b3;position:relative;flex:none;cursor:pointer;transition:background .15s;margin:0}
 .sw input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:left .15s}
 .sw input:checked{background:#0f5a3c}.sw input:checked::after{left:23px}.sw input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.setadmin{margin-top:16px;padding-top:6px;border-top:2px solid var(--line)}.setadmin h3{margin:10px 0 0;font-size:17px}
+.setadmin{margin-top:16px;padding-top:6px;border-top:2px solid var(--line)}body.admin #admsignrow{display:none}.setsheet h3{margin:10px 0 0;font-size:17px}
 body.f-no-dead #mdead,body.f-no-dead #deadbox,body.f-no-jx #mjx,body.f-no-jx #jxbox,body.f-no-deal #deal,body.f-no-conc #conctog,body.f-no-pairs #pairtog,body.f-no-match #matchtog,body.f-no-pin .pinb,body.f-no-pin .pinlab{display:none!important}
 body.f-no-dead.f-no-jx .mode{display:none!important}
 .guru{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -507,7 +507,12 @@ body.f-no-dead.f-no-jx .mode{display:none!important}
   </div>
   <p id="sharemsg" class="bmsg" aria-live="polite"></p>
   <p class="setnote setver" id="setver"></p>
-  <div class="admin-only setadmin"><h3>Starting settings for players</h3>
+  <div class="setadmin" id="setadmin"><p class="setgrp">Admin</p>
+    <div class="cbar" id="admsignrow"><button type="button" id="admsign">Admin</button></div></div>
+  <div class="admin-only"><p class="setnote">You're signed in as admin. These are only shown to the admin.</p>
+    <div class="cbar"><button type="button" id="admtools" class="primary">Open the admin tools</button><button type="button" id="admout">Sign out of admin</button></div>
+    <label class="sw"><span><b>Ask for the password</b><small>Turn off to stay signed in on this phone. It may ask one more time, and again if the password changes. Other players' phones still ask</small></span><input type="checkbox" role="switch" id="setlogin"></label>
+    <h3>Starting settings for players</h3>
     <p class="setnote">Players who haven't changed their own settings get these. They're saved in the card file, so they reach players when you publish the card.</p>
     <p class="setnote" id="setdef"></p>
     <div class="cbar"><button type="button" id="setmkdef" class="primary">Use my settings for players</button></div><p id="setmsg" class="bmsg" aria-live="polite"></p></div>
@@ -845,8 +850,7 @@ const NEWS={id:'2026-12-18-2.10',date:'December 18, 2026',intro:'New in this upd
   ['New',[
     ['pairs','<b>Hide all hands that have pairs</b>, under Hide concealed (C) hands.'],
     ['','<b>Confirm before passing</b>: tap the suggested tiles, then Confirm. The suggestions stay put until you do.'],
-    ['match','<b>Match my rack to the #1 hand</b>: your rack is laid out in your best hand\'s groups. Faded tiles are the ones you still need.'],
-    ['','<b>Ask for the password</b> can be turned off in Settings (Extras tab) to stay signed in on your phone.']]],
+    ['match','<b>Match my rack to the #1 hand</b>: your rack is laid out in your best hand\'s groups. Faded tiles are the ones you still need.']]],
   ['Entering tiles',[
     ['','<b>Tap tiles</b> to add them to your rack; tap a rack tile to take it back. <b>Undo</b> and <b>Clear</b> are under the rack.'],
     ['dead','<b>Dead tiles</b> switch: mark tiles other players discard or expose.'],
@@ -1002,8 +1006,7 @@ const FEATS=[['Display',[['big','Bigger tiles and text','5 tiles per row in the 
   ['Charleston',[['pass3','Best 3 to pass','Suggests the 3 tiles your top hands need least'],['safe','Safe to pass or discard','Tiles none of your top 3 hands use']]],
   ['During play',[['need','Still need','Lists the exact tiles each hand is missing'],['chance','Rank by real chances','Hands needing tiles that are nearly gone rank lower'],['pin','Pin a target hand','Keeps your chosen hand at the top'],
     ['dead','Dead tiles','Mark discards and exposures; hands that can\'t be made are marked Dead'],['call','Call helper','Says whether to call the last discard (needs Dead tiles)'],['jx','Their jokers and joker swap','Tells you when you can swap a tile for a joker on another rack']]],
-  ['Extras',[['share','Share hand','A button that sends a link to your rack'],['log','Game log','Save your wins and see the hands you make most'],['deal','Deal a practice hand','A button that deals 14 random tiles'],['guru','Mahjong Guru sound','Double-tap the Guru on the lock screen'],
-    ['login','Ask for the password','Turn off to stay signed in on this phone. It may ask one more time, and again if the password changes']]]];
+  ['Extras',[['share','Share hand','A button that sends a link to your rack'],['log','Game log','Save your wins and see the hands you make most'],['deal','Deal a practice hand','A button that deals 14 random tiles'],['guru','Mahjong Guru sound','Double-tap the Guru on the lock screen']]]];
 /* personal settings: kept on this phone only, never part of Simple, Everything or the card's starting settings. [storage key, value when on, value when off, on by default] */
 const LOCAL={big:['mj.big','1','0',false],login:['mj.login','1','0',true]};
 const getLocal=k=>{const[key,on,,def]=LOCAL[k],v=store.get(key);return v===null?def:v===on};
@@ -1031,7 +1034,7 @@ function drawSet(){const c=curSet();
   const on=g=>g[1].filter(([k])=>c[k]).length;
   $('setlist').innerHTML=`<div class="stabs" role="tablist" aria-label="Setting groups">${FEATS.map((g,i)=>`<button type="button" role="tab" id="stab${i}" class="stab" aria-selected="${i===setTab}" aria-controls="spanel" tabindex="${i===setTab?0:-1}" data-i="${i}">${g[0]}<span class="cnt">${on(g)}/${g[1].length}</span></button>`).join('')}</div>`
     +`<div role="tabpanel" id="spanel" aria-labelledby="stab${setTab}">`+FEATS[setTab][1].map(([k,t,d])=>`<label class="sw"><span><b>${t}</b><small>${d}</small></span><input type="checkbox" role="switch" data-f="${k}" ${c[k]?'checked':''}></label>`).join('')+'</div>';
-  $('psimple').setAttribute('aria-pressed',String(same(c,SIMPLE)));$('pall').setAttribute('aria-pressed',String(same(c,ALL)));
+  $('setlogin').checked=c.login;$('psimple').setAttribute('aria-pressed',String(same(c,SIMPLE)));$('pall').setAttribute('aria-pressed',String(same(c,ALL)));
   const own=!!ownSet();$('setreset').hidden=!own;
   $('setsrc').textContent=own?'You changed these on this phone.':defSet?'These are the starting settings from the card.':'Everything is on (the standard setup).';
   $('setdef').textContent=defSet?'Players start with: '+(same(defSet,SIMPLE)?'Simple':same({...ALL,...defSet},ALL)?'Everything':'a custom set')+'.':'Players start with Everything (no starting settings saved in the card yet).'}
@@ -1040,6 +1043,7 @@ $('setlist').addEventListener('keydown',e=>{if(!e.target.closest('.stab'))return
   if(e.key==='ArrowRight')i=(i+1)%n;else if(e.key==='ArrowLeft')i=(i+n-1)%n;else if(e.key==='Home')i=0;else if(e.key==='End')i=n-1;else return;
   e.preventDefault();setTab=i;drawSet();$('stab'+i).focus()});
 $('setlist').addEventListener('change',e=>{const i=e.target.closest('input[data-f]');if(!i)return;setF({...curSet(),[i.dataset.f]:i.checked},i.dataset.f)});
+$('setlogin').onchange=()=>setF({...curSet(),login:$('setlogin').checked},'login');
 $('psimple').onclick=()=>setF({...SIMPLE,...locals(F)});$('pall').onclick=()=>setF({...ALL,...locals(F)});
 $('setreset').onclick=()=>{try{localStorage.removeItem('mj.settings')}catch(e){}applyF();drawSet()};
 $('setmkdef').onclick=()=>{const c=curSet();Object.keys(LOCAL).forEach(k=>delete c[k]);if(same(c,SIMPLE))c.preset='simple';else if(same(c,ALL))c.preset='all';defSet=c;store.set('mj.defset',JSON.stringify(c));saveText($('cardtxt').value,true);drawSet();
@@ -1047,9 +1051,7 @@ $('setmkdef').onclick=()=>{const c=curSet();Object.keys(LOCAL).forEach(k=>delete
 let setOpener=null;
 function openSet(){setOpener=document.activeElement;drawSet();$('setmsg').textContent='';$('setdlg').hidden=false;document.body.style.overflow='hidden';$('setclose').focus()}
 function closeSet(){$('setdlg').hidden=true;document.body.style.overflow='';if(setOpener)setOpener.focus()}
-{let taps=0,timer=0;$('setbtn').onclick=()=>{taps++;clearTimeout(timer);
-  if(taps>=5){taps=0;adminSignIn();return}
-  timer=setTimeout(()=>{taps=0;openSet()},taps===1?350:600)}}$('setclose').onclick=closeSet;
+$('setbtn').onclick=openSet;$('setclose').onclick=closeSet;
 $('setdlg').addEventListener('click',e=>{if(e.target===$('setdlg'))closeSet()});
 document.addEventListener('keydown',e=>{if($('setdlg').hidden)return;if(e.key==='Escape'){closeSet();return}
   if(e.key==='Tab'){const f=[...$('setdlg').querySelectorAll('button,input,select,[tabindex="0"]')].filter(x=>!x.disabled&&x.offsetParent!==null);if(!f.length)return;
@@ -1141,8 +1143,8 @@ async function askUnlock(j,src){if(!crypto.subtle){$('cardsrc').textContent='Thi
 $('lform').onsubmit=async e=>{e.preventDefault();if($('lgo').disabled)return;const pw=$('lpw').value;if(!pw){$('lerr').textContent='Enter a password.';return}
   const goTxt=$('lgo').textContent;$('lgo').disabled=true;$('lerr').textContent='';$('lgo').textContent={unlock:'Unlocking…',lock:'Locking…',admin:'Checking…',adminset:'Saving…'}[lockMode];
   try{
-    if(lockMode==='admin'){if(await checkPw(pw,adminHash)){setAdmin(true);closeLock(true)}else $('lerr').textContent='That password is not right.';return}
-    if(lockMode==='adminset'){adminHash=await makePw(pw);store.set('mj.adminhash',adminHash);setAdmin(true);closeLock(true);
+    if(lockMode==='admin'){if(await checkPw(pw,adminHash)){setAdmin(true);closeLock(true);openSetAdmin()}else $('lerr').textContent='That password is not right.';return}
+    if(lockMode==='adminset'){adminHash=await makePw(pw);store.set('mj.adminhash',adminHash);const was=document.body.classList.contains('admin');setAdmin(true);closeLock(true);if(!was)openSetAdmin();
       $('cardmsg').innerHTML='<span class="ok">Admin password saved on this device. Publish the card (Publish tab) so it applies everywhere.</span>';return}
     if(lockMode==='unlock'){let plain;try{plain=await unlockJson(pendingLocked,pw)}catch(err){$('lerr').textContent='That password is not right.';return}
       cardKey=await pwKey(pw);if(!F.login)await keySet(cardKey);closeLock(plain)}
@@ -1280,9 +1282,10 @@ $('adminjump').onclick=()=>{const y=$('admin').getBoundingClientRect().top+scrol
 adminTab(sess.get('mj.atab')||'builder');
 function setAdmin(on){document.body.classList.toggle('admin',on);if(on)sess.set('mj.admin','1');else try{sessionStorage.removeItem('mj.admin')}catch(e){}}
 if(sess.get('mj.admin')==='1')setAdmin(true);
-/* Admin sign-in: tap the title or the gear 5 times quickly. One tap on the gear (or a pause) opens Settings. */
+/* Admin sign-in: the Admin button at the bottom of Settings asks for the admin password, then Settings opens again at its Admin section. */
+function openSetAdmin(){openSet();$('setadmin').scrollIntoView();$('admtools').focus({preventScroll:true})}
 function adminSignIn(){if(document.body.classList.contains('admin'))return;if(!crypto.subtle){$('cardmsg').textContent='Admin sign-in needs the page opened from an https address.';return}lockDlg(adminHash?'admin':'adminset')}
-{let taps=0,t0=0;$('apptitle').addEventListener('click',()=>{const now=Date.now();if(now-t0>2500){taps=0;t0=now}taps++;if(taps>=5){taps=0;adminSignIn()}})}
+$('admsign').onclick=()=>{closeSet();adminSignIn()};$('admtools').onclick=()=>{closeSet();$('adminjump').click()};$('admout').onclick=()=>{$('adminout').click();$('admsign').focus()};
 $('adminout').onclick=()=>{setAdmin(false);$('cardmsg').textContent=''};
 $('adminpw').onclick=()=>lockDlg('adminset');
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('lock').hidden)closeLock(null)});
@@ -1450,7 +1453,7 @@ renderRack();
 </script>
 <div id="updbar" class="updbar" role="status" hidden><span>A new version is ready.</span><button type="button" id="updbtn">Update</button></div>
 <script>{/* App version: bump with each release and add a line to VERSIONS.md. */
-const APP_VERSION='2.10';const bs=(document.querySelector('meta[name=app-build]')||{}).content||'';
+const APP_VERSION='2.11';const bs=(document.querySelector('meta[name=app-build]')||{}).content||'';
 window.setVer=()=>{const v=document.getElementById('setver');if(!v)return;const y=window.mjCardYear||'';v.textContent='Mahjong Hand Finder v'+APP_VERSION+(y?' · '+y+' card':'')+(bs?' · build '+bs:'')};setVer();window.APP_VERSION=APP_VERSION}</script>
 <script>{/* Update check: Home Screen apps keep the old page; this fetches the page fresh and reloads when the build stamp changes. */
 const cur=(document.querySelector('meta[name=app-build]')||{}).content||'';let busy=false,nb='';

@@ -49,7 +49,6 @@ These match the **What's new** card in the app.
 ### Settings and more
 
 - **Settings** (the gear): *Simple*, *Everything*, or features one by one. **Bigger tiles** are there too.
-- **Ask for the password** can be turned off to stay signed in on your phone.
 - Scrolled down? **Pull the bar under the rack** to see the title and gear.
 - **Works without internet** once opened, and **updates itself** when a new version or card is published.
 - Works with **VoiceOver**: tiles are read by name.
@@ -58,7 +57,7 @@ These match the **What's new** card in the app.
 
 ### For the admin
 
-Tap the **title** or the **gear** 5 times to sign in. The gold **Admin** button jumps to the admin tabs:
+Open **Settings**, tap **Admin** at the bottom and type the admin password. The gold **Admin** button jumps to the admin tabs:
 
 - **Builder**: add or change hands by picking groups; move or rename sections.
 - **Hands**: the card as text, Save card, Copy as JSON, Lock with password.
@@ -66,6 +65,7 @@ Tap the **title** or the **gear** 5 times to sign in. The gold **Admin** button 
 - **Cards**: start a new card year and choose the players' default card.
 - **Backups**: restore any of the last 20 copies saved before each publish.
 - **Help**: how to write a hand by hand.
+- **Ask for the password** (in Settings): turn it off to stay signed in on this phone.
 - **Starting settings for players** (in Settings): choose what new players see, such as *Simple*.
 
 ## Install on iPhone / iPad

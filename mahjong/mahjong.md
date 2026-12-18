@@ -45,7 +45,7 @@ Tap the **gear** in the header to choose which features you want. Settings are s
 | Display | Bigger tiles and text (5 tiles per row in the picker), Hide concealed (C) hands option, Hide hands that have pairs option, Match my rack to the #1 hand option |
 | Charleston | Best 3 to pass, Safe to pass or discard |
 | During play | Still need, Rank by real chances, Pin a target hand, Dead tiles, Call helper, Their jokers and joker swap |
-| Extras | Share hand, Game log, Deal a practice hand, Mahjong Guru sound, Ask for the password |
+| Extras | Share hand, Game log, Deal a practice hand, Mahjong Guru sound |
 
 **Help and sharing** (bottom of Settings, always shown): **How to use (video)**, **How to install (video)**, **Printable flyer (PDF)** and **Share the app**, which opens the share sheet with apexfoundryworks.com/mahjong (or copies the link). The videos and flyer open in a separate view with Done, so your rack stays as it was; they need internet. The version, the card year (for example *2026 card*) and the build stamp are shown under them.
 
@@ -53,9 +53,9 @@ The **Call helper** needs **Dead tiles**: turning the call helper on also turns 
 
 **Simple and Everything stay in step with new features:** if a setup was chosen with Simple or Everything, features added in later updates follow that choice (off for Simple, on for Everything).
 
-**Personal settings:** **Bigger tiles** and **Ask for the password** stay as you set them when you tap Simple or Everything, and they aren't part of the card's starting settings.
+**Personal settings:** **Bigger tiles** and **Ask for the password** (admin only) stay as you set them when you tap Simple or Everything, and they aren't part of the card's starting settings.
 
-- **Ask for the password** (on at first): turn it off to stay signed in on this phone. The app may ask one more time, and it asks again if the card password changes. The card file itself stays locked, and the admin password is separate.
+- **Ask for the password** (on at first, shown after the admin signs in): turn it off to stay signed in on this phone. The app may ask one more time, and it asks again if the card password changes. The card file itself stays locked, and the admin password is separate.
 
 **Starting settings:** the card can include starting settings chosen by the admin. A player who hasn't changed anything follows them, and changing a personal setting alone doesn't count as a change. Once a player changes a setting, their own choices stay; **Use the card's starting settings** goes back. Without starting settings in the card, everything is on.
 
@@ -98,7 +98,7 @@ The **Call helper** needs **Dead tiles**: turning the call helper on also turns 
 - **What's new:** after an update with new features, a card at the top lists everything the app can do, grouped (Entering tiles, Best hands, Helpers, Settings and more), once. **Got it** closes it; **See what's new** in Settings shows it again. New players don't see it. Features that are switched off are marked "turn on in Settings".
 - **Updates itself** – when a new version of the app or the card is published, the app picks it up the next time it opens. If it's already open, a bar says **A new version is ready** with an **Update** button.
 - **Mahjong Guru** – double-tap the Guru on the lock screen to hear "Let's play… Maaahhh-jooong!".
-- **Admin mode** – tap the title or the gear 5 times quickly. A gold **Admin** button at the top jumps to the admin tabs (Builder, Hands, Publish, Cards, Backups, Help). In admin mode, Settings also has **Use my settings for players**. See `mahjong_updating_hands.md` for editing and publishing the card.
+- **Admin mode** – open Settings, tap **Admin** at the bottom and type the admin password. A gold **Admin** button at the top jumps to the admin tabs (Builder, Hands, Publish, Cards, Backups, Help). In admin mode, Settings also has **Open the admin tools**, **Ask for the password** and **Use my settings for players**. See `mahjong_updating_hands.md` for editing and publishing the card.
 
 ## Files
 
