@@ -6,7 +6,7 @@ How hand changes are saved, and how to publish them so everyone gets the new car
 
 ## Admin tabs
 
-Tap the **title** or the **gear** (top right) **5 times** quickly to sign in to admin mode. One tap on the gear opens Settings as usual. A gold **Admin** button appears at the top right, next to the gear; tap it to jump to the admin tabs:
+Open **Settings** (the gear, top right), tap **Admin** at the bottom and type the admin password to sign in to admin mode. A gold **Admin** button appears at the top right, next to the gear; tap it to jump to the admin tabs:
 
 | Tab | What's there |
 |---|---|
@@ -143,14 +143,14 @@ There are two passwords:
 | Password | Used for |
 |---|---|
 | **App (card) password** | What players type on the **This App is Locked** screen |
-| **Admin password** | The hidden admin mode (tap the title or the gear 5 times) |
+| **Admin password** | Admin mode (the **Admin** button at the bottom of Settings) |
 
 ### Change the app (card) password
 
 **Easiest – with Publish to GitHub:**
 
 1. Open the app and unlock it with the **current** password, so your hands are loaded.
-2. Tap the **title** or the **gear 5 times** quickly to sign in to admin mode.
+2. Open **Settings** and tap **Admin** at the bottom to sign in to admin mode.
 3. Open the **Publish** tab and type the **new** password in **Card password**. Tap **Publish to GitHub**.
 4. The app says it isn't the password of the file on GitHub. Type the new password again in the box that appears and tap **Publish to GitHub**, then **Confirm publish**.
 
@@ -179,7 +179,7 @@ The admin password is stored inside the card file, so it changes everywhere once
 
 ## Quick checklist
 
-- [ ] Sign in to admin mode (tap the title or the gear 5 times)
+- [ ] Sign in to admin mode (Settings → Admin)
 - [ ] Tap **Admin** (top right) to jump to the admin tabs
 - [ ] Make changes on the **Builder** tab
 - [ ] **Hands** tab → **Save card**

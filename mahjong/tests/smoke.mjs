@@ -291,11 +291,15 @@ await test('Settings: Everything brings them back, and the call helper needs Dea
 });
 
 await test('admin tabs: Admin button, six tabs, one panel at a time', async () => {
-  for (let i = 0; i < 5; i++) await page.click('#setbtn');
+  await page.click('#setbtn');
+  ok(await page.isHidden('#setlogin'), 'a player can see Ask for the password');
+  await page.click('#admsign');
   await page.fill('#lpw', 'admin123'); await page.fill('#lpw2', 'admin123'); await page.press('#lpw2', 'Enter');
   await page.waitForTimeout(600);
-  ok(await page.isVisible('#adminjump'), 'Admin button missing');
-  await page.click('#adminjump'); await page.waitForTimeout(700);
+  ok(await page.isVisible('#setlogin') && await page.isHidden('#admsign'), 'Settings did not open again with the admin section');
+  await page.screenshot({ path: path.join(out, `admin-${browserName}.png`) });
+  await page.click('#admtools');
+  ok(await page.isVisible('#adminjump'), 'Admin button missing'); await page.waitForTimeout(700);
   ok((await page.locator('.atab').count()) === 6, 'expected 6 tabs');
   for (const t of ['hands', 'publish', 'cards', 'backups', 'help', 'builder']) {
     await page.click('#atab-' + t);
@@ -306,13 +310,22 @@ await test('admin tabs: Admin button, six tabs, one panel at a time', async () =
   ok(!(await page.isVisible('#adminjump')), 'Admin button still shown after sign out');
 });
 
-await test('5 taps on the title open admin sign-in; one tap on the gear opens Settings', async () => {
+await test('Admin in Settings asks for the password every time; 5 taps no longer do; a wrong password stays out', async () => {
   for (let i = 0; i < 5; i++) await page.click('#apptitle');
-  await page.waitForTimeout(300);
-  ok(await page.isVisible('#lock'), 'title taps did not open admin sign-in');
-  await page.keyboard.press('Escape'); await page.waitForTimeout(200);
-  await page.click('#setbtn'); await page.waitForTimeout(500);
+  ok(await page.isHidden('#lock'), 'title taps still open admin sign-in');
+  await page.click('#setbtn');
   ok(await page.isVisible('#setdlg'), 'Settings did not open');
+  await page.click('#admsign');
+  ok(await page.isVisible('#lock') && await page.isHidden('#setdlg'), 'no password box');
+  await page.fill('#lpw', 'wrong-one'); await page.press('#lpw', 'Enter');
+  await page.waitForFunction(() => document.querySelector('#lerr').textContent);
+  ok(!(await page.evaluate(() => document.body.classList.contains('admin'))), 'wrong password signed in');
+  await page.keyboard.press('Escape');
+  await page.click('#setbtn'); await page.click('#admsign');
+  await page.fill('#lpw', 'admin123'); await page.press('#lpw', 'Enter');
+  await page.waitForSelector('#setdlg:not([hidden])');
+  await page.click('#admout');
+  ok(await page.isVisible('#admsign') && await page.isHidden('#setlogin'), 'sign out left the admin section open');
   await page.click('#setclose');
 });
 
@@ -383,7 +396,8 @@ await test('Ask for the password: off stays signed in, even after a card update;
   const open = async () => { const p = await ctx.newPage(); await p.goto(APP); await p.waitForTimeout(900); return p; };
   const loaded = p => p.waitForFunction(() => /hands loaded/.test(document.querySelector('#cardmsg').textContent), null, { timeout: 5000 });
   const unlock = async (p, pw) => { await p.fill('#lpw', pw); await p.press('#lpw', 'Enter'); await loaded(p); };
-  const flip = async p => { await p.click('#setbtn'); await p.click('.stab:has-text("Extras")'); await p.click('.sw:has(input[data-f="login"])'); await p.click('#setclose'); };
+  const flip = async p => { await p.click('#setbtn'); if (await p.isVisible('#admsign')) { await p.click('#admsign'); await p.fill('#lpw', 'admin123'); if (await p.isVisible('#lpw2')) await p.fill('#lpw2', 'admin123'); await p.press('#lpw', 'Enter'); await p.waitForSelector('#setdlg:not([hidden])'); }
+    await p.click('.sw:has(#setlogin)'); await p.click('#setclose'); };
   let p = await open(); ok(await p.isVisible('#lock'), 'a locked card did not ask'); await unlock(p, 'test-pass-1'); await p.close();
   p = await open(); ok(await p.isVisible('#lock'), 'on: a new session did not ask'); await unlock(p, 'test-pass-1');
   await flip(p); await p.waitForTimeout(300); await p.close();
