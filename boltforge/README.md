@@ -103,4 +103,4 @@ Not included in either version: eye bolts and a click-to-measure tool (dimension
 - **Standoff:** a new part type. Style "Standoff" has a threaded hole in one end and a stud on the other; "Coupling" has the thread through the whole body. Body hex or round.
 - **Using it:** Undo and redo (Ctrl or Cmd+Z, add Shift to redo), Copy link (opens the exact part), Find size box, Units mm or inches (shown in inches, stored in mm), "Make the matching nut" and "Make the matching bolt".
 - **Keys (press ? in the app):** P part or plate, T top view, R reset view, S export STL, M export 3MF, I inches.
-- **Printing:** a Slicer hints panel for the part type, a strength estimate for bolts (rough guide, not a rating), and 3MF files that carry a title and description.
+- **Printing:** a Print tips panel for the part type (layer height, orientation, supports, walls), also shown after each download and written into the 3MF description, a strength estimate for bolts (rough guide, not a rating), and 3MF files that carry a title and description.
