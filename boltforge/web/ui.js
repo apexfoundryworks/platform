@@ -177,9 +177,9 @@
   }
   function loadSaved() {
     const m = LS.get('bf.material'); if (m && BF.MATERIALS[m]) S.material = m;
-    if (LS.get('bf.materials') === null) { // up to 4.8 there was one value for all materials; 0.45 was the PLA+ suggestion, not a tuned value
+    if (LS.get('bf.materials') === null) { // up to 4.8 there was one value for all materials; 0.45 and 0.55 were PLA+ suggestions, not tuned values
       const c = parseFloat(LS.get('bf.clearance')), pc = parseFloat(LS.get('bf.pinClearance')), patch = {};
-      if (inRange(c, 1) && !(S.material === 'PLA+' && c === 0.45)) patch.clearance = c;
+      if (inRange(c, 1) && !(S.material === 'PLA+' && (c === 0.45 || c === 0.55))) patch.clearance = c;
       if (inRange(pc, 0.5)) patch.pinClearance = pc;
       rememberMaterial(patch);
     }

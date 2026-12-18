@@ -49,10 +49,10 @@ Z = 0 is the bed. Bolts print head-down, so the drive socket faces the bed (a sh
 Nuts print flat. The preview defaults to "head up" so you can see the drive; tick "Print orientation" to see the exact STL pose.
 
 ## Clearance and fit (read this first if parts bind)
-"Nut clearance (radial)" enlarges the nut thread. The default is **0.55 mm** (the PLA+ value). An earlier fit test strip on a Bambu P1S with Sunlu PLA+ 2.0 and a 0.4 mm nozzle picked 0.45 mm, the largest nut on the strip.
-- **Material** picker: PLA+ 0.55, PLA 0.25, PETG 0.35, ABS/ASA 0.30, Resin 0.15 mm. Picking one sets the clearance (and the split-bolt pin clearance). Each material remembers its own values between launches, and its thread profile if you tick the box. *Back to the suggested values* undoes that.
+"Nut clearance (radial)" enlarges the nut thread. The default is **0.60 mm** (the PLA+ value), the best fit on a printed clearance test (0.35 to 0.65 mm) in December 2026.
+- **Material** picker: PLA+ 0.60, PLA 0.25, PETG 0.35, ABS/ASA 0.30, Resin 0.15 mm. Picking one sets the clearance (and the split-bolt pin clearance). Each material remembers its own values between launches, and its thread profile if you tick the box. *Back to the suggested values* undoes that.
 - **Add clearance test print to plate** adds a short bolt and a strip of 7 hex nuts. The clearance is printed next to each nut ("55" means 0.55 mm). Pick the range: 0.15 to 0.45 mm or 0.35 to 0.65 mm (chosen for you when your clearance is 0.40 mm or more). Print it, find the nut that spins on smoothly without wobble, and type that value into Nut clearance. Large sizes split into shorter strips so they fit the plate.
-- Too tight: raise it. Too loose: lower it. The app warns when the value is under 0.25 mm (may bind on FDM), under 0.15 mm (will likely fuse) or over 0.6 mm (loose).
+- Too tight: raise it. Too loose: lower it. The app warns when the value is under 0.25 mm (may bind on FDM), under 0.15 mm (will likely fuse) or over 0.65 mm (loose).
 - Slicer tips for a snug fit: enable elephant-foot compensation, use 0.12-0.16 mm layers, 3 or more walls, and calibrate flow.
 - The nut thread also has a larger lead-in, and hex chamfers are smoother, so nuts start more easily.
 

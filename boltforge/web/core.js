@@ -2,7 +2,7 @@
 // BoltForge core: geometry for bolts, nuts, washers, split bolts, plate layout, STL / 3MF export, presets.
 // A port of the FastenerKit Swift sources. Pure functions, no DOM, so it runs in the browser and in Node.
 const BF = (() => {
-  const VERSION = '4.11';
+  const VERSION = '4.12';
   const PI = Math.PI, TAU = 2 * Math.PI;
   const clamp = (x, lo, hi) => Math.min(Math.max(x, lo), Math.max(lo, hi));
   const r1 = x => Math.round(x * 10) / 10;
@@ -247,13 +247,13 @@ const BF = (() => {
   const nutHasFlats = n => ['Hex', 'Thin (jam)', 'Square', 'Flange', 'Cap (acorn)', 'Lock (prevailing)'].includes(n);
 
   const MATERIALS = {
-    'PLA+': { clearance: 0.55, pinClearance: 0.15, density: 1.24, sxy: 45, sz: 20 }, 'PLA': { clearance: 0.25, pinClearance: 0.15, density: 1.24, sxy: 50, sz: 20 },
+    'PLA+': { clearance: 0.6, pinClearance: 0.15, density: 1.24, sxy: 45, sz: 20 }, 'PLA': { clearance: 0.25, pinClearance: 0.15, density: 1.24, sxy: 50, sz: 20 },
     'PETG': { clearance: 0.35, pinClearance: 0.20, density: 1.27, sxy: 40, sz: 22 }, 'ABS / ASA': { clearance: 0.30, pinClearance: 0.15, density: 1.05, sxy: 35, sz: 20 },
     'Resin': { clearance: 0.15, pinClearance: 0.10, density: 1.10, sxy: 40, sz: 30 },
   };
   function defaultConfig() {
     return {
-      kind: 'Bolt', diameter: 8, pitch: 1.25, leftHand: false, profile: PROFILE.iso, clearance: 0.55, threadRunout: false, taper: 0, neckHeight: 5, smoothHex: false, washerFace: false, headWidth: 0,
+      kind: 'Bolt', diameter: 8, pitch: 1.25, leftHand: false, profile: PROFILE.iso, clearance: 0.6, threadRunout: false, taper: 0, neckHeight: 5, smoothHex: false, washerFace: false, headWidth: 0,
       standoffStyle: 'Male-Female', standoffBody: 'Hex', standoffAF: 13, standoffLength: 24, standoffStud: 10, standoffBore: 0,
       head: 'Hex', headDiameter: 13, headHeight: 5.3, driveSize: 6, driveDepth: 4, drive: 'Hex key (Allen)', driveBase: 6,
       knurlCount: 24, knurlDepth: 0.6, wingThickness: 4, length: 30, threadLength: 30, holeDiameter: 0,
@@ -1027,7 +1027,7 @@ const BF = (() => {
     if (config.kind !== 'Washer') {
       if (c.clearance < 0.15) w.push('Clearance below 0.15 mm will likely fuse bolt and nut when printed. Print the clearance test.');
       else if (c.clearance < 0.25) w.push('Clearance under 0.25 mm may be snug on FDM printers. Print the clearance test to find your value.');
-      else if (c.clearance > 0.6) w.push('Clearance above 0.6 mm will likely make the nut loose.');
+      else if (c.clearance > 0.65) w.push('Clearance above 0.65 mm will likely make the nut loose.');
       if (c.pitch < 1 && c.clearance < 0.25) w.push('Fine pitch threads need more clearance on FDM printers (try 0.3 mm or more).');
     }
     if (config.kind === 'Bolt' && !c.splitBolt && c.printMode === 'Upright' && c.length / c.diameter > 8) w.push('Long thin bolt printed upright: layers can snap under bending. Try Flat print mode for strength.');
