@@ -21,7 +21,7 @@ The sound only plays where the Guru shows: on the lock screen. To see it, swipe 
 
 - [X] Tap **Deal a practice hand**. 14 tiles appear on the rack.
 - [X] Under **Best 3 to pass**, the tiles are the **same size as the rack tiles**.
-- [X] Tap one of them. It disappears from the rack. **Undo** brings it back.
+- [ ] Tap one of them. It gets a check mark and nothing else moves. Tap **Confirm** and it leaves the rack. **Undo** brings it back.
 
 ## 4. Pull-down bar
 
@@ -33,6 +33,7 @@ The sound only plays where the Guru shows: on the lock screen. To see it, swipe 
 
 - [X] Tap the **gear** once. Settings opens after a moment, with tabs **Display, Charleston, During play, Extras**.
 - [X] Tap **Simple**, close Settings: the Dead tiles / Their jokers switch and the pass box are gone. Turn **Everything** back on.
+- [ ] On the **Extras** tab turn off **Ask for the password**. Swipe the app away and open it twice. The second time it doesn't ask.
 - [X] Tap the **title 5 times** quickly. The admin password box appears. (Cancel it.)
 
 ## 6. Share hand

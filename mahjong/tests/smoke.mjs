@@ -146,12 +146,24 @@ await test('Charleston suggests 3 tiles and never a joker', async () => {
   ok(!t.some(x => x.includes('Joker')), 'suggested a joker');
 });
 
-await test('pass tiles are rack size and tapping one takes it off the rack', async () => {
+await test('pass tiles are rack size and they leave the rack only after Confirm', async () => {
   const w = sel => page.evaluate(s => document.querySelector(s).getBoundingClientRect().width, sel);
   ok(Math.abs((await w('#rack .t')) - (await w('.pass .t'))) < 1, 'pass tile is not rack size');
   const n = await page.$$eval('#rack .t', l => l.length);
-  await page.click('.pass .t');
-  ok((await page.$$eval('#rack .t', l => l.length)) === n - 1, 'tile not removed');
+  const best = () => page.$$eval('.pass .tiles', b => [...b[0].querySelectorAll('.t')].map(x => x.dataset.t).join());
+  const before = await best();
+  ok(await page.isDisabled('#passgo'), 'Confirm is on with nothing chosen');
+  await page.click('.pass .t >> nth=0');
+  ok((await page.$$eval('#rack .t', l => l.length)) === n, 'tile left the rack before Confirm');
+  ok((await best()) === before, 'suggestions changed before Confirm');
+  await page.click('#passno');
+  ok((await page.locator('.pass .t.sel').count()) === 0, 'Cancel left a tile chosen');
+  for (const i of [0, 1, 2]) await page.click(`.pass .t >> nth=${i}`);
+  ok((await page.textContent('#passgo')).includes('3 tiles'), await page.textContent('#passgo'));
+  await page.screenshot({ path: path.join(out, `confirm-${browserName}.png`) });
+  await page.click('#passgo');
+  ok((await page.$$eval('#rack .t', l => l.length)) === n - 3, '3 tiles not removed');
+  ok((await page.textContent('.pass .taphint')).includes('Took off'), 'does not say what was taken off');
   await page.click('#undo');
   ok((await page.$$eval('#rack .t', l => l.length)) === n, 'undo did not put it back');
 });
@@ -196,6 +208,37 @@ await test('hide concealed hands', async () => {
   const names = await page.$$eval('#results .hand .cl .cc', l => l.length);
   ok(names === 0, 'a C hand is still shown');
   await page.uncheck('#hidec');
+});
+
+await test('hide hands that have pairs', async () => {
+  await page.check('#hidep');
+  if (await page.isVisible('#more')) await page.click('#more');
+  const names = await page.$$eval('#results .hand .cl', l => l.map(x => [...x.querySelectorAll('.pt')].map(p => p.textContent).join(' ')));
+  ok(names.length === 3, 'expected the 3 hands with no pair, got ' + names.join(' / '));
+  ok(!names.some(n => /\b(FF|11|22|99)\b/.test(n)), 'a hand with a pair is still shown: ' + names.join(' / '));
+  await page.uncheck('#hidep');
+});
+
+await test('Match my rack to the #1 hand: hand order, spare tiles last, the right tile comes off, kept after a reload', async () => {
+  const rack = () => page.$$eval('#rack .t', l => l.map(x => x.querySelector('b').textContent + x.querySelector('i').textContent[0]).join(' '));
+  await page.click('#newgame');
+  await add(page, ['F', 'F', '2B', '2B', '2B', '4B', '4B', '4B', '4B', '6B', '6B', 'N', 'J', 'J']);
+  const std = await rack();
+  await page.check('#matchtop');
+  // what the #1 hand shows as filled, in its own order, then whatever it doesn't use
+  const want = await page.$eval('#results .hand .pat', p => [...p.querySelectorAll('.t:not(.no)')].map(x => x.classList.contains('jk') ? 'JJ' : x.querySelector('b').textContent + x.querySelector('i').textContent[0]).join(' '));
+  const got = await rack();
+  ok(got !== std && got.startsWith(want), `rack ${got} / hand ${want}`);
+  ok(got.split(' ').sort().join() === std.split(' ').sort().join(), 'tiles lost or added');
+  ok(got.endsWith('NN'), 'the spare North is not last: ' + got);
+  await page.screenshot({ path: path.join(out, `match-${browserName}.png`) });
+  await page.click('#rack .t >> nth=13');
+  ok(!(await rack()).includes('NN'), 'tapping the last tile took off a different one');
+  await page.click('#undo');
+  await page.reload(); await page.waitForTimeout(800);
+  ok((await rack()) === got, 'not kept after a reload: ' + await rack());
+  await page.uncheck('#matchtop');
+  ok((await rack()) === std, 'unchecking did not bring back the usual order');
 });
 
 await test('practice deal gives 14 tiles and New game clears them (Undo restores)', async () => {
@@ -316,6 +359,34 @@ await test('starting settings in the card file reach a new player', async () => 
   await page.click('#shareapp'); await page.waitForTimeout(200);
   ok(/apexfoundryworks\.com\/mahjong|copied/.test(await page.textContent('#sharemsg')), 'Share the app gave no message');
   ok(!page.errors.length, page.errors.join(' | '));
+  await ctx.close();
+});
+
+await test('Ask for the password: off stays signed in, even after a card update; on asks again', async () => {
+  const { webcrypto: c } = await import('node:crypto'); const b = x => Buffer.from(x).toString('base64');
+  const lock = async pw => { const salt = c.getRandomValues(new Uint8Array(16)), iv = c.getRandomValues(new Uint8Array(12));
+    const base = await c.subtle.importKey('raw', Buffer.from(pw), 'PBKDF2', false, ['deriveKey']);
+    const key = await c.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 1000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+    return JSON.stringify({ locked: true, encrypted: { iter: 1000, salt: b(salt), iv: b(iv), data: b(await c.subtle.encrypt({ name: 'AES-GCM', iv }, key, Buffer.from(FIXTURE))) } }); };
+  let body = await lock('test-pass-1');
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+  await ctx.route('**/fonts.g*/**', r => r.abort());
+  await ctx.route('**/mahjong_hands.json', r => r.fulfill({ contentType: 'application/json', body }));
+  // a new tab has an empty session, like closing the app and opening it again
+  const open = async () => { const p = await ctx.newPage(); await p.goto(APP); await p.waitForTimeout(900); return p; };
+  const loaded = p => p.waitForFunction(() => /hands loaded/.test(document.querySelector('#cardmsg').textContent), null, { timeout: 5000 });
+  const unlock = async (p, pw) => { await p.fill('#lpw', pw); await p.press('#lpw', 'Enter'); await loaded(p); };
+  const flip = async p => { await p.click('#setbtn'); await p.click('.stab:has-text("Extras")'); await p.click('.sw:has(input[data-f="login"])'); await p.click('#setclose'); };
+  let p = await open(); ok(await p.isVisible('#lock'), 'a locked card did not ask'); await unlock(p, 'test-pass-1'); await p.close();
+  p = await open(); ok(await p.isVisible('#lock'), 'on: a new session did not ask'); await unlock(p, 'test-pass-1');
+  await flip(p); await p.waitForTimeout(300); await p.close();
+  p = await open(); ok(!(await p.isVisible('#lock')), 'off: still asked'); await loaded(p); await p.close();
+  body = await lock('test-pass-1');
+  p = await open(); ok(!(await p.isVisible('#lock')), 'off: asked after a card update with the same password'); await loaded(p); await p.close();
+  body = await lock('test-pass-2');
+  p = await open(); ok(await p.isVisible('#lock'), 'a changed password did not ask'); await unlock(p, 'test-pass-2'); await p.close();
+  p = await open(); await loaded(p); await flip(p); await p.waitForTimeout(300); await p.close();
+  p = await open(); ok(await p.isVisible('#lock'), 'turned back on: did not ask');
   await ctx.close();
 });
 

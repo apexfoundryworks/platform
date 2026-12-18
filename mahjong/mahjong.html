@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-build" content="20261216-1800">
+<meta name="app-build" content="20261218-1230">
 <meta name="theme-color" content="#0f5a3c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -130,9 +130,11 @@ body.peek .dock{top:var(--hh,0px);padding-top:8px}
 .pat{display:flex;flex-wrap:wrap;gap:8px 9px;margin-top:10px}
 .grp{display:flex;gap:2px}
 .pat .t{width:clamp(23px,6.6vw,32px);box-shadow:0 2px 0 #cfc3a2}.pat .t b{font-size:clamp(13px,3.8vw,17px)}.pat .t i{font-size:clamp(6.5px,1.8vw,8.5px);margin-top:2px}
-/* pass tiles: same size as the rack tiles (--tw is measured from the rack), tap to take off the rack */
+/* pass tiles: same size as the rack tiles (--tw is measured from the rack), tap to mark, then Confirm */
 .pass .t{width:var(--tw,46px);cursor:pointer}.pass .t b{font-size:clamp(15px,4.6vw,24px)}.pass .t i{font-size:clamp(8px,2.1vw,11px)}
 body.big .pass .t b{font-size:clamp(22px,6.4vw,30px)}body.big .pass .t i{font-size:clamp(9px,2.6vw,12px)}
+.pass .t.sel{outline:3px solid var(--acc);outline-offset:1px;transform:translateY(-3px)}.pass .t.sel::after{content:"✓";position:absolute;top:-8px;right:-6px;background:var(--acc);color:#fff;font-size:12px;font-weight:800;width:18px;height:18px;border-radius:9px;display:grid;place-items:center}
+.pconf{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.pconf button{min-height:44px}.pconf #passgo{flex:1 1 200px}.pconf #passgo:disabled{opacity:.45;cursor:default}
 .pass .t:active{transform:translateY(2px)}.pass .taphint{font-size:13px;color:var(--mut);margin:6px 0 0}
 @media(max-width:600px){.hand .nm{flex:1 0 100%}.hand .away{font-size:18px;margin-left:0}.hand .pinb{margin-left:auto}.hand{padding:12px}#more{width:100%}}
 .pat .t.no{opacity:.32}
@@ -173,7 +175,9 @@ body.f-no-log #gamelog,body.f-no-log .wonbtn,body.f-no-share #share{display:none
   <h2>Best hands to go for</h2>
   <label class="cardpick" id="cardpick" hidden>Card <select id="cardsel"></select></label>
   <p class="leg">Faded tiles are ones you still need. A purple J means one of your jokers fills that spot. Hands that need scarce tiles rank lower. Tap Pin to keep your target hand on top.</p>
-  <label class="tog"><input type="checkbox" id="hidec"> Hide concealed (C) hands <span class="meta">for after you've exposed tiles</span></label>
+  <label class="tog" id="conctog"><input type="checkbox" id="hidec"> Hide concealed (C) hands <span class="meta">for after you've exposed tiles</span></label>
+  <label class="tog" id="pairtog"><input type="checkbox" id="hidep"> Hide all hands that have pairs <span class="meta">jokers can't fill pairs</span></label>
+  <label class="tog" id="matchtog"><input type="checkbox" id="matchtop"> Match my rack to the #1 hand <span class="meta">off: Bams, Craks, Dots, Winds, Other</span></label>
   <p id="srtop" class="sr-only" aria-live="polite"></p>
   <div id="results"></div>
   <details id="gamelog" class="gamelog"><summary>Game log <span id="logsum" class="meta"></span></summary><div id="logbody"></div></details>
@@ -456,7 +460,7 @@ body:not(.admin) .admin-only{display:none!important}
 .sw input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:left .15s}
 .sw input:checked{background:#0f5a3c}.sw input:checked::after{left:23px}.sw input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .setadmin{margin-top:16px;padding-top:6px;border-top:2px solid var(--line)}.setadmin h3{margin:10px 0 0;font-size:17px}
-body.f-no-dead #mdead,body.f-no-dead #deadbox,body.f-no-jx #mjx,body.f-no-jx #jxbox,body.f-no-deal #deal,body.f-no-conc .tog,body.f-no-pin .pinb,body.f-no-pin .pinlab{display:none!important}
+body.f-no-dead #mdead,body.f-no-dead #deadbox,body.f-no-jx #mjx,body.f-no-jx #jxbox,body.f-no-deal #deal,body.f-no-conc #conctog,body.f-no-pairs #pairtog,body.f-no-match #matchtog,body.f-no-pin .pinb,body.f-no-pin .pinlab{display:none!important}
 body.f-no-dead.f-no-jx .mode{display:none!important}
 .guru{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .guru.talk{animation:gurubob .5s ease-in-out 5}@keyframes gurubob{50%{transform:scale(1.08) rotate(-3deg)}}
@@ -582,9 +586,14 @@ function sortT(a){a.sort((x,y)=>ORDER.indexOf(x)-ORDER.indexOf(y))}
 function sortHand(){sortT(hand)}
 function counts(arr){const o={};arr.forEach(t=>o[t]=(o[t]||0)+1);return o}
 
+/* "Match my rack to the #1 hand": the tiles that hand uses, in the order it is printed (jokers in the spots they fill), then the tiles it doesn't use.
+   Only the order shown changes; hand itself stays sorted. Called by renderResults, which knows the #1 hand. */
+function matchOrder(r){const left=hand.map((t,i)=>[t,i]),take=t=>left.splice(left.findIndex(x=>x[0]===t),1)[0][1],idx=[];
+  r.g.forEach((gr,gi)=>gr.tiles.forEach((t,ti)=>{const m=r.s.marks[gi][ti];if(m!=='no')idx.push(take(m==='jk'?'J':t))}));return idx.concat(left.map(x=>x[1]))}
+function drawRack(r){const idx=r&&F.match&&$('matchtop').checked?matchOrder(r):hand.map((t,i)=>i);
+  $('rack').innerHTML=hand.length?idx.map(i=>tile(hand[i],'',`role="button" tabindex="0" data-i="${i}" aria-label="Remove ${tname(hand[i])} from your rack"`)).join(''):'<span class="empty">Your tiles will show here</span>'}
 function renderRack(){
   sortHand();
-  $('rack').innerHTML=hand.length?hand.map((t,i)=>tile(t,'',`role="button" tabindex="0" data-i="${i}" aria-label="Remove ${tname(t)} from your rack"`)).join(''):'<span class="empty">Your tiles will show here</span>';
   $('count').textContent=hand.length+' / 14';$('count').setAttribute('aria-label',hand.length+' of 14 tiles');
   const c=counts(hand),dc=counts(dead);
   const xc=counts(jx),deadMode=mode==='dead';$('picker').classList.toggle('dead',deadMode);
@@ -700,7 +709,7 @@ function score(groups,have){
   return{miss,ju,marks,unused};
 }
 
-let card={hands:[],errs:[]};
+let card={hands:[],errs:[]},tookMsg='';
 function deadCheck(groups,s,have,dc){const nat={};
   groups.forEach((g,gi)=>g.tiles.forEach((t,ti)=>{if(s.marks[gi][ti]==='no'&&!g.jok)nat[t]=(nat[t]||0)+1}));
   const short=Object.keys(nat).filter(t=>nat[t]>maxOf(t)-(have[t]||0)-(dc[t]||0));return short}
@@ -714,11 +723,15 @@ function chance(groups,s,have,dc,liveJ){const nat={},jk={};
     if(L<=1&&sp>=0)few.push([t,L])});
   return{pen,few}}
 const handKey=h=>h.sec+'|'+h.pat;
+// a pair is exactly two of the same tile side by side as printed (FF, 11, DD). "2026" has no pair; "369p" with p=3,6,9 prints as 3369, so it does
+const once=(b,c)=>b.split(c).length===2;
+const hasPair=h=>h.alts.some(a=>a.groups.some(g=>g.body.match(/(.)\1*/g).some(x=>x.length===2)||[['p',h.pset],['q',h.qset]].some(([v,set])=>once(g.body,v)&&(set||[]).some(n=>once(g.body,String(n))))));
 function renderResults(){
+  drawRack();
   const el=$('results');
   if(!hand.length){el.innerHTML='<p class="none">Add your tiles above to see which hands you\'re closest to.</p>';return}
   if(!card.hands.length){el.innerHTML='<p class="none">Add some hands to your card below.</p>';return}
-  const have=counts(hand),dc=F.dead?counts(dead):{},hideC=F.conc&&$('hidec').checked,pin=F.pin?store.get('mj.pin')||'':'';
+  const have=counts(hand),dc=F.dead?counts(dead):{},hideC=F.conc&&$('hidec').checked,hideP=F.pairs&&$('hidep').checked,pin=F.pin?store.get('mj.pin')||'':'';
   const liveJ=Math.max(0,8-(have.J||0)-(F.jx?jx.length:0));
   // score every variation, then run the slower dead/chance checks only on ones within 2 tiles of the closest
   const pick=(h,hv)=>{const all=h.vars.map(g=>[g,fastMiss(g,hv)]);let m=99;for(const[,x]of all)if(x<m)m=x;
@@ -727,10 +740,10 @@ function renderResults(){
       if(!best||(+s.dead)-(+best.dead)<0||(s.dead===best.dead&&(s.eff<best.eff-1e-9||(Math.abs(s.eff-best.eff)<1e-9&&s.ju<best.ju)))){best=s;bg=g}}
     if(best.dead){for(const [g,x] of all){if(x<=m+2)continue;const s=score(g,hv),sh=F.dead?deadCheck(g,s,hv,dc):[];if(!sh.length){s.dead=false;s.short=[];s.eff=s.miss;s.few=[];best=s;bg=g;break}}}
     return{s:best,g:bg}};
-  const ranked=card.hands.filter(h=>!(hideC&&h.conc)).map(h=>({h,...pick(h,have)}))
+  const ranked=card.hands.filter(h=>!(hideC&&h.conc)&&!(hideP&&hasPair(h))).map(h=>({h,...pick(h,have)}))
     .sort((a,b)=>(+(handKey(b.h)===pin))-(+(handKey(a.h)===pin))||(+a.s.dead)-(+b.s.dead)||a.s.eff-b.s.eff||a.s.miss-b.s.miss||b.h.pts-a.h.pts);
-  lastRanked=ranked;
-  if(!ranked.length){el.innerHTML='<p class="none">Every hand on the card is concealed. Untick "Hide concealed (C) hands" to see them.</p>';return}
+  lastRanked=ranked;if(ranked.length)drawRack(ranked[0]);
+  if(!ranked.length){el.innerHTML=`<p class="none">Every hand on the card is hidden. Untick ${[hideC&&'"Hide concealed (C) hands"',hideP&&'"Hide all hands that have pairs"'].filter(Boolean).join(' or ')} to see them.</p>`;return}
   const live=ranked.filter(r=>!r.s.dead||handKey(r.h)===pin),top=live.slice(0,3);
   const passT=hand.filter(t=>t!=='J'&&top.length&&top.every(r=>r.s.unused.includes(t)));
   const passUnique=[];const pc=counts(passT);const tc=top.map(r=>counts(r.s.unused));
@@ -738,8 +751,13 @@ function renderResults(){
   // Charleston: try taking out each tile and see how much further the top 5 live hands get; pass the 3 that hurt least
   const ch=F.pass3&&hand.length>=9&&live.length?charleston(live.slice(0,5),have):[];sortT(ch);
   const sortedPass=passUnique.sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b));
-  const pt=t=>tile(t,'',`role="button" tabindex="0" data-t="${t}" aria-label="Take ${tname(t)} off your rack"`),tapH='<p class="taphint">Tap a tile to take it off your rack. Undo puts it back.</p>';
-  const passHTML=!F.pass3&&!F.safe?'':!F.safe?(ch.length===3?`<div class="pass"><strong>Best 3 to pass</strong> <span class="meta">(Charleston: least useful to your top hands)</span><div class="tiles">${ch.map(pt).join('')}</div>${tapH}</div>`:''):`<div class="pass">${ch.length===3?`<strong>Best 3 to pass</strong> <span class="meta">(Charleston: least useful to your top hands)</span><div class="tiles">${ch.map(pt).join('')}</div><div class="sub">`:'<div>'}<strong>Safe to pass or discard</strong> <span class="meta">(not used by any of your top 3 hands)</span><div class="tiles">${sortedPass.length?sortedPass.map(pt).join(''):'<span class="none">Every tile helps at least one of your top hands.</span>'}</div></div>${tapH}</div>`;
+  // tapping a suggestion only marks it; nothing leaves the rack (and the suggestions stay put) until Confirm. sel: how many of each tile are marked
+  const sel={},took=tookMsg;tookMsg='';
+  const pts=l=>`<div class="tiles">${l.map(t=>tile(t,'',`role="button" tabindex="0" data-t="${t}" aria-pressed="false" aria-label="Choose ${tname(t)}"`)).join('')}</div>`;
+  const bestHTML=ch.length===3?`<strong>Best 3 to pass</strong> <span class="meta">(Charleston: least useful to your top hands)</span>${pts(ch)}`:'';
+  const safeHTML=F.safe?`<div${bestHTML?' class="sub"':''}><strong>Safe to pass or discard</strong> <span class="meta">(not used by any of your top 3 hands)</span>${sortedPass.length?pts(sortedPass):'<div class="tiles"><span class="none">Every tile helps at least one of your top hands.</span></div>'}</div>`:'';
+  const tappable=bestHTML||(F.safe&&sortedPass.length);
+  const passHTML=!bestHTML&&!safeHTML?'':`<div class="pass">${bestHTML}${safeHTML}${tappable?'<div class="pconf"><button type="button" id="passgo" class="primary" disabled></button><button type="button" id="passno" hidden>Cancel</button></div>':''}<p class="taphint" role="status">${took||(tappable?'Tap the tiles you want to pass or discard, then Confirm. Nothing moves until you do.':'')}</p></div>`;
   // call helper: should I call the last discard?
   let callHTML='';
   if(!F.call||!F.dead);
@@ -775,8 +793,15 @@ function renderResults(){
     const ci=$('callit');if(ci)ci.onclick=()=>{const t=lastDisc;snap();const k=dead.lastIndexOf(t);if(k>=0)dead.splice(k,1);hand.push(t);setDisc('');renderRack();
       $('phint').textContent=`Moved ${tname(t)} to your rack. Expose the group, then discard a tile and take it off your rack.`};
     el.querySelectorAll('.swapit').forEach(b=>b.onclick=()=>{const t=b.dataset.t;snap();hand.splice(hand.indexOf(t),1);hand.push('J');jx.splice(jx.indexOf(t),1);dead.push(t);renderRack()});
-    const takeOff=b=>{const t=b.dataset.t,k=hand.indexOf(t);if(k<0)return;snap();hand.splice(k,1);renderRack()};
-    el.querySelectorAll('.pass .t[data-t]').forEach(b=>{b.onclick=()=>takeOff(b);b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();takeOff(b)}}});
+    const pg=$('passgo');if(pg){const ts=[...el.querySelectorAll('.pass .t[data-t]')];
+      const paint=()=>{el.querySelectorAll('.pass .tiles').forEach(box=>{const seen={};box.querySelectorAll('.t').forEach(b=>{const t=b.dataset.t;seen[t]=(seen[t]||0)+1;const on=seen[t]<=(sel[t]||0);b.classList.toggle('sel',on);b.setAttribute('aria-pressed',String(on))})});
+        const n=Object.values(sel).reduce((a,x)=>a+x,0);pg.disabled=!n;pg.textContent=n?`Confirm (${n} tile${n>1?'s':''})`:'Confirm';$('passno').hidden=!n};
+      const mark=b=>{const t=b.dataset.t;sel[t]=(sel[t]||0)+(b.classList.contains('sel')?-1:1);paint()};
+      ts.forEach(b=>{b.onclick=()=>mark(b);b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();mark(b)}}});
+      $('passno').onclick=()=>{Object.keys(sel).forEach(t=>delete sel[t]);paint()};
+      pg.onclick=()=>{const out=ORDER.flatMap(t=>Array(sel[t]||0).fill(t)).filter(t=>hand.includes(t));if(!out.length)return;snap();out.forEach(t=>hand.splice(hand.indexOf(t),1));
+        tookMsg=`Took off ${out.map(tname).join(', ')}. Undo puts ${out.length>1?'them':'it'} back.`;renderRack()};
+      paint()}
     el.querySelectorAll('.wonbtn').forEach(b=>b.onclick=()=>{logWin(ranked[+b.dataset.i].h);b.outerHTML='<p class="wonmsg" role="status">Saved to your game log. Tap New game for the next hand.</p>'});
     const mb=$('more');if(mb)mb.onclick=()=>show(ranked.length)};
   show(8);
@@ -809,7 +834,12 @@ function drawLog(){const l=getLog(),pts=l.reduce((a,x)=>a+(x.pts||0),0);$('logsu
   $('logundo').onclick=()=>{const k=getLog();k.pop();store.set('mj.log',JSON.stringify(k));drawLog()};
   $('logclear').onclick=()=>{if(!logArm){logArm=true;$('logclear').textContent='Tap again to clear all wins';return}logArm=false;store.set('mj.log','[]');drawLog()}}
 /* ---------- What's new: shown once after an update (not on a first visit) ---------- */
-const NEWS={id:'2026-12-13-all',date:'December 13, 2026',intro:'Everything MJ Finder can do:',groups:[
+const NEWS={id:'2026-12-18-2.9',date:'December 18, 2026',intro:'New in this update, then everything MJ Finder can do:',groups:[
+  ['New',[
+    ['pairs','<b>Hide all hands that have pairs</b>, under Hide concealed (C) hands.'],
+    ['','<b>Confirm before passing</b>: tap the suggested tiles, then Confirm. The suggestions stay put until you do.'],
+    ['match','<b>Match my rack to the #1 hand</b>: your rack lines up in the order of your best hand, with the tiles it doesn\'t use at the end.'],
+    ['','<b>Ask for the password</b> can be turned off in Settings (Extras tab) to stay signed in on your phone.']]],
   ['Entering tiles',[
     ['','<b>Tap tiles</b> to add them to your rack; tap a rack tile to take it back. <b>Undo</b> and <b>Clear</b> are under the rack.'],
     ['dead','<b>Dead tiles</b> switch: mark tiles other players discard or expose.'],
@@ -827,7 +857,7 @@ const NEWS={id:'2026-12-13-all',date:'December 13, 2026',intro:'Everything MJ Fi
     ['','<b>View</b> shows the whole card with your top 3 hands highlighted, opened at your #1 pick.'],
     ['','<b>Card</b> menu to switch cards when there is more than one (for example 2026 and 2027).']]],
   ['Helpers',[
-    ['pass3','<b>Best 3 to pass</b> for the Charleston. Tap a tile to take it off your rack.'],
+    ['pass3','<b>Best 3 to pass</b> for the Charleston. Tap the tiles, then Confirm to take them off your rack.'],
     ['safe','<b>Safe to pass or discard</b>: tiles none of your top hands use.'],
     ['call','<b>Call helper</b>: says whether to call the last discard, and why.'],
     ['jx','<b>Joker swap</b>: tells you when you can trade a tile for a joker on another rack.'],
@@ -960,29 +990,35 @@ addEventListener('hashchange',openShared);
 $('deal').onclick=()=>{snap();const w=WALL.slice();for(let i=w.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[w[i],w[j]]=[w[j],w[i]]}
   hand=w.slice(0,14);dead=[];jx=[];setDisc('');store.set('mj.pin','');setMode('rack');$('phint').textContent='Practice hand dealt (14 tiles, as East). Pass 3 using Best 3 to pass, or tap Deal again for a new one.'};
 /* ---------- settings: which features are on ---------- */
-const FEATS=[['Display',[['big','Bigger tiles and text','5 tiles per row in the picker, larger results'],['conc','Hide concealed (C) hands option','A checkbox above the results, for after you\'ve exposed tiles']]],
+const FEATS=[['Display',[['big','Bigger tiles and text','5 tiles per row in the picker, larger results'],['conc','Hide concealed (C) hands option','A checkbox above the results, for after you\'ve exposed tiles'],['pairs','Hide hands that have pairs option','A checkbox above the results. Jokers can\'t fill pairs'],
+    ['match','Match my rack to the #1 hand option','A checkbox above the results that puts your rack in the order of your #1 hand']]],
   ['Charleston',[['pass3','Best 3 to pass','Suggests the 3 tiles your top hands need least'],['safe','Safe to pass or discard','Tiles none of your top 3 hands use']]],
   ['During play',[['need','Still need','Lists the exact tiles each hand is missing'],['chance','Rank by real chances','Hands needing tiles that are nearly gone rank lower'],['pin','Pin a target hand','Keeps your chosen hand at the top'],
     ['dead','Dead tiles','Mark discards and exposures; hands that can\'t be made are marked Dead'],['call','Call helper','Says whether to call the last discard (needs Dead tiles)'],['jx','Their jokers and joker swap','Tells you when you can swap a tile for a joker on another rack']]],
-  ['Extras',[['share','Share hand','A button that sends a link to your rack'],['log','Game log','Save your wins and see the hands you make most'],['deal','Deal a practice hand','A button that deals 14 random tiles'],['guru','Mahjong Guru sound','Double-tap the Guru on the lock screen']]]];
-const FKEYS=FEATS.flatMap(g=>g[1].map(f=>f[0])),ALL=Object.fromEntries(FKEYS.map(k=>[k,k!=='big']));
-const SIMPLE=Object.fromEntries(FKEYS.map(k=>[k,['need','conc','guru'].includes(k)]));
+  ['Extras',[['share','Share hand','A button that sends a link to your rack'],['log','Game log','Save your wins and see the hands you make most'],['deal','Deal a practice hand','A button that deals 14 random tiles'],['guru','Mahjong Guru sound','Double-tap the Guru on the lock screen'],
+    ['login','Ask for the password','Turn off to stay signed in on this phone. It may ask one more time, and again if the password changes']]]];
+/* personal settings: kept on this phone only, never part of Simple, Everything or the card's starting settings. [storage key, value when on, value when off, on by default] */
+const LOCAL={big:['mj.big','1','0',false],login:['mj.login','1','0',true]};
+const getLocal=k=>{const[key,on,,def]=LOCAL[k],v=store.get(key);return v===null?def:v===on};
+const locals=o=>Object.fromEntries(Object.keys(LOCAL).map(k=>[k,o[k]]));
+const FKEYS=FEATS.flatMap(g=>g[1].map(f=>f[0])),ALL=Object.fromEntries(FKEYS.map(k=>[k,LOCAL[k]?LOCAL[k][3]:true]));
+const SIMPLE=Object.fromEntries(FKEYS.map(k=>[k,['need','conc','pairs','match','guru'].includes(k)]));
 const NEEDS={call:'dead'};
 let defSet=null;try{defSet=JSON.parse(store.get('mj.defset')||'null')}catch(e){}
 function ownSet(){try{return JSON.parse(store.get('mj.settings')||'null')}catch(e){return null}}
 const presetOf=o=>o&&o.preset==='simple'?SIMPLE:ALL;
 const baseSet=()=>Object.fromEntries(FKEYS.map(k=>[k,defSet&&k in defSet?!!defSet[k]:presetOf(defSet)[k]]));
-function curSet(){const o=ownSet()||{},b=o.preset?presetOf(o):baseSet();const c=Object.fromEntries(FKEYS.map(k=>[k,k in o?!!o[k]:b[k]]));c.big=store.get('mj.big')==='1';return c}
+function curSet(){const o=ownSet()||{},b=o.preset?presetOf(o):baseSet();const c=Object.fromEntries(FKEYS.map(k=>[k,k in o?!!o[k]:b[k]]));Object.keys(LOCAL).forEach(k=>c[k]=getLocal(k));return c}
 let F=curSet();
 function applyF(){F=curSet();FKEYS.forEach(k=>document.body.classList.toggle('f-no-'+k,!F[k]));document.body.classList.toggle('big',F.big);tileMeasured=false;
-  if(!F.conc&&$('hidec').checked){$('hidec').checked=false}
+  if(!F.conc)$('hidec').checked=false;if(!F.pairs)$('hidep').checked=false;if(!F.match)$('matchtop').checked=false;
   if((mode==='dead'&&!F.dead)||(mode==='jx'&&!F.jx))setMode('rack');else renderRack()}
 function setF(next,changed){Object.entries(NEEDS).forEach(([k,need])=>{if(next[k]&&!next[need]){if(changed===need)next[k]=false;else next[need]=true}});
-  store.set('mj.big',next.big?'1':'0');const b=baseSet(),mine={};FKEYS.forEach(k=>{if(k!=='big')mine[k]=!!next[k]});
+  Object.entries(LOCAL).forEach(([k,[key,on,off]])=>store.set(key,next[k]?on:off));if(changed==='login')loginChanged(next.login);const b=baseSet(),mine={};FKEYS.forEach(k=>{if(!LOCAL[k])mine[k]=!!next[k]});
   if(same(mine,SIMPLE))mine.preset='simple';else if(same(mine,ALL))mine.preset='all';
-  if(FKEYS.some(k=>k!=='big'&&mine[k]!==b[k]))store.set('mj.settings',JSON.stringify(mine));else try{localStorage.removeItem('mj.settings')}catch(e){}
+  if(FKEYS.some(k=>!LOCAL[k]&&mine[k]!==b[k]))store.set('mj.settings',JSON.stringify(mine));else try{localStorage.removeItem('mj.settings')}catch(e){}
   applyF();drawSet()}
-const same=(a,b)=>FKEYS.every(k=>k==='big'||!!a[k]===!!b[k]);
+const same=(a,b)=>FKEYS.every(k=>LOCAL[k]||!!a[k]===!!b[k]);
 let setTab=0;
 function drawSet(){const c=curSet();
   const on=g=>g[1].filter(([k])=>c[k]).length;
@@ -997,9 +1033,9 @@ $('setlist').addEventListener('keydown',e=>{if(!e.target.closest('.stab'))return
   if(e.key==='ArrowRight')i=(i+1)%n;else if(e.key==='ArrowLeft')i=(i+n-1)%n;else if(e.key==='Home')i=0;else if(e.key==='End')i=n-1;else return;
   e.preventDefault();setTab=i;drawSet();$('stab'+i).focus()});
 $('setlist').addEventListener('change',e=>{const i=e.target.closest('input[data-f]');if(!i)return;setF({...curSet(),[i.dataset.f]:i.checked},i.dataset.f)});
-$('psimple').onclick=()=>setF({...SIMPLE,big:F.big});$('pall').onclick=()=>setF({...ALL,big:F.big});
+$('psimple').onclick=()=>setF({...SIMPLE,...locals(F)});$('pall').onclick=()=>setF({...ALL,...locals(F)});
 $('setreset').onclick=()=>{try{localStorage.removeItem('mj.settings')}catch(e){}applyF();drawSet()};
-$('setmkdef').onclick=()=>{const c=curSet();delete c.big;if(same(c,SIMPLE))c.preset='simple';else if(same(c,ALL))c.preset='all';defSet=c;store.set('mj.defset',JSON.stringify(c));saveText($('cardtxt').value,true);drawSet();
+$('setmkdef').onclick=()=>{const c=curSet();Object.keys(LOCAL).forEach(k=>delete c[k]);if(same(c,SIMPLE))c.preset='simple';else if(same(c,ALL))c.preset='all';defSet=c;store.set('mj.defset',JSON.stringify(c));saveText($('cardtxt').value,true);drawSet();
   $('setmsg').className='bmsg ok';$('setmsg').textContent='Saved for the card. Publish the card (Admin → Publish tab) to send these to players.'};
 let setOpener=null;
 function openSet(){setOpener=document.activeElement;drawSet();$('setmsg').textContent='';$('setdlg').hidden=false;document.body.style.overflow='hidden';$('setclose').focus()}
@@ -1014,6 +1050,8 @@ document.addEventListener('keydown',e=>{if($('setdlg').hidden)return;if(e.key===
 applyF();drawLog();openShared();showNews();
 $('setnews').onclick=()=>{closeSet();showNews(true);setTimeout(()=>{const y=$('news').getBoundingClientRect().top+scrollY-document.querySelector('.dock').offsetHeight-8;scrollTo({top:Math.max(0,y)});$('newsok').focus({preventScroll:true})},50)};
 $('hidec').checked=store.get('mj.hidec')==='1';$('hidec').onchange=()=>{store.set('mj.hidec',$('hidec').checked?'1':'0');renderResults()};
+$('matchtop').checked=store.get('mj.match')==='1';$('matchtop').onchange=()=>{store.set('mj.match',$('matchtop').checked?'1':'0');renderResults()};
+$('hidep').checked=store.get('mj.hidep')==='1';$('hidep').onchange=()=>{store.set('mj.hidep',$('hidep').checked?'1':'0');renderResults()};
 
 
 /* ---------- full card viewer popup ---------- */
@@ -1059,7 +1097,15 @@ const sess={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},s
 let lockedMode=false,adminHash=store.get('mj.adminhash')||'';
 const b64=u=>{u=new Uint8Array(u);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
 const ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-async function keyFrom(pw,salt,iter){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+/* "Ask for the password" off: the phone keeps the password as a key the browser can use but nobody can read back (non-extractable, in IndexedDB).
+   It still opens the card after the card is updated, until the password changes. The card file itself stays locked. */
+const pwKey=pw=>crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+function keyDb(mode,fn){return new Promise((ok,no)=>{const o=indexedDB.open('mjfinder',1);o.onupgradeneeded=()=>o.result.createObjectStore('keys');o.onerror=()=>no(o.error);
+  o.onsuccess=()=>{const db=o.result;try{const tx=db.transaction('keys',mode),q=fn(tx.objectStore('keys'));tx.oncomplete=()=>{db.close();ok(q.result)};tx.onerror=tx.onabort=()=>{db.close();no(tx.error)}}catch(e){db.close();no(e)}}})}
+const keyGet=()=>keyDb('readonly',k=>k.get('card')).catch(()=>null),keySet=k=>keyDb('readwrite',s=>s.put(k,'card')).catch(()=>{}),keyDel=()=>keyDb('readwrite',s=>s.delete('card')).catch(()=>{});
+let cardKey=null;
+function loginChanged(ask){if(ask)keyDel();else if(cardKey)keySet(cardKey)}
+async function keyFrom(pw,salt,iter){const base=typeof pw==='string'?await pwKey(pw):pw;
   return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
 async function lockJson(obj,pw){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),iter=250000;
   const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await keyFrom(pw,salt,iter),new TextEncoder().encode(JSON.stringify(obj)));
@@ -1068,7 +1114,7 @@ async function unlockJson(j,pw){const e=j.encrypted;const pt=await crypto.subtle
 let lockResolve=null,lockMode='';
 function lockDlg(mode,src){
   lockMode=mode;$('lerr').textContent='';$('lpw').value='';$('lpw2').value='';$('lform').hidden=false;$('ldone').hidden=true;
-  const M={unlock:['This App is Locked',`You won't be asked again until you close this browser.`,'Unlock'],
+  const M={unlock:['This App is Locked',F.login?`You won't be asked again until you close this browser.`:`You won't be asked again on this phone unless the password changes.`,'Unlock'],
     lock:['Lock with a password','This makes a locked copy of your hands. Nobody can read it, even in a text editor, without the password. There is no way to recover a forgotten password.','Lock'],
     admin:['Administrator','Enter the admin password to show the card editor.','Sign in'],
     adminset:['Set admin password',adminHash?'Choose a new admin password.':'No admin password is set yet. Choose one. It is saved into your card file when you use Copy as JSON or Lock, so it works everywhere you share that file.','Save password']}[mode];
@@ -1082,7 +1128,8 @@ function closeLock(v){$('lock').hidden=true;document.body.style.overflow='';
 let pendingLocked=null,lastLockedSrc='';
 $('lcunlock').onclick=()=>{const j=pendingLocked,src=lastLockedSrc;if(!j)return;
   askUnlock(j,src).then(p=>{if(!p)return;lockedMode=true;store.set('mj.locked',JSON.stringify(j));try{localStorage.removeItem('mj.card')}catch(e){}applyPlain(p,src+' (locked)')})};
-function askUnlock(j,src){if(!crypto.subtle){$('cardsrc').textContent='This page must be opened from an https address to unlock the card.';return Promise.resolve(null)}
+async function askUnlock(j,src){if(!crypto.subtle){$('cardsrc').textContent='This page must be opened from an https address to unlock the card.';return null}
+  if(!F.login){const k=await keyGet();if(k)try{const plain=await unlockJson(j,k);cardKey=k;return plain}catch(e){}}
   pendingLocked=j;lastLockedSrc=src;lockDlg('unlock',src);return new Promise(r=>lockResolve=r)}
 $('lform').onsubmit=async e=>{e.preventDefault();if($('lgo').disabled)return;const pw=$('lpw').value;if(!pw){$('lerr').textContent='Enter a password.';return}
   const goTxt=$('lgo').textContent;$('lgo').disabled=true;$('lerr').textContent='';$('lgo').textContent={unlock:'Unlocking…',lock:'Locking…',admin:'Checking…',adminset:'Saving…'}[lockMode];
@@ -1090,7 +1137,8 @@ $('lform').onsubmit=async e=>{e.preventDefault();if($('lgo').disabled)return;con
     if(lockMode==='admin'){if(await checkPw(pw,adminHash)){setAdmin(true);closeLock(true)}else $('lerr').textContent='That password is not right.';return}
     if(lockMode==='adminset'){adminHash=await makePw(pw);store.set('mj.adminhash',adminHash);setAdmin(true);closeLock(true);
       $('cardmsg').innerHTML='<span class="ok">Admin password saved on this device. Publish the card (Publish tab) so it applies everywhere.</span>';return}
-    if(lockMode==='unlock'){let plain;try{plain=await unlockJson(pendingLocked,pw)}catch(err){$('lerr').textContent='That password is not right.';return}closeLock(plain)}
+    if(lockMode==='unlock'){let plain;try{plain=await unlockJson(pendingLocked,pw)}catch(err){$('lerr').textContent='That password is not right.';return}
+      cardKey=await pwKey(pw);if(!F.login)await keySet(cardKey);closeLock(plain)}
     else{if(pw.length<6){$('lerr').textContent='Use at least 6 characters.';return}if(pw!==$('lpw2').value){$('lerr').textContent='The two passwords don\'t match.';return}
       const locked=await lockJson(textToJson($('cardtxt').value),pw);$('lout').value=JSON.stringify(locked,null,2);
       $('lform').hidden=true;$('ldone').hidden=false;$('ldmsg').textContent='Locked. Save this as mahjong_hands.json and share it with the password.';}
@@ -1395,7 +1443,7 @@ renderRack();
 </script>
 <div id="updbar" class="updbar" role="status" hidden><span>A new version is ready.</span><button type="button" id="updbtn">Update</button></div>
 <script>{/* App version: bump with each release and add a line to VERSIONS.md. */
-const APP_VERSION='2.8';const bs=(document.querySelector('meta[name=app-build]')||{}).content||'';
+const APP_VERSION='2.9';const bs=(document.querySelector('meta[name=app-build]')||{}).content||'';
 window.setVer=()=>{const v=document.getElementById('setver');if(!v)return;const y=window.mjCardYear||'';v.textContent='Mahjong Hand Finder v'+APP_VERSION+(y?' · '+y+' card':'')+(bs?' · build '+bs:'')};setVer();window.APP_VERSION=APP_VERSION}</script>
 <script>{/* Update check: Home Screen apps keep the old page; this fetches the page fresh and reloads when the build stamp changes. */
 const cur=(document.querySelector('meta[name=app-build]')||{}).content||'';let busy=false,nb='';

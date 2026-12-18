@@ -1,6 +1,6 @@
 # Mahjong Hand Finder versions
 
-Current version: **2.8** (shown at the bottom of **Settings**, with the build stamp, for example *Mahjong Hand Finder v2.8 · 2026 card · build 20261216-1800*).
+Current version: **2.9** (shown at the bottom of **Settings**, with the build stamp, for example *Mahjong Hand Finder v2.9 · 2026 card · build 20261218-1230*).
 
 The version number changes for each release. The build stamp changes every time the page is published, and phones use it to offer the update.
 
@@ -19,6 +19,7 @@ The version number changes for each release. The build stamp changes every time 
 | 2.6 | Dec 15, 2026 | Help and sharing at the bottom of Settings: How to use and How to install videos, the printable flyer (PDF), and Share the app |
 | 2.7 | Dec 15, 2026 | The version line at the bottom of Settings also shows which card year is loaded, for example *v2.7 · 2026 card* |
 | 2.8 | Dec 16, 2026 | **View** opens the card scrolled to your #1 pick, whichever hand you tapped View on |
+| 2.9 | Dec 18, 2026 | **Hide all hands that have pairs**; pass and discard suggestions wait for **Confirm**; **Match my rack to the #1 hand**; **Ask for the password** can be turned off to stay signed in on a phone |
 
 ## How to release a new version
 
