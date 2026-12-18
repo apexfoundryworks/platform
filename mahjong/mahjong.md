@@ -68,7 +68,7 @@ The **Call helper** needs **Dead tiles**: turning the call helper on also turns 
 - **Pin** – keeps your target hand at the top. **Unpin** lets the list re-rank. The pass suggestions favor the pinned hand.
 - **Hide concealed (C) hands** – for after you've exposed tiles.
 - **Hide all hands that have pairs** – hides every hand with exactly two of a tile together as printed, such as FF, 11 or DD. 2026 doesn't count as a pair.
-- **Match my rack to the #1 hand** – lines up your rack in the order the top hand is printed, with jokers in the spots they fill and the tiles it doesn't use at the end. It follows along when the top hand changes, or stays on your pinned hand. Unchecked, the rack goes Bams, Craks, Dots, Winds, Other.
+- **Match my rack to the #1 hand** – lays out your rack in the top hand's groups as printed, like 222 · 5555 · DDDD. Faded tiles are the ones you still need (tapping them does nothing), jokers sit in the spots they fill, and tiles the hand doesn't use go below under **Not in this hand**. It follows along when the top hand changes, or stays on your pinned hand. Unchecked, the rack goes Bams, Craks, Dots, Winds, Other.
 - **Card** menu – shown when there is more than one card (for example 2026 and 2027). Pick the one you're playing.
 - **View** – shows the whole card with your top 3 hands highlighted (gold 1, silver 2, bronze 3). Swipe or tap Next for other pages; tap a hand for its description; **Show all rows** removes the blur.
 

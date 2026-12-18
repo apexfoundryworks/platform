@@ -219,26 +219,33 @@ await test('hide hands that have pairs', async () => {
   await page.uncheck('#hidep');
 });
 
-await test('Match my rack to the #1 hand: hand order, spare tiles last, the right tile comes off, kept after a reload', async () => {
-  const rack = () => page.$$eval('#rack .t', l => l.map(x => x.querySelector('b').textContent + x.querySelector('i').textContent[0]).join(' '));
+await test('Match my rack to the #1 hand: groups, faded tiles still needed, spare tiles below, kept after a reload', async () => {
+  const read = sel => page.$$eval(sel, l => l.map(x => x.querySelector('b').textContent + x.querySelector('i').textContent[0]).join(' '));
+  const own = '#rack .t:not(.want)', rackH = () => page.$eval('#rack', r => r.offsetHeight);
   await page.click('#newgame');
-  await add(page, ['F', 'F', '2B', '2B', '2B', '4B', '4B', '4B', '4B', '6B', '6B', 'N', 'J', 'J']);
-  const std = await rack();
+  await add(page, ['F', 'F', '2B', '2B', '2B', '4B', '4B', '4B', '6B', '6B', 'N', 'J']);
+  const std = await read(own);
   await page.check('#matchtop');
-  // what the #1 hand shows as filled, in its own order, then whatever it doesn't use
-  const want = await page.$eval('#results .hand .pat', p => [...p.querySelectorAll('.t:not(.no)')].map(x => x.classList.contains('jk') ? 'JJ' : x.querySelector('b').textContent + x.querySelector('i').textContent[0]).join(' '));
-  const got = await rack();
-  ok(got !== std && got.startsWith(want), `rack ${got} / hand ${want}`);
-  ok(got.split(' ').sort().join() === std.split(' ').sort().join(), 'tiles lost or added');
-  ok(got.endsWith('NN'), 'the spare North is not last: ' + got);
+  // each rack group matches the #1 hand's group: same size, same tiles faded, jokers where that hand puts them
+  const groups = sel => page.$$eval(sel, l => l.map(g => [...g.querySelectorAll('.t')].map(x => x.matches('.want,.no') ? '-' : x.matches('.jk,.J') ? 'J' : x.querySelector('b').textContent).join('')).join(' '));
+  const rack = await groups('#rack .rg'), hand = (await groups('#results .pat .grp')).split(' ').slice(0, rack.split(' ').length).join(' ');
+  ok(rack && rack === hand, `rack ${rack} / hand ${hand}`);
+  ok(await page.evaluate(() => new Set([...document.querySelectorAll('#rack .rg .t')].map(t => Math.round(t.offsetHeight))).size === 1), 'rack tiles are not all the same height');
+  ok(rack.includes('-'), 'no faded tiles for what is still needed');
+  ok((await read(own)).split(' ').sort().join() === std.split(' ').sort().join(), 'tiles lost or added');
+  ok((await read('#rack .rx .t')) === 'NN', 'spare tiles: ' + await read('#rack .rx .t'));
   await page.screenshot({ path: path.join(out, `match-${browserName}.png`) });
-  await page.click('#rack .t >> nth=13');
-  ok(!(await rack()).includes('NN'), 'tapping the last tile took off a different one');
-  await page.click('#undo');
+  const h = await rackH();
+  await page.click('#rack .want >> nth=0', { force: true });
+  ok((await page.locator(own).count()) === 12, 'tapping a faded tile changed the rack');
+  await page.click('#rack .rx .t');
+  ok(!(await read(own)).includes('NN'), 'tapping the spare took off a different tile');
+  ok((await rackH()) === h, 'rack height jumped when a tile came off');
+  await page.click('#undo'); const got = await read('#rack .t');
   await page.reload(); await page.waitForTimeout(800);
-  ok((await rack()) === got, 'not kept after a reload: ' + await rack());
+  ok((await read('#rack .t')) === got, 'not kept after a reload');
   await page.uncheck('#matchtop');
-  ok((await rack()) === std, 'unchecking did not bring back the usual order');
+  ok((await read('#rack .t')) === std, 'unchecking did not bring back the usual rack');
 });
 
 await test('practice deal gives 14 tiles and New game clears them (Undo restores)', async () => {
