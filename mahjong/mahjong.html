@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-build" content="20261219-0100">
+<meta name="app-build" content="20261219-1330">
 <meta name="theme-color" content="#0f5a3c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -74,7 +74,7 @@ body.peek .dock{top:var(--hh,0px);padding-top:8px}
   <div class="hbtns"><button type="button" id="adminjump" class="hbtn admin-only" aria-label="Go to the admin tabs">Admin</button><button type="button" id="setbtn" class="sizebtn hbtn" aria-haspopup="dialog" aria-label="Settings"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.2 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1l.4 2.6h4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button></div>
   <h1 id="apptitle">Mahjong Hand Finder</h1>
   <p>Tap in your tiles and get the hands on your card ranked by how close you are.</p>
-</div><div class="wrap"><div class="playsw" role="group" aria-label="Play or practice"><button type="button" id="mplay" aria-pressed="true">Play</button><button type="button" id="mprac" aria-pressed="false">Practice</button></div></div></header>
+</div><div class="wrap"><div class="playsw" role="group" aria-label="Play, game or practice"><button type="button" id="mplay" aria-pressed="true">Play</button><button type="button" id="mgame" aria-pressed="false">Game</button><button type="button" id="mprac" aria-pressed="false">Practice</button></div></div></header>
 <div class="dock"><div class="wrap">
   <div class="prac-only"><div class="rack" id="prack" role="group" aria-label="Practice rack"></div>
     <div class="bar"><button type="button" id="psort">Sort by suit</button><button type="button" id="pdeal">New tiles</button><span class="count" id="pcount" aria-live="polite" aria-atomic="true"></span></div></div>
@@ -108,7 +108,7 @@ body.peek .dock{top:var(--hh,0px);padding-top:8px}
 .pk.dead .t{filter:grayscale(.35)}.picker .t s.d{background:#5b5f66}.picker .t s.d2{left:-3px;right:auto;background:#5b5f66}.picker .t s.j{background:var(--jok)}
 </style>
 <style>
-.playsw{display:grid;grid-template-columns:1fr 1fr;max-width:420px;margin-top:12px;padding:3px;gap:3px;border-radius:12px;background:#0000003d}
+.playsw{display:grid;grid-template-columns:repeat(3,1fr);max-width:420px;margin-top:12px;padding:3px;gap:3px;border-radius:12px;background:#0000003d}
 .playsw button{border:0;border-radius:9px;background:transparent;color:#fff;font-weight:800}.playsw button[aria-pressed=true]{background:#fff;color:#18221c}.playsw button:focus-visible{outline-color:#fff}
 /* Practice: blue instead of green, its own rack, and none of the Play screen (so no tips) */
 body:not(.practice) .prac-only,body.practice .picker,body.practice .res,body.practice #rack,body.practice #rack+.bar{display:none!important}
@@ -138,6 +138,24 @@ body.practice header p{color:#cfdcf3}body.practice .dock button:not(.grip),body.
 #ppass{width:100%;min-height:50px;font-weight:800;margin-top:10px;background:#274b86;border-color:#274b86;color:#fff}#ppass:disabled{opacity:.55;cursor:default;background:transparent;border-color:var(--line);color:inherit}
 .pround{border-top:1px solid var(--line);padding:10px 0}.pround h4{margin:0;font-size:16px;display:flex}.pround h4 span{margin-left:auto;font-size:14px;color:var(--mut)}.pround .pgot{margin:6px 0 0}.pround .lab{min-width:76px}.pround summary{cursor:pointer;font-weight:700;font-size:15px;min-height:40px;display:flex;align-items:center;color:light-dark(#274b86,#9dbcf0)}.pround summary::before{content:"▸";margin-right:6px}.pround details[open] summary::before{content:"▾"}.pround .pwhy{margin:10px 0 0}.pstep>.pround-n{font-weight:700;margin-bottom:6px;font-size:14px}.pask{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.pask button{min-height:50px;font-weight:800;padding:0 6px}#pmore{background:#274b86;border-color:#274b86;color:#fff}
 </style>
+<style>
+/* Game: everything for a turn on one phone screen. Same tiles as Play, its own layout */
+body:not(.game) #game,body.game .dock,body.game .picker,body.game .res,body.game .hwrap{display:none!important}
+body.game .playsw{margin-top:0}body.game header{padding-block:max(6px,env(safe-area-inset-top)) 6px}body.game .playsw button{min-height:36px}
+#game{padding-block:8px 16px;display:grid;gap:8px;max-width:560px;-webkit-user-select:none;user-select:none}
+#game .grack{min-height:0;padding:7px}#game .grack .t{aspect-ratio:5/6}#game .grack .t.go{outline:3px solid #ffd34d;outline-offset:1px}#game .grack .t.slot{visibility:hidden}
+.gadv{display:flex;align-items:center;gap:10px;min-height:62px;padding:6px 10px;border-radius:12px;border:1px solid var(--line);border-left:5px solid #8a8f97;background:var(--card);font-size:15px;line-height:1.25}
+.gadv p{margin:0;flex:1}.gadv b{font-size:18px}.gadv .t{width:34px}.gadv button{flex:none;min-height:46px;font-weight:800;padding:0 12px}.gadv.yes{border-left-color:#0f5a3c;background:light-dark(#eaf6ef,#16301f)}.gadv.yes button{background:#0f5a3c;border-color:#0f5a3c;color:#fff}
+.gturn{display:grid;grid-template-columns:1fr 1fr auto;gap:8px}.gturn button{min-height:46px;font-weight:800;padding:0 10px}.gturn button[aria-pressed=true]{background:#0f5a3c;border-color:#0f5a3c;color:#fff}.gturn button:disabled{opacity:.45;cursor:default}
+.gpad{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px 4px}.gpad .t{width:100%;aspect-ratio:5/6;cursor:pointer}.gpad .t b{font-size:clamp(15px,4.6vw,22px)}.gpad .t i{font-size:clamp(7.5px,2.1vw,10px);margin-top:2px}.gpad .t[disabled]{opacity:.35;cursor:default}.gpad .t.nd{outline:2.5px solid #e0a100;outline-offset:0}
+.gpad .t s{position:absolute;top:-5px;right:-3px;background:#5b5f66;color:#fff;text-decoration:none;font-size:11px;font-weight:800;border-radius:9px;min-width:18px;height:18px;display:grid;place-items:center}.gpad .t s.m{background:var(--acc)}
+.ghead{margin:0;font-size:13px;line-height:1.2;color:var(--mut)}.ghands{display:grid;gap:6px}
+.gmh{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:5px 10px 6px;cursor:pointer}.gmh .gt{display:flex;align-items:center;gap:8px;font-size:14px;line-height:1.3}.gmh .gn{flex:1;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gmh .ga{font-weight:800;color:#fff;background:#0f5a3c;border-radius:999px;padding:0 9px}.gmh .ga.dead{background:#8a8f97}
+.gmh .cl{margin-top:1px;font-size:clamp(14px,4vw,17px);flex-wrap:nowrap;overflow:hidden;white-space:nowrap}.gmh .cl .ds,.gmh .cl .dots{display:none}.gmh .cl .end{flex:none;margin-left:auto}
+#gnew{justify-self:start;min-height:40px;font-size:15px}
+@media(max-height:780px){#game{gap:6px}#game .grack .t,.gpad .t{aspect-ratio:1}#game .grack .t i,.gpad .t i{margin-top:1px}.gpad{gap:5px 4px}.gadv{min-height:54px;padding-block:3px}.gturn button{min-height:42px}.gmh{padding-block:2px 3px}}
+</style>
+<section class="wrap" id="game" aria-label="Game"></section>
 <section class="wrap practice-sec prac-only" id="practice"></section>
 <section class="wrap picker">
   <div id="news" class="news" role="region" aria-labelledby="newstitle" hidden></div>
@@ -145,7 +163,7 @@ body.practice header p{color:#cfdcf3}body.practice .dock button:not(.grip),body.
   <div class="mode" role="group" aria-label="Tapping a tile adds it to"><button type="button" id="mrack" class="on" aria-pressed="true">My rack</button><button type="button" id="mdead" aria-pressed="false">Dead tiles</button><button type="button" id="mjx" aria-pressed="false">Their jokers</button></div>
   <div class="gamerow"><button type="button" id="newgame">New game</button><button type="button" id="share">Share hand</button><button type="button" id="deal">Deal a practice hand</button></div>
   <p class="hint" id="phint">Tap a tile on the rack to take it back.</p>
-  <div class="deadbox" id="deadbox" hidden><div class="dtop"><strong>Dead tiles</strong> <span class="meta">discarded or exposed by other players</span><button type="button" id="dclear">Clear</button></div><div class="tiles" id="dead"></div></div>
+  <div class="deadbox" id="deadbox" hidden><div class="dtop"><strong>Dead tiles</strong> <span class="meta">discarded or exposed, yours too</span><button type="button" id="dclear">Clear</button></div><div class="tiles" id="dead"></div></div>
   <div class="deadbox jxbox" id="jxbox" hidden><div class="dtop"><strong>Jokers on other racks</strong> <span class="meta">tap the tile each exposed joker stands for</span><button type="button" id="jclear">Clear</button></div><div class="tiles" id="jx"></div></div>
   <div id="picker" class="pk"></div>
 </section>
@@ -619,6 +637,8 @@ function tile(t,cls='',attrs=''){
 let hand=[];try{hand=JSON.parse(store.get('mj.hand')||'[]').filter(t=>ORDER.includes(t))}catch(e){hand=[]}
 let dead=[];try{dead=JSON.parse(store.get('mj.dead')||'[]').filter(t=>ORDER.includes(t)&&t!=='J')}catch(e){dead=[]}
 let jx=[];try{jx=JSON.parse(store.get('mj.jx')||'[]').filter(t=>ORDER.includes(t)&&t!=='J')}catch(e){jx=[]}
+/* Game view: on, and what a tap on the pad means once you have 13 tiles ('they': someone threw it, 'drew': you drew it) */
+const GM={on:false,tap:'they',msg:''};
 let mode='rack',history=[],lastDisc=store.get('mj.lastdisc')||'';
 const $=id=>document.getElementById(id);
 
@@ -794,19 +814,33 @@ const bestVar=(h,hv,dc,liveJ)=>{const all=h.vars.map(g=>[g,fastMiss(g,hv)]);let 
     if(best.dead){for(const [g,x] of all){if(x<=m+2)continue;const s=score(g,hv),sh=F.dead?deadCheck(g,s,hv,dc):[];if(!sh.length){s.dead=false;s.short=[];s.eff=s.miss;s.few=[];best=s;bg=g;break}}}
     return{s:best,g:bg}};
 const byRank=(a,b)=>(+a.s.dead)-(+b.s.dead)||a.s.eff-b.s.eff||a.s.miss-b.s.miss||b.h.pts-a.h.pts;
-function renderResults(){
-  drawRack();
-  const el=$('results');
-  if(!hand.length){el.innerHTML='<p class="none">Add your tiles above to see which hands you\'re closest to.</p>';return}
-  if(!card.hands.length){el.innerHTML='<p class="none">Add some hands to your card below.</p>';return}
+// your tiles ranked against the card, with the filters and pin applied. Play and Game both use this
+function rankNow(){
   const have=counts(hand),dc=F.dead?counts(dead):{},hideC=F.conc&&$('hidec').checked,hideP=F.pairs&&$('hidep').checked,pin=F.pin?store.get('mj.pin')||'':'';
   const liveJ=Math.max(0,8-(have.J||0)-(F.jx?jx.length:0));
   const pick=(h,hv)=>bestVar(h,hv,dc,liveJ);
   const ranked=card.hands.filter(h=>!(hideC&&h.conc)&&!(hideP&&hasPair(h))).map(h=>({h,...pick(h,have)}))
     .sort((a,b)=>(+(handKey(b.h)===pin))-(+(handKey(a.h)===pin))||byRank(a,b));
+  return{have,dc,hideC,hideP,pin,ranked,live:ranked.filter(r=>!r.s.dead||handKey(r.h)===pin),pick}}
+// should you call the last discard? kind 'mj' finishes a hand, 'grp' finishes an exposed group; otherwise the hand it helps in a way you can't call
+function callCheck(live,have,pick){const t=lastDisc,h2={...have,[t]:(have[t]||0)+1};let verdict=null,helpsPair=null,helpsConc=null;
+  for(const r of live.slice(0,8)){const b=pick(r.h,h2);if(b.s.miss===0){verdict={kind:'mj',r};break}
+    if(b.s.miss>=r.s.miss)continue;
+    const gi=b.g.findIndex((gr,k)=>gr.jok&&gr.tiles.includes(t)&&b.s.marks[k].every(m=>m!=='no')&&gr.tiles.some((x,ti)=>x===t&&b.s.marks[k][ti]==='ok'));
+    if(gi>=0&&!r.h.conc){if(!verdict)verdict={kind:'grp',r,b,gi}}else if(gi>=0){if(!helpsConc)helpsConc=r}else if(!helpsPair)helpsPair=r}
+  return{verdict,helpsPair,helpsConc}}
+function callTake(){const t=lastDisc;snap();const k=dead.lastIndexOf(t);if(k>=0)dead.splice(k,1);hand.push(t);setDisc('');renderRack();return t}
+function swapJoker(t){snap();hand.splice(hand.indexOf(t),1);hand.push('J');jx.splice(jx.indexOf(t),1);dead.push(t);renderRack()}
+function renderResults(){
+  if(GM.on){gRender();return}
+  drawRack();
+  const el=$('results');
+  if(!hand.length){el.innerHTML='<p class="none">Add your tiles above to see which hands you\'re closest to.</p>';return}
+  if(!card.hands.length){el.innerHTML='<p class="none">Add some hands to your card below.</p>';return}
+  const {have,dc,hideC,hideP,pin,ranked,live,pick}=rankNow();
   lastRanked=ranked;if(ranked.length)drawRack(ranked[0]);
   if(!ranked.length){el.innerHTML=`<p class="none">Every hand on the card is hidden. Turn off ${[hideC&&'<b>Hide C</b>',hideP&&'<b>Hide pairs</b>'].filter(Boolean).join(' or ')} to see them.</p>`;return}
-  const live=ranked.filter(r=>!r.s.dead||handKey(r.h)===pin),top=live.slice(0,3);
+  const top=live.slice(0,3);
   const passT=hand.filter(t=>t!=='J'&&top.length&&top.every(r=>r.s.unused.includes(t)));
   const passUnique=[];const pc=counts(passT);const tc=top.map(r=>counts(r.s.unused));
   Object.keys(pc).forEach(t=>{const k=Math.min(...tc.map(c=>c[t]||0));for(let i=0;i<k;i++)passUnique.push(t)});
@@ -824,11 +858,7 @@ function renderResults(){
   let callHTML='';
   if(!F.call||!F.dead);
   else if(lastDisc&&dead.includes(lastDisc)&&hand.length>=14)callHTML=`<div class="callbox no"><div class="ctop">${tile(lastDisc)}<span><strong>Last discard</strong><br>You have 14 tiles. Take your own discard off the rack first, then the app can tell you whether to call.</span><button type="button" class="cx" id="calldone" aria-label="Dismiss">✕</button></div></div>`;
-  else if(lastDisc&&dead.includes(lastDisc)){const t=lastDisc,h2={...have,[t]:(have[t]||0)+1};let verdict=null,helpsPair=null,helpsConc=null;
-    for(const r of live.slice(0,8)){const b=pick(r.h,h2);if(b.s.miss===0){verdict={kind:'mj',r};break}
-      if(b.s.miss>=r.s.miss)continue;
-      const gi=b.g.findIndex((gr,k)=>gr.jok&&gr.tiles.includes(t)&&b.s.marks[k].every(m=>m!=='no')&&gr.tiles.some((x,ti)=>x===t&&b.s.marks[k][ti]==='ok'));
-      if(gi>=0&&!r.h.conc){if(!verdict)verdict={kind:'grp',r,b,gi}}else if(gi>=0){if(!helpsConc)helpsConc=r}else if(!helpsPair)helpsPair=r}
+  else if(lastDisc&&dead.includes(lastDisc)){const t=lastDisc,{verdict,helpsPair,helpsConc}=callCheck(live,have,pick);
     const nm=r=>esc(r.h.sec||r.h.name);
     const msg=verdict?verdict.kind==='mj'?`<b>Call it for Mahjong!</b> It completes ${nm(verdict.r)}.`
       :`<b>Call it.</b> It completes ${verdict.b.g[verdict.gi].tiles.length} of a kind for ${nm(verdict.r)} (then ${verdict.b.s.miss} away). You'll expose that group.`
@@ -852,17 +882,19 @@ function renderResults(){
     el.querySelectorAll('.view').forEach(b=>b.onclick=()=>openView(ranked[+b.dataset.i]));
     el.querySelectorAll('.pinb').forEach(b=>b.onclick=()=>{const k=handKey(ranked[+b.dataset.i].h);store.set('mj.pin',store.get('mj.pin')===k?'':k);renderResults()});
     const cd=$('calldone');if(cd)cd.onclick=()=>{setDisc('');renderResults()};
-    const ci=$('callit');if(ci)ci.onclick=()=>{const t=lastDisc;snap();const k=dead.lastIndexOf(t);if(k>=0)dead.splice(k,1);hand.push(t);setDisc('');renderRack();
+    const ci=$('callit');if(ci)ci.onclick=()=>{const t=callTake();
       $('phint').textContent=`Moved ${tname(t)} to your rack. Expose the group, then discard a tile and take it off your rack.`};
-    el.querySelectorAll('.swapit').forEach(b=>b.onclick=()=>{const t=b.dataset.t;snap();hand.splice(hand.indexOf(t),1);hand.push('J');jx.splice(jx.indexOf(t),1);dead.push(t);renderRack()});
+    el.querySelectorAll('.swapit').forEach(b=>b.onclick=()=>swapJoker(b.dataset.t));
     const pg=$('passgo');if(pg){const ts=[...el.querySelectorAll('.pass .t[data-t]')];
       const paint=()=>{el.querySelectorAll('.pass .tiles').forEach(box=>{const seen={};box.querySelectorAll('.t').forEach(b=>{const t=b.dataset.t;seen[t]=(seen[t]||0)+1;const on=seen[t]<=(sel[t]||0);b.classList.toggle('sel',on);b.setAttribute('aria-pressed',String(on))})});
         const n=Object.values(sel).reduce((a,x)=>a+x,0);pg.disabled=!n;pg.textContent=n?`Confirm (${n} tile${n>1?'s':''})`:'Confirm';$('passno').hidden=!n};
       const mark=b=>{const t=b.dataset.t;sel[t]=(sel[t]||0)+(b.classList.contains('sel')?-1:1);paint()};
       ts.forEach(b=>{b.onclick=()=>mark(b);b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();mark(b)}}});
       $('passno').onclick=()=>{Object.keys(sel).forEach(t=>delete sel[t]);paint()};
-      pg.onclick=()=>{const out=ORDER.flatMap(t=>Array(sel[t]||0).fill(t)).filter(t=>hand.includes(t));if(!out.length)return;snap();out.forEach(t=>hand.splice(hand.indexOf(t),1));
-        tookMsg=`Took off ${out.map(tname).join(', ')}. Undo puts ${out.length>1?'them':'it'} back.`;renderRack()};
+      pg.onclick=()=>{const out=ORDER.flatMap(t=>Array(sel[t]||0).fill(t)).filter(t=>hand.includes(t));if(!out.length)return;snap();
+        // one tile off a full rack is your discard, so it's gone for good
+        const threw=F.dead&&hand.length===14&&out.length===1&&out[0]!=='J';out.forEach(t=>hand.splice(hand.indexOf(t),1));if(threw)dead.push(out[0]);
+        tookMsg=`Took off ${out.map(tname).join(', ')}${threw?' and counted it as your discard':''}. Undo puts ${out.length>1?'them':'it'} back.`;renderRack()};
       paint()}
     el.querySelectorAll('.wonbtn').forEach(b=>b.onclick=()=>{logWin(ranked[+b.dataset.i].h);b.outerHTML='<p class="wonmsg" role="status">Saved to your game log. Tap New game for the next hand.</p>'});
     const mb=$('more');if(mb)mb.onclick=()=>show(ranked.length);pbUpdate()};
@@ -919,7 +951,7 @@ const pbLevel=p=>{const n=Math.round(p*100);return n>=25?'hi':n>=8?'mid':'lo'},p
 function pbPaint(el){const p=pbRes?pbRes[+el.dataset.p]:null;el.className='prob '+(p===null?'wait':pbLevel(p));el.lastChild.textContent=p===null?'…':pbText(p);
   el.setAttribute('aria-label',p===null?'Working out the chance':`Estimated chance of making this hand: ${p<.01?'under 1':Math.min(99,Math.round(p*100))} percent`)}
 const probHTML=r=>pbShow(r)?`<span class="prob wait" role="img" data-p="${card.hands.indexOf(r.h)}"><i></i><b>…</b></span>`:'';
-const pbAll=done=>{document.querySelectorAll(PR.on?'#practice .prob':'#results .prob').forEach(pbPaint);if(PR.on&&done)pChance()};
+const pbAll=done=>{document.querySelectorAll(PR.on?'#practice .prob':GM.on?'#game .prob':'#results .prob').forEach(pbPaint);if(PR.on&&done)pChance()};
 const pbStop=()=>{pbOff=true;document.querySelectorAll('.prob,#pchance').forEach(x=>x.remove())};
 // Play uses your rack. Practice uses the 13 tiles dealt, and only once you've compared, so the percents never give the answer away
 function pbUpdate(){if(!F.prob||pbOff||(PR.on?!PR.res:hand.length<PBMIN))return;
@@ -962,8 +994,10 @@ function drawLog(){const l=getLog(),pts=l.reduce((a,x)=>a+(x.pts||0),0);$('logsu
   $('logundo').onclick=()=>{const k=getLog();k.pop();store.set('mj.log',JSON.stringify(k));drawLog()};
   $('logclear').onclick=()=>{if(!logArm){logArm=true;$('logclear').textContent='Tap again to clear all wins';return}logArm=false;store.set('mj.log','[]');drawLog()}}
 /* ---------- What's new: shown once after an update (not on a first visit) ---------- */
-const NEWS={id:'2026-12-19-2.18',date:'December 19, 2026',intro:'New in this update, then everything MJ Finder can do:',groups:[
+const NEWS={id:'2026-12-19-2.19',date:'December 19, 2026',intro:'New in this update, then everything MJ Finder can do:',groups:[
   ['New',[
+    ['','<b>Game</b> tab at the top: your rack, a tile pad, one line of advice and your top 3 hands on one screen, with no scrolling. Tap what others throw and it says whether to call. On your turn tap <b>I drew</b>, and it suggests what to throw.'],
+    ['dead','<b>Your own discards count</b>: the tile you throw is marked dead, so the percents are more accurate.'],
     ['','<b>Full Charleston</b> in Practice: right, across, left, then the optional second Charleston (left, across, right) and courtesy pass, with new tiles coming in each time. Then choose your hand and see how your passes compare with MJ Finder\'s. <b>One pass</b> is still there for a quick round.'],
     ['','<b>Play / Practice</b> switch at the top: in Practice you get 13 random tiles with no tips, then compare your choices with MJ Finder, including the chance of making each hand. Your real rack is kept.'],
     ['prob','<b>Hand probability</b>: a percent by each hand, with a green, amber or red dot. It\'s an estimate of how often you\'d finish that hand, from random games played out on your phone. Mark dead tiles to sharpen it.'],
@@ -1115,7 +1149,7 @@ function openShared(){const m=/^#hand=([^&]*)(?:&dead=([^&]*))?/.exec(location.h
   const read=v=>(v||'').split('.').filter(t=>ORDER.includes(t));const h=read(m[1]).slice(0,14),d=read(m[2]).filter(t=>t!=='J');
   const ok=a=>Object.entries(counts(a)).every(([t,n])=>n<=maxOf(t));
   try{window.history.replaceState(null,'',location.pathname+location.search)}catch(e){}
-  if(!h.length||!ok(h)||!ok(h.concat(d)))return;setPractice(false);snap();hand=h;dead=d;jx=[];setDisc('');setMode('rack');
+  if(!h.length||!ok(h)||!ok(h.concat(d)))return;setView('play');snap();hand=h;dead=d;jx=[];setDisc('');setMode('rack');
   $('phint').textContent=`Opened a shared hand (${h.length} tiles). Undo brings back your own tiles.`}
 addEventListener('hashchange',openShared);
 const dealN=n=>{const w=WALL.slice();for(let i=w.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[w[i],w[j]]=[w[j],w[i]]}return w.slice(0,n)};
@@ -1130,13 +1164,61 @@ const PDIR=[['Right','to the right',0,2],['Across','across',1,1],['Left','to the
 const pMax=()=>!PR.full?3:typeof PR.at==='number'?3:PR.at==='court'?PR.offer:0;   // how many tiles can be marked now
 const pStats=()=>{const z={rounds:0,hits:0,streak:0,best:0,tot:0};try{const o=JSON.parse(store.get('mj.practice')||'{}');z.tot=(+o.rounds||0)*3;Object.keys(z).forEach(k=>{if(o[k]>=0)z[k]=+o[k]})}catch(e){}return z};
 const hname=h=>h.sec||h.name,pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
-function setPractice(on){if(on===PR.on)return;setPeek(false);PR.on=on;document.body.classList.toggle('practice',on);
-  $('mplay').setAttribute('aria-pressed',String(!on));$('mprac').setAttribute('aria-pressed',String(on));
-  document.querySelector('header .hwrap p').textContent=on?'Pass your tiles, pick your hand, then compare with MJ Finder. Your real rack is saved under Play.':PLAYTXT;
-  document.querySelector('meta[name=theme-color]').content=on?'#274b86':'#0f5a3c';
-  if(on){if(!PR.tiles.length)pDeal();else pRender()}else renderRack();scrollTo(0,0)}
 const PLAYTXT=document.querySelector('header .hwrap p').textContent;
-$('mplay').onclick=()=>setPractice(false);$('mprac').onclick=()=>setPractice(true);
+function setView(v){const was=PR.on?'practice':GM.on?'game':'play';if(v===was)return;setPeek(false);PR.on=v==='practice';GM.on=v==='game';GM.tap='they';GM.msg='';store.set('mj.game',GM.on?'1':'0');
+  ['play','game','practice'].forEach(k=>$({play:'mplay',game:'mgame',practice:'mprac'}[k]).setAttribute('aria-pressed',String(k===v)));
+  document.body.classList.toggle('practice',PR.on);document.body.classList.toggle('game',GM.on);
+  document.querySelector('header .hwrap p').textContent=PR.on?'Pass your tiles, pick your hand, then compare with MJ Finder. Your real rack is saved under Play.':PLAYTXT;
+  document.querySelector('meta[name=theme-color]').content=PR.on?'#274b86':'#0f5a3c';
+  if(PR.on){if(!PR.tiles.length)pDeal();else pRender()}else applyF();scrollTo(0,0)}
+$('mplay').onclick=()=>setView('play');$('mgame').onclick=()=>setView('game');$('mprac').onclick=()=>setView('practice');
+/* ---------- Game: one turn on one screen ----------
+   Uses the same hand, dead tiles and Undo as Play. Under 13 tiles the pad fills your rack. At 13 it marks what others throw, or your draw after I drew.
+   At 14 it's your throw: the tile you tap on the rack leaves it and counts as dead, and the pad goes back to watching discards. */
+const gPhase=()=>hand.length<13?'setup':hand.length>13?'throw':GM.tap;
+function gThrow(t){snap();hand.splice(hand.indexOf(t),1);if(t!=='J')dead.push(t);setDisc('');GM.tap='they';GM.msg=`You threw the ${tname(t)}.`;renderRack()}
+function gPad(el){const t=el.dataset.t,p=gPhase();if(p==='throw')return;snap();GM.msg='';
+  if(p==='they'){dead.push(t);setDisc(t)}else{hand.push(t);setDisc('');GM.tap='they'}renderRack()}
+function gRack(el){const t=el.dataset.t,p=gPhase();if(p==='throw'){gThrow(t);return}
+  if(p==='setup'){snap();hand.splice(hand.indexOf(t),1);GM.msg=''}else GM.msg='Tap <b>I drew</b> first, then the tile you throw. To fix a wrong tile, use Undo, or tap Play.';renderRack()}
+const aThe=t=>'the '+tname(t);
+function gAdvice(rk){const p=gPhase(),n=hand.length,nm=r=>esc(hname(r.h)),box=(txt,cls='',t='',btn='')=>`<div class="gadv ${cls}" id="gadv">${t?tile(t):''}<p role="status">${txt}</p>${btn}</div>`,b=(id,l)=>`<button type="button" id="${id}">${l}</button>`;
+  if(!card.hands.length)return box('Your card has to be loaded and unlocked first.');
+  if(GM.msg&&p!=='throw'&&!lastDisc)return box(GM.msg);
+  if(p==='setup')return box(n?`<b>${n} of 13.</b> Keep adding your tiles. Tap one on the rack to take it back.`:'<b>Tap your 13 tiles.</b> For help with the Charleston, use Play first.');
+  const top=rk.live[0];if(!top)return box('No hand can be made with these settings. Check <b>Hide C</b> and <b>Hide pairs</b> under Play.');
+  if(p==='throw'){if(top.s.miss===0)return box(`<b>Mahjong!</b> ${nm(top)}`,'yes','',F.log?b('gwon','I won'):'');
+    const sw=F.jx&&jx.find(t=>rk.have[t]>0&&!((natUse(top.h,rk.have)[t]||0)>=rk.have[t]));if(sw){GM.swap=sw;return box(`<b>Swap</b> your ${tname(sw)} for a joker on another rack.`,'yes',sw,b('gswap','I swapped'))}
+    GM.out=charleston(rk.live.slice(0,5),rk.have)[0];if(!GM.out)return box('<b>Your throw.</b> Tap a tile on your rack.');
+    const used=rk.live.slice(0,3).filter(r=>!r.s.unused.includes(GM.out)).length;
+    return box(`<b>Throw ${aThe(GM.out)}.</b> ${used?'It hurts your top hands least.':'Your top 3 hands don\'t need it.'} Or tap another tile.`,'yes',GM.out,b('gthrew','I threw it'))}
+  if(p==='drew')return box('<b>Tap the tile you drew.</b>');
+  if(lastDisc&&dead.includes(lastDisc)){const{verdict:v,helpsPair,helpsConc}=callCheck(rk.live,rk.have,rk.pick);
+    if(v)return box(v.kind==='mj'?`<b>Call it for Mahjong!</b> ${nm(v.r)}`:`<b>Call it.</b> Makes ${v.b.g[v.gi].tiles.length} of a kind for ${nm(v.r)}.`,'yes',lastDisc,b('gcall','I called it'));
+    return box('<b>Don\'t call.</b> '+(helpsConc?`${nm(helpsConc)} is concealed.`:helpsPair?'It helps, but not as a group you can call.':'Your top hands don\'t need it.'),'',lastDisc)}
+  return box('<b>Watching.</b> Tap each tile others throw. On your turn, tap <b>I drew</b>.')}
+function gRender(){const el=$('game'),rk=hand.length&&card.hands.length?rankNow():{ranked:[],live:[],have:counts(hand)},p=gPhase(),c=rk.have,dc=counts(dead),top=rk.ranked.slice(0,3);
+  lastRanked=rk.ranked;GM.out='';const adv=gAdvice(rk),nd=new Set();if(top[0])top[0].g.forEach((g,gi)=>g.tiles.forEach((t,ti)=>{if(top[0].s.marks[gi][ti]==='no')nd.add(t)}));
+  let hot=false;const rack=hand.map(t=>{const go=t===GM.out&&!hot;if(go)hot=true;return tile(t,go?'go':'',`role="button" tabindex="0" data-t="${t}" aria-label="${p==='throw'?'Throw ':p==='setup'?'Take back ':''}${tname(t)}"`)}).join('')+Array(Math.max(0,14-hand.length)).fill(tile('J','slot','aria-hidden="true"')).join('');
+  const pad=ORDER.map(t=>{const n=c[t]||0,d=dc[t]||0,they=p==='they',off=p==='throw'||n+d>=maxOf(t)||they&&t==='J',k=they||p==='throw'?d:n;
+    return tile(t,nd.has(t)&&p!=='setup'?'nd':'',`role="button" tabindex="0" data-t="${t}" ${off?'disabled aria-disabled="true"':''} aria-label="${they?'They threw':p==='drew'?'I drew':'Add'} ${tname(t)}"`).replace('</span>',(k?`<s class="${they||p==='throw'?'':'m'}">${k}</s>`:'')+'</span>')}).join('');
+  const turn=(id,l,on)=>`<button type="button" id="${id}" aria-pressed="${on}" ${p==='setup'||p==='throw'?'disabled':''}>${l}</button>`;
+  const hid=[rk.hideC&&'Hide C',rk.hideP&&'Hide pairs'].filter(Boolean).join(' and ');
+  el.innerHTML=`<div class="rack grack" id="grack" role="group" aria-label="Your rack">${rack}</div>${adv}
+    <div class="gturn">${turn('gthey','They threw',p==='they')}${turn('gdrew','I drew',p==='drew')}<button type="button" id="gundo" ${history.length?'':'disabled'}>Undo</button></div>
+    <div class="gpad" id="gpad" role="group" aria-label="Tiles">${pad}</div>
+    ${top.length?`<p class="ghead">${hid?`${hid} on. `:''}Gold outline: your #1 hand needs it.</p>`:''}
+    <div class="ghands">${top.map((r,i)=>`<div class="gmh" role="button" tabindex="0" data-i="${i}"><div class="gt"><span class="gn">${esc(hname(r.h))}</span>${probHTML(r)}<span class="ga ${r.s.dead?'dead':''}">${r.s.dead?'Dead':r.s.miss?r.s.miss+' away':'Mahjong!'}</span></div>${cardLine(r.h)}</div>`).join('')}</div>
+    <button type="button" id="gnew">New game</button>`;
+  const on=(id,f)=>{const x=$(id);if(x)x.onclick=f};
+  on('gthey',()=>{GM.tap='they';GM.msg='';renderRack()});on('gdrew',()=>{GM.tap='drew';GM.msg='';setDisc('');renderRack()});
+  on('gundo',()=>{GM.msg='';$('undo').onclick()});on('gcall',()=>{GM.msg='';callTake()});on('gswap',()=>swapJoker(GM.swap));
+  on('gthrew',()=>gThrow(GM.out));on('gnew',()=>{GM.tap='they';GM.msg='';$('newgame').onclick()});
+  on('gwon',()=>{logWin(rk.live[0].h);$('gadv').querySelector('p').innerHTML='<b>Saved</b> to your game log.';$('gwon').remove()});
+  pbUpdate()}
+{const hit=e=>{const g=e.target.closest('#gpad .t,#grack .t,.gmh');if(!g||g.hasAttribute('disabled')||g.classList.contains('slot'))return false;
+    if(g.classList.contains('gmh'))openView(lastRanked[+g.dataset.i]);else if(g.closest('#gpad'))gPad(g);else gRack(g);return true};
+  $('game').addEventListener('click',hit);$('game').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&hit(e))e.preventDefault()})}
 function pDeal(){const w=dealN(52),t=w.slice(0,13);sortT(t);PR.tiles=t.map((x,id)=>({id,t:x}));PR.opp=[13,26,39].map(i=>w.slice(i,i+13));PR.passes=[];PR.got=[];PR.at=0;PR.nid=13;PR.sel.clear();PR.pick=null;PR.res=null;pRender()}
 // passes already made were judged on the old card, so a new card means new tiles
 function pCardChanged(){PR.pick=null;PR.res=null;if(PR.passes.length)PR.tiles=[];if(PR.on){if(PR.tiles.length)pRender();else pDeal()}}
@@ -1290,7 +1372,8 @@ const presetOf=o=>o&&o.preset==='simple'?SIMPLE:ALL;
 const baseSet=()=>Object.fromEntries(FKEYS.map(k=>[k,defSet&&k in defSet?!!defSet[k]:presetOf(defSet)[k]]));
 function curSet(){const o=ownSet()||{},b=o.preset?presetOf(o):baseSet();const c=Object.fromEntries(FKEYS.map(k=>[k,k in o?!!o[k]:b[k]]));Object.keys(LOCAL).forEach(k=>c[k]=getLocal(k));return c}
 let F=curSet();
-function applyF(){F=curSet();FKEYS.forEach(k=>document.body.classList.toggle('f-no-'+k,!F[k]));document.body.classList.toggle('big',F.big);tileMeasured=false;
+function applyF(){F=curSet();if(GM.on)F.dead=true;   // Game always counts discards
+  FKEYS.forEach(k=>document.body.classList.toggle('f-no-'+k,!F[k]));document.body.classList.toggle('big',F.big);tileMeasured=false;
   if(!F.conc)$('hidec').checked=false;if(!F.pairs)$('hidep').checked=false;if(!F.match)$('matchtop').checked=false;
   if((mode==='dead'&&!F.dead)||(mode==='jx'&&!F.jx))setMode('rack');else renderRack()}
 function setF(next,changed){Object.entries(NEEDS).forEach(([k,need])=>{if(next[k]&&!next[need]){if(changed===need)next[k]=false;else next[need]=true}});
@@ -1718,12 +1801,13 @@ $('cardsel').onchange=()=>{const v=$('cardsel').value;if(v===cardFile)return;
     if((lk||saved)&&dirty){startSaved();$('cardmsg').innerHTML='<span class="ok">A newer card is on GitHub. Your unpublished edits are still here: publish them, or tap Reload mahjong_hands.json to use the GitHub version.</span>';return}
     try{sessionStorage.removeItem('mj.card')}catch(e){}await useJson(file,cardFile,true);return}
   startSaved()})();
-renderRack();
+// the phone may reload the page mid-game, so come back to Game when there are tiles
+if(store.get('mj.game')==='1'&&hand.length&&!PR.on&&!GM.on)setView('game');else renderRack();
 }
 </script>
 <div id="updbar" class="updbar" role="status" hidden><span>A new version is ready.</span><button type="button" id="updbtn">Update</button></div>
 <script>{/* App version: bump with each release and add a line to VERSIONS.md. */
-const APP_VERSION='2.18';const bs=(document.querySelector('meta[name=app-build]')||{}).content||'';
+const APP_VERSION='2.19';const bs=(document.querySelector('meta[name=app-build]')||{}).content||'';
 window.setVer=()=>{const v=document.getElementById('setver');if(!v)return;const y=window.mjCardYear||'';v.textContent='Mahjong Hand Finder v'+APP_VERSION+(y?' · '+y+' card':'')+(bs?' · build '+bs:'')};setVer();window.APP_VERSION=APP_VERSION}</script>
 <script>{/* Update check: Home Screen apps keep the old page; this fetches the page fresh and reloads when the build stamp changes. */
 const cur=(document.querySelector('meta[name=app-build]')||{}).content||'';let busy=false,nb='';

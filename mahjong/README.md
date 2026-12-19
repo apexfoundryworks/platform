@@ -25,9 +25,16 @@ These match the **What's new** card in the app.
 - **Deal a practice hand**: 14 random tiles for practice.
 - **Share hand**: send a link to your rack by Messages or email.
 
+### Game
+
+- **Game** tab at the top: everything for a turn on one phone screen, with no scrolling.
+- **They threw**: tap what others discard, and it says whether to call.
+- **I drew**: tap the tile you drew, and it suggests what to throw. Your throw counts as a dead tile.
+- Same tiles as Play, so you can switch back and forth.
+
 ### Practice
 
-- **Play / Practice** switch at the top. Practice is blue, deals 13 random tiles and shows no tips.
+- **Practice** tab at the top. Practice is blue, deals 13 random tiles and shows no tips.
 - **Full Charleston**: right, across, left, then the optional second Charleston (left, across, right) and the courtesy pass. The other players pass too, so new tiles come in each time. Then choose your hand and compare every pass.
 - **One pass**: the short round. **Drag** tiles to arrange them, choose the hand you'd go for, and **tap 3** to pass.
 - **Compare with MJ Finder** shows your hand and passes beside the app's, the chance of making each hand, with a reason for each difference, a score and a streak.
