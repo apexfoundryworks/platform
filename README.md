@@ -36,6 +36,17 @@ Pinochle and Euchre each get their own folder when they're built.
 
 Naming: 3D printing tools end in "Forge" (BoltForge, ShopForge). Golf tools share the FairwayWorks name, written as "FairwayWorks" plus what the tool does.
 
+## Where everything lives
+
+GitHub is the source of truth. The Mac folders are copies, so pull before you start work.
+
+| GitHub (source of truth) | Mac folder | Notes |
+|---|---|---|
+| [apexfoundryworks/platform](https://github.com/apexfoundryworks/platform) | `~/Developer/apexfoundryworks/platform` | Main site, https://apexfoundryworks.com |
+| [apexfoundryworksapp/platform](https://github.com/apexfoundryworksapp/platform) | none | Apex backup, https://apexfoundryworksapp.github.io/platform/, copied automatically. Don't edit it |
+| [centerlinesports/platform](https://github.com/centerlinesports/platform) | `~/Developer/centerlinesports/platform` | Main site, https://centerlinesports.app |
+| [centerlinesportsapp/platform](https://github.com/centerlinesportsapp/platform) | none | Centerline backup, https://centerlinesportsapp.github.io/platform/, copied automatically. Don't edit it |
+
 ## Making a change
 
 1. `git switch main && git pull`, then `git switch -c mahjong/short-description`
