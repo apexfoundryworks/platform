@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-build" content="20261218-2230">
+<meta name="app-build" content="20261219-0030">
 <meta name="theme-color" content="#0f5a3c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -130,6 +130,13 @@ body.practice header p{color:#cfdcf3}body.practice .dock button:not(.grip),body.
 .pcol .pat{flex-wrap:nowrap;gap:5px;margin-top:5px;max-width:520px}.pcol .grp{gap:1px;flex:var(--n) 1 0}.pcol .pat .t{width:auto;flex:1 1 0}.pcol .pat .t b{font-size:clamp(12px,3.6vw,17px)}.pcol .pat .t i{font-size:clamp(5px,1.5vw,8.5px)!important;margin-top:1px}.pcol .pat .t.jk::after{right:-2px}
 .pcol .ptiles{display:flex;align-items:center;gap:5px;margin-top:7px}.pcol .lab{font-size:14px;font-weight:700;color:var(--mut);margin-right:3px}.pcol .ptiles .t{width:32px}.pcol .ptiles .t b{font-size:17px}.pcol .ptiles .t i{font-size:8.5px;margin-top:2px}
 .pwhy{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}.pwhy li{display:flex;gap:10px;align-items:center;font-size:15px;line-height:1.35}.pwhy .t{width:32px}.pwhy .t b{font-size:17px}.pwhy .t i{font-size:8.5px}.pwhy .ic{flex:none;width:32px;text-align:center;font-weight:800;font-size:20px}
+/* full Charleston: the three passes as steps, received tiles outlined, and one block per pass in the result */
+#prack .t.new:not(.sel){outline:3px dashed #8fd0ff;outline-offset:1px}
+.pkind{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 0 12px;padding:4px;border-radius:12px;background:var(--card);border:1px solid var(--line)}.pkind button{border:0;border-radius:9px;background:transparent;font-weight:700;font-size:15px;padding:0 6px}.pkind button[aria-pressed=true]{background:#274b86;color:#fff}
+.psteps{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 10px;padding:0}.psteps li{text-align:center;font-size:14px;font-weight:700;padding:5px 2px;border-radius:8px;background:var(--bg);color:var(--mut)}.psteps li.now{background:#274b86;color:#fff}
+.pstep h3:focus{outline:none}.pgot{display:flex;align-items:center;gap:5px;margin:8px 0}.pgot .lab{font-size:14px;font-weight:700;color:var(--mut);margin-right:3px}.pgot .t{width:32px}.pgot .t b{font-size:17px}.pgot .t i{font-size:8.5px;margin-top:2px}
+#ppass{width:100%;min-height:50px;font-weight:800;margin-top:10px;background:#274b86;border-color:#274b86;color:#fff}#ppass:disabled{opacity:.55;cursor:default;background:transparent;border-color:var(--line);color:inherit}
+.pround{border-top:1px solid var(--line);padding:10px 0}.pround h4{margin:0;font-size:16px;display:flex}.pround h4 span{margin-left:auto;font-size:14px;color:var(--mut)}.pround .pgot{margin:6px 0 0}.pround .lab{min-width:76px}.pround summary{cursor:pointer;font-weight:700;font-size:15px;min-height:40px;display:flex;align-items:center;color:light-dark(#274b86,#9dbcf0)}.pround summary::before{content:"▸";margin-right:6px}.pround details[open] summary::before{content:"▾"}.pround .pwhy{margin:0}
 </style>
 <section class="wrap practice-sec prac-only" id="practice"></section>
 <section class="wrap picker">
@@ -955,9 +962,10 @@ function drawLog(){const l=getLog(),pts=l.reduce((a,x)=>a+(x.pts||0),0);$('logsu
   $('logundo').onclick=()=>{const k=getLog();k.pop();store.set('mj.log',JSON.stringify(k));drawLog()};
   $('logclear').onclick=()=>{if(!logArm){logArm=true;$('logclear').textContent='Tap again to clear all wins';return}logArm=false;store.set('mj.log','[]');drawLog()}}
 /* ---------- What's new: shown once after an update (not on a first visit) ---------- */
-const NEWS={id:'2026-12-18-2.15',date:'December 18, 2026',intro:'New in this update, then everything MJ Finder can do:',groups:[
+const NEWS={id:'2026-12-19-2.17',date:'December 19, 2026',intro:'New in this update, then everything MJ Finder can do:',groups:[
   ['New',[
-    ['','<b>Play / Practice</b> switch at the top: in Practice you get 13 random tiles, arrange them, pick a hand and 3 to pass, then compare with MJ Finder, including the chance of making each hand. Your real rack is kept.'],
+    ['','<b>Full Charleston</b> in Practice: pass 3 right, 3 across and 3 left, with new tiles coming in each time, then choose your hand and see how all 9 passes compare with MJ Finder\'s. <b>One pass</b> is still there for a quick round.'],
+    ['','<b>Play / Practice</b> switch at the top: in Practice you get 13 random tiles with no tips, then compare your choices with MJ Finder, including the chance of making each hand. Your real rack is kept.'],
     ['prob','<b>Hand probability</b>: a percent by each hand, with a green, amber or red dot. It\'s an estimate of how often you\'d finish that hand, from random games played out on your phone. Mark dead tiles to sharpen it.'],
     ['pairs','<b>Hide pairs</b> button above the results: hides all hands that have pairs.'],
     ['','<b>Confirm before passing</b>: tap the suggested tiles, then Confirm. The suggestions stay put until you do.'],
@@ -1114,26 +1122,31 @@ const dealN=n=>{const w=WALL.slice();for(let i=w.length-1;i>0;i--){const j=Math.
 $('deal').onclick=()=>{snap();hand=dealN(14);dead=[];jx=[];setDisc('');store.set('mj.pin','');setMode('rack');$('phint').textContent='Practice hand dealt (14 tiles, as East). Pass 3 using Best 3 to pass, or tap Deal again for a new one.'};
 /* ---------- practice: arrange 13 tiles, choose a hand and 3 passes, then compare with MJ Finder ----------
    Everything lives in PR, so the real rack (hand, dead, jx, Undo) is never touched. The app always opens in Play. */
-const PR={on:false,tiles:[],sel:new Set(),pick:null,res:null,page:0};   // tiles: [{id,t}] in the player's order; sel: ids marked to pass
-const pStats=()=>{const z={rounds:0,hits:0,streak:0,best:0};try{const o=JSON.parse(store.get('mj.practice')||'{}');Object.keys(z).forEach(k=>{if(o[k]>=0)z[k]=+o[k]})}catch(e){}return z};
+const PR={on:false,tiles:[],sel:new Set(),pick:null,res:null,page:0,   // tiles: [{id,t}] in the player's order; sel: ids marked to pass
+  full:store.get('mj.pfull')!=='0',opp:[],passes:[],got:[]};   // full Charleston: opp is the racks to your right, across and left; passes holds each pass judged so far; got is the tiles just received
+/* Who you pass to, and who passes to you, as places in PR.opp. Everyone passes at once, so your right-hand neighbor also passes right, and so on. */
+const PDIR=[['Right','to the right',0,2],['Across','across',1,1],['Left','to the left',2,0]];
+const pPassing=()=>!PR.full||PR.passes.length<3;
+const pStats=()=>{const z={rounds:0,hits:0,streak:0,best:0,tot:0};try{const o=JSON.parse(store.get('mj.practice')||'{}');z.tot=(+o.rounds||0)*3;Object.keys(z).forEach(k=>{if(o[k]>=0)z[k]=+o[k]})}catch(e){}return z};
 const hname=h=>h.sec||h.name,pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 function setPractice(on){if(on===PR.on)return;setPeek(false);PR.on=on;document.body.classList.toggle('practice',on);
   $('mplay').setAttribute('aria-pressed',String(!on));$('mprac').setAttribute('aria-pressed',String(on));
-  document.querySelector('header .hwrap p').textContent=on?'Arrange the tiles, pick your hand and 3 to pass, then compare with MJ Finder. Your real rack is saved under Play.':PLAYTXT;
+  document.querySelector('header .hwrap p').textContent=on?'Pass your tiles, pick your hand, then compare with MJ Finder. Your real rack is saved under Play.':PLAYTXT;
   document.querySelector('meta[name=theme-color]').content=on?'#274b86':'#0f5a3c';
   if(on){if(!PR.tiles.length)pDeal();else pRender()}else renderRack();scrollTo(0,0)}
 const PLAYTXT=document.querySelector('header .hwrap p').textContent;
 $('mplay').onclick=()=>setPractice(false);$('mprac').onclick=()=>setPractice(true);
-function pDeal(){const t=dealN(13);sortT(t);PR.tiles=t.map((x,id)=>({id,t:x}));PR.sel.clear();PR.pick=null;PR.res=null;pRender()}
-function pCardChanged(){PR.pick=null;PR.res=null;if(PR.on)pRender()}
+function pDeal(){const w=dealN(52),t=w.slice(0,13);sortT(t);PR.tiles=t.map((x,id)=>({id,t:x}));PR.opp=[13,26,39].map(i=>w.slice(i,i+13));PR.passes=[];PR.got=[];PR.sel.clear();PR.pick=null;PR.res=null;pRender()}
+// passes already made were judged on the old card, so a new card means new tiles
+function pCardChanged(){PR.pick=null;PR.res=null;if(PR.passes.length)PR.tiles=[];if(PR.on){if(PR.tiles.length)pRender();else pDeal()}}
 $('pdeal').onclick=()=>{pDeal();scrollTo(0,0)};
 $('psort').onclick=()=>{PR.tiles.sort((a,b)=>ORDER.indexOf(a.t)-ORDER.indexOf(b.t));pRack()};
 function pRack(focus){const done=!!PR.res;$('prack').classList.toggle('done',done);$('psort').disabled=done;
-  $('prack').innerHTML=PR.tiles.map((x,i)=>{const on=PR.sel.has(x.id);return tile(x.t,on?'sel':'',`role="button" tabindex="0" data-id="${x.id}" aria-pressed="${on}" ${done?'aria-disabled="true"':''} aria-label="${tname(x.t)}, place ${i+1} of 13${on?', marked to pass':''}"`)}).join('');
-  $('pcount').textContent=PR.sel.size+' / 3 to pass';
+  $('prack').innerHTML=PR.tiles.map((x,i)=>{const on=PR.sel.has(x.id);const nw=PR.got.includes(x.id);return tile(x.t,(on?'sel ':'')+(nw?'new':''),`role="button" tabindex="0" data-id="${x.id}" aria-pressed="${on}" ${done?'aria-disabled="true"':''} aria-label="${tname(x.t)}, place ${i+1} of 13${nw?', just received':''}${on?', marked to pass':''}"`)}).join('');
+  $('pcount').textContent=pPassing()?PR.sel.size+' / 3 to pass':'Charleston done';
   if(focus!=null){const el=$('prack').querySelector(`[data-id="${focus}"]`);if(el)el.focus()}}
 function pMark(id,focus){if(PR.res)return;const x=PR.tiles.find(y=>y.id===id);let msg='';
-  if(PR.sel.has(id))PR.sel.delete(id);else if(x.t==='J')msg="Jokers can't be passed in the Charleston.";else if(PR.sel.size>=3)msg='You already have 3. Tap one of them to take it back first.';else PR.sel.add(id);
+  if(!pPassing())msg='The Charleston is done. Choose your hand.';else if(PR.sel.has(id))PR.sel.delete(id);else if(x.t==='J')msg="Jokers can't be passed in the Charleston.";else if(PR.sel.size>=3)msg='You already have 3. Tap one of them to take it back first.';else PR.sel.add(id);
   pRack(focus?id:null);pReady(msg)}
 function pMove(id,to){const i=PR.tiles.findIndex(x=>x.id===id);to=Math.max(0,Math.min(PR.tiles.length-1,to));PR.tiles.splice(to,0,PR.tiles.splice(i,1)[0])}
 /* drag a tile to move it, tap it to mark it. While dragging only CSS order changes, so the touched element stays in the page (iOS drops the touch otherwise) */
@@ -1155,18 +1168,43 @@ function pMove(id,to){const i=PR.tiles.findIndex(x=>x.id===id);to=Math.max(0,Mat
   box.addEventListener('click',e=>{if(e.detail!==0)return;const el=e.target.closest('.t');if(el)pMark(+el.dataset.id,true)});
   box.addEventListener('keydown',e=>{const el=e.target.closest('.t');if(!el||PR.res)return;const id=+el.dataset.id,i=PR.tiles.findIndex(x=>x.id===id);
     if(e.key==='Enter'||e.key===' '){e.preventDefault();pMark(id,true)}else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();pMove(id,i+(e.key==='ArrowLeft'?-1:1));pRack(id)}})}
-function pReady(msg){const b=$('pcheck');if(!b)return;const n=3-PR.sel.size,todo=[!PR.pick&&'choose a hand',n&&`mark ${pl(n,n===3?'tile':'more tile')} to pass`].filter(Boolean);
-  b.disabled=!!todo.length;b.textContent=todo.length?(t=>t[0].toUpperCase()+t.slice(1))(todo.join(' and ')):'Compare with MJ Finder';$('pmsg').textContent=msg||''}
+function pReady(msg){const p=$('ppass'),b=$('pcheck'),n=pPassing()?3-PR.sel.size:0;if($('pmsg'))$('pmsg').textContent=msg||'';
+  if(p){p.disabled=!!n;p.textContent=n?`Mark ${pl(n,n===3?'tile':'more tile')} to pass`:'Pass 3 '+PDIR[PR.passes.length][1]}
+  if(!b)return;const todo=[!PR.pick&&'choose a hand',n&&`mark ${pl(n,n===3?'tile':'more tile')} to pass`].filter(Boolean);
+  b.disabled=!!todo.length;b.textContent=todo.length?(t=>t[0].toUpperCase()+t.slice(1))(todo.join(' and ')):'Compare with MJ Finder'}
+/* One pass of the full Charleston. The other three pass at the same moment, each by MJ Finder's own pick for their rack, so what you receive is what a sensible player would let go. */
+function pPass(){const k=PR.passes.length,mine=PR.tiles.filter(x=>PR.sel.has(x.id)).map(x=>x.t);if(!PR.full||k>2||mine.length!==3)return;sortT(mine);
+  PR.passes.push(pJudgePass(pRank(counts(PR.tiles.map(x=>x.t))),counts(PR.tiles.map(x=>x.t)),PR.pick,mine));
+  const [, ,to,from]=PDIR[k],out=PR.opp.map(o=>{const c=counts(o);return charleston(pTop(pRank(c)),c)});
+  // each opponent hands 3 on: the one you pass to gets yours, the one who passes to you gives you theirs
+  const give=(i,ts)=>ts.forEach(t=>PR.opp[i].splice(PR.opp[i].indexOf(t),1)),got=out[from].slice();out.forEach((ts,i)=>give(i,ts));
+  const step=[1,2,3][k],seat=i=>(i+step)%4;   // seats: 0 is you, 1 right, 2 across, 3 left
+  for(let i=1;i<4;i++)if(seat(i))PR.opp[seat(i)-1].push(...out[i-1]);PR.opp[to].push(...mine);
+  PR.passes[k].got=sortT2(got);PR.tiles=PR.tiles.filter(x=>!PR.sel.has(x.id));PR.sel.clear();
+  let id=Math.max(...PR.tiles.map(x=>x.id),12+3*k);PR.got=got.map(()=>++id);got.forEach((t,i)=>PR.tiles.push({id:PR.got[i],t}));
+  pRender();$('pstage').focus({preventScroll:true});pShow($('pstage').closest('.pstep'))}
+const sortT2=a=>{sortT(a);return a};
+// bring a box up under the rack, with room for the pull bar that appears once the title scrolls away
+function pShow(box){const dk=document.querySelector('.dock');scrollBy(0,box.getBoundingClientRect().top-8-(getComputedStyle(dk).position==='sticky'?dk.offsetHeight+($('grip').hidden?22:0):0))}
 function pRender(){pRack();const el=$('practice'),st=pStats();
-  const stats=`<div class="pstats"><span>Streak <b id="pstreak">${st.streak}</b></span><span>Best <b>${st.best}</b></span><span>Rounds <b>${st.rounds}</b></span>${st.rounds?`<span>Good passes <b>${Math.round(st.hits/st.rounds/3*100)}%</b></span>`:''}</div>`;
+  const kind=`<div class="pkind" role="group" aria-label="Kind of practice"><button type="button" data-full="1" aria-pressed="${PR.full}">Full Charleston</button><button type="button" data-full="" aria-pressed="${!PR.full}">One pass</button></div>`;
+  const stats=kind+`<div class="pstats"><span>Streak <b id="pstreak">${st.streak}</b></span><span>Best <b>${st.best}</b></span><span>Rounds <b>${st.rounds}</b></span>${st.rounds?`<span>Good passes <b>${Math.round(st.hits/Math.max(1,st.tot)*100)}%</b></span>`:''}</div>`;
   if(!card.hands.length){el.innerHTML=stats+'<p class="none">Your card has to be loaded and unlocked before you can practice.</p>';return}
   if(PR.res){pResult(el,stats);return}
   // one tab per page of the printed card, so you can look at your card and open the same page here
   const pages=[...new Set(card.hands.map(h=>h.page))].sort((a,b)=>a-b);if(!pages.includes(PR.page))PR.page=pages[0];
   let sec=null;const list=card.hands.map((h,i)=>h.page!==PR.page?'':(h.si!==sec?(sec=h.si,`<h4>${esc(h.sec)}</h4>`):'')+`<button type="button" data-i="${i}">${cardLine(h)}</button>`).join('');
   const tabs=pages.length<2?'':`<div class="ptabs" role="tablist" aria-label="Card pages">${pages.map(p=>`<button type="button" role="tab" id="ptab${p}" data-p="${p}" aria-controls="plist" aria-selected="${p===PR.page}" tabindex="${p===PR.page?0:-1}">Page ${p}</button>`).join('')}</div>`;
-  el.innerHTML=stats+`<div class="pstep"><h3>1. Arrange your tiles</h3><p>Drag tiles on the rack to group them toward the hand with the most potential.</p></div>
-    <div class="pstep"><h3>2. Choose that hand</h3>${PR.pick?`<div class="pchosen"><strong>${esc(hname(PR.pick))}</strong>${cardLine(PR.pick)}<button type="button" id="prepick">Change hand</button></div>`:`${tabs}<div class="plist" id="plist" ${tabs?`role="tabpanel" aria-labelledby="ptab${PR.page}"`:'role="group" aria-label="Hands on the card"'}>${list}</div>`}</div>
+  const choose=PR.pick?`<div class="pchosen"><strong>${esc(hname(PR.pick))}</strong>${cardLine(PR.pick)}<button type="button" id="prepick">Change hand</button></div>`:`${tabs}<div class="plist" id="plist" ${tabs?`role="tabpanel" aria-labelledby="ptab${PR.page}"`:'role="group" aria-label="Hands on the card"'}>${list}</div>`;
+  if(PR.full){const k=PR.passes.length,got=k?PR.passes[k-1].got:null;
+    const steps=`<ol class="psteps">${PDIR.map(([n],i)=>`<li class="${i===k?'now':''}" ${i===k?'aria-current="step"':''}>${n}${i<k?' ✓<span class="sr-only"> done</span>':''}</li>`).join('')}</ol>`;
+    el.innerHTML=stats+`<div class="pstep">${steps}<h3 id="pstage" tabindex="-1">${k<3?`Pass 3 ${PDIR[k][1]}`:'The Charleston is done'}</h3>
+      ${got?`<div class="pgot"><span class="lab">You received</span>${got.map(t=>tile(t)).join('')}</div>`:''}
+      <p>${k<3?'Tap 3 tiles on the rack. Drag tiles to arrange them.':'Now choose the hand you\'d go for with these 13 tiles.'}</p><p id="pmsg" role="status"></p>${k<3?'<button type="button" id="ppass"></button>':''}</div>
+      <div class="pstep"><h3>${k<3?'Hand you\'re aiming for':'Choose your hand'}</h3>${k<3?'<p>Optional for now. You can change it after each pass.</p>':''}${choose}</div>${k<3?'':'<button type="button" id="pcheck"></button>'}`;
+    if(k<3)$('ppass').onclick=pPass}
+  else el.innerHTML=stats+`<div class="pstep"><h3>1. Arrange your tiles</h3><p>Drag tiles on the rack to group them toward the hand with the most potential.</p></div>
+    <div class="pstep"><h3>2. Choose that hand</h3>${choose}</div>
     <div class="pstep"><h3>3. Pick 3 to pass</h3><p>Tap 3 tiles on the rack. Tap again to take one back.</p><p id="pmsg" role="status"></p></div>
     <button type="button" id="pcheck"></button>`;
   if(PR.pick)$('prepick').onclick=()=>{PR.pick=null;pRender()};
@@ -1174,24 +1212,28 @@ function pRender(){pRack();const el=$('practice'),st=pStats();
     if(tb){tb.onclick=e=>{const b=e.target.closest('[data-p]');if(b)go(+b.dataset.p)};
       tb.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;e.preventDefault();go(pages[(pages.indexOf(PR.page)+d+pages.length)%pages.length])}}
     $('plist').onclick=e=>{const b=e.target.closest('button');if(!b)return;PR.pick=card.hands[+b.dataset.i];pRender();$('prepick').focus({preventScroll:true})}}
-  $('pcheck').onclick=pCompare;pReady()}
+  if($('pcheck'))$('pcheck').onclick=pCompare;pReady()}
+$('practice').addEventListener('click',e=>{const b=e.target.closest('[data-full]');if(!b||!!b.dataset.full===PR.full)return;PR.full=!!b.dataset.full;store.set('mj.pfull',PR.full?'1':'0');pDeal();$('practice').querySelector('.pkind [aria-pressed=true]').focus({preventScroll:true})});
 /* Judge the round. A pass that isn't one of MJ Finder's 3 still counts when it sets the top 5 hands back no more than the tile MJ Finder passed instead. */
-function pJudge(have,pick,mine){
-  const ranked=card.hands.map(h=>({h,...bestVar(h,have,{},Math.max(0,8-(have.J||0)))})).sort(byRank),live=ranked.filter(r=>!r.s.dead),top=(live.length?live:ranked).slice(0,5),w=passW(top);
-  const app=charleston(top,have);sortT(app);
+const pRank=have=>card.hands.map(h=>({h,...bestVar(h,have,{},Math.max(0,8-(have.J||0)))})).sort(byRank);
+const pTop=ranked=>{const live=ranked.filter(r=>!r.s.dead);return(live.length?live:ranked).slice(0,5)};
+function pJudgeHand(ranked,pick){
   const me=ranked.find(r=>r.h===pick),best=ranked[0],third=ranked[Math.min(2,ranked.length-1)],rank=ranked.indexOf(me)+1;
   const tied=!me.s.dead&&byRank(best,me)===0,handGood=!me.s.dead&&(rank<=3||byRank(third,me)===0);
+  return{me,best,rank,tied,handGood}}
+// pick can be empty in the full Charleston, where the hand is chosen later
+function pJudgePass(ranked,have,pick,mine){const top=pTop(ranked),w=passW(top),app=charleston(top,have);sortT(app);
   const onlyMe=[],onlyApp=app.slice(),cur0={...have};mine.forEach(t=>{const i=onlyApp.indexOf(t);if(i<0)onlyMe.push(t);else{onlyApp.splice(i,1);cur0[t]--}});
   const walk=ts=>{let cur=cur0;return ts.map(t=>{const nx={...cur,[t]:cur[t]-1},d=top.map(r=>minMiss(r.h,nx)-minMiss(r.h,cur));
-    const o={t,cost:d.reduce((a,v,i)=>a+v*w[i],0),hurt:top.filter((r,i)=>d[i]>0),own:minMiss(pick,nx)>minMiss(pick,cur)};cur=nx;return o})};
+    const o={t,cost:d.reduce((a,v,i)=>a+v*w[i],0),hurt:top.filter((r,i)=>d[i]>0),own:!!pick&&minMiss(pick,nx)>minMiss(pick,cur)};cur=nx;return o})};
   const um=walk(onlyMe),ua=walk(onlyApp),asc=a=>a.slice().sort((x,y)=>x.cost-y.cost),sa=asc(ua);asc(um).forEach((o,i)=>{o.good=o.cost<=sa[i].cost+1e-9});
   const hits=3-um.filter(o=>!o.good).length;
-  return{me,best,rank,tied,handGood,app,mine,um,ua,hits,n:top.length,good:handGood&&hits>=2}}
-function pCompare(){const ids=PR.tiles.filter(x=>PR.sel.has(x.id)).map(x=>x.t);if(!PR.pick||ids.length!==3)return;sortT(ids);
-  const r=PR.res=pJudge(counts(PR.tiles.map(x=>x.t)),PR.pick,ids),st=pStats();st.rounds++;st.hits+=r.hits;st.streak=r.good?st.streak+1:0;st.best=Math.max(st.best,st.streak);store.set('mj.practice',JSON.stringify(st));
-  pRender();const p=$('pscore');p.focus({preventScroll:true});
-  // bring the result up under the rack, with room for the pull bar that appears once the title scrolls away
-  const dk=document.querySelector('.dock');scrollBy(0,p.parentNode.getBoundingClientRect().top-8-(getComputedStyle(dk).position==='sticky'?dk.offsetHeight+($('grip').hidden?22:0):0))}
+  return{app,mine,um,ua,hits,n:top.length,away:ranked[0].s.miss}}
+function pCompare(){const ids=PR.tiles.filter(x=>PR.sel.has(x.id)).map(x=>x.t);if(!PR.pick||(PR.full?PR.passes.length:ids.length)!==3)return;sortT(ids);
+  const have=counts(PR.tiles.map(x=>x.t)),ranked=pRank(have),r=PR.res=pJudgeHand(ranked,PR.pick);
+  r.passes=PR.full?PR.passes:[pJudgePass(ranked,have,PR.pick,ids)];r.hits=r.passes.reduce((a,p)=>a+p.hits,0);r.of=r.passes.length*3;r.good=r.handGood&&r.hits*3>=r.of*2;PR.got=[];
+  const st=pStats();st.rounds++;st.hits+=r.hits;st.tot+=r.of;st.streak=r.good?st.streak+1:0;st.best=Math.max(st.best,st.streak);store.set('mj.practice',JSON.stringify(st));
+  pRender();const p=$('pscore');p.focus({preventScroll:true});pShow(p.parentNode)}
 function pHandWhy(r){const a=r.me.s,b=r.best.s;
   if(r.me===r.best)return'You chose the same hand.';
   if(a.dead)return'Your hand can\'t be made with these tiles. It needs more of a tile than the set has left.';
@@ -1202,16 +1244,20 @@ function pHandWhy(r){const a=r.me.s,b=r.best.s;
   return rk+'Both are as close, but MJ Finder\'s is worth more points.'}
 // the chance line under the comparison, once the percents are final. Points out when your hand has the better chance, since ranking goes mostly by tiles away
 function pChance(){const el=$('pchance'),r=PR.res;if(!el||!r||!pbRes)return;const tx=p=>esc(pbText(p)),pc=x=>x.s.dead?0:x.s.miss?pbRes[card.hands.indexOf(x.h)]:1,a=pc(r.me),b=pc(r.best);
-  el.lastChild.innerHTML=`<b>Chance.</b> ${r.me===r.best?`About ${tx(a)} for this hand.`:a-b>=.03?`Yours has the better chance, ${tx(a)} to ${tx(b)}. MJ Finder ranks mostly by tiles away.`:b-a>=.03?`MJ Finder's has the better chance, ${tx(b)} to ${tx(a)}.`:'Both have about the same chance.'} Estimated from the 13 tiles you were dealt, before passing.`}
+  el.lastChild.innerHTML=`<b>Chance.</b> ${r.me===r.best?`About ${tx(a)} for this hand.`:a-b>=.03?`Yours has the better chance, ${tx(a)} to ${tx(b)}. MJ Finder ranks mostly by tiles away.`:b-a>=.03?`MJ Finder's has the better chance, ${tx(b)} to ${tx(a)}.`:'Both have about the same chance.'} Estimated from ${PR.full?'your 13 tiles after the Charleston':'the 13 tiles you were dealt, before passing'}.`}
 function pResult(el,stats){const r=PR.res,names=l=>{const u=[...new Set(l.map(x=>hname(x.h)))];return esc(u.slice(0,2).join(', '))+(u.length>2?' and more':'')};
-  const needs=o=>`${o.hurt.length} of the top ${r.n} hands need${o.hurt.length===1?'s':''} it`;
-  const whyMe=o=>`<b>You passed ${tname(o.t)}.</b> `+(o.good?(o.hurt.length?`Just as good: it costs no more than MJ Finder's pass.`:`Just as good: none of the top ${r.n} hands need it.`):`Better to keep it: ${needs(o)} (${names(o.hurt)}).`)+(o.own?' The hand you chose needs it too.':'');
-  const whyApp=o=>`<b>MJ Finder passed ${tname(o.t)}.</b> `+(o.hurt.length?`Only ${needs(o)}.`:`None of the top ${r.n} hands need it.`)+(o.own?' The hand you chose does use it.':'');
-  const col=(t,rk,x,ts)=>`<div class="pcol"><h4>${t} <span class="prank" role="img" aria-label="rank ${rk}">#${rk}</span>${probHTML(x)}<span class="aw">${x.s.dead?'Dead':x.s.miss?x.s.miss+' away':'Mahjong!'}</span></h4><div class="hn">${esc(hname(x.h))}</div>${cardLine(x.h)}${patHTML(x)}<div class="ptiles"><span class="lab">Pass</span>${ts.map(q=>tile(q)).join('')}</div></div>`;
-  el.innerHTML=stats+`<div class="pstep"><p class="pscore" id="pscore" tabindex="-1" style="color:var(--ink);font-size:20px">${r.hits} of 3 good passes, ${r.me===r.best?'same hand':r.handGood?'a top hand':'a different hand'}</p>
-    <p>${r.good?'Good round! Your streak goes up.':'A good round is a top 3 hand and at least 2 good passes. Your streak starts over.'}</p>
-    <div class="pcmp">${col('You',r.tied?1:r.rank,r.me,r.mine)}${col('MJ Finder',1,r.best,r.app)}</div>
-    <ul class="pwhy"><li><span class="ic" aria-hidden="true">${r.handGood?'✓':'✗'}</span><span><b>Hand.</b> ${pHandWhy(r)}</span></li>${F.prob&&!pbOff&&r.best.s.miss&&!r.best.s.dead?'<li id="pchance"><span class="ic" aria-hidden="true">%</span><span><b>Chance.</b> Working it out…</span></li>':''}${r.um.map(o=>`<li>${tile(o.t)}<span>${whyMe(o)}</span></li>`).join('')}${r.ua.map(o=>`<li>${tile(o.t)}<span>${whyApp(o)}</span></li>`).join('')}${r.um.length?'':'<li><span class="ic" aria-hidden="true">✓</span><span><b>Passes.</b> You passed the same 3 tiles.</span></li>'}</ul>
+  const n=r.passes[0].n,needs=o=>`${o.hurt.length} of the top ${n} hands need${o.hurt.length===1?'s':''} it`;
+  const whyMe=o=>`<b>You passed ${tname(o.t)}.</b> `+(o.good?(o.hurt.length?`Just as good: it costs no more than MJ Finder's pass.`:`Just as good: none of the top ${n} hands need it.`):`Better to keep it: ${needs(o)} (${names(o.hurt)}).`)+(o.own?' The hand you chose needs it too.':'');
+  const whyApp=o=>`<b>MJ Finder passed ${tname(o.t)}.</b> `+(o.hurt.length?`Only ${needs(o)}.`:`None of the top ${n} hands need it.`)+(o.own?' The hand you chose does use it.':'');
+  const col=(t,rk,x,ts)=>`<div class="pcol"><h4>${t} <span class="prank" role="img" aria-label="rank ${rk}">#${rk}</span>${probHTML(x)}<span class="aw">${x.s.dead?'Dead':x.s.miss?x.s.miss+' away':'Mahjong!'}</span></h4><div class="hn">${esc(hname(x.h))}</div>${cardLine(x.h)}${patHTML(x)}${ts?`<div class="ptiles"><span class="lab">Pass</span>${ts.map(q=>tile(q)).join('')}</div>`:''}</div>`;
+  const items=p=>p.um.map(o=>`<li>${tile(o.t)}<span>${whyMe(o)}</span></li>`).join('')+p.ua.map(o=>`<li>${tile(o.t)}<span>${whyApp(o)}</span></li>`).join('')+(p.um.length?'':'<li><span class="ic" aria-hidden="true">✓</span><span><b>Passes.</b> You passed the same 3 tiles.</span></li>');
+  const row=(l,ts)=>`<div class="pgot"><span class="lab">${l}</span>${ts.map(q=>tile(q)).join('')}</div>`,one=PR.full?null:r.passes[0];
+  const a0=r.passes[0].away,a1=r.best.s.miss,trip=`MJ Finder's #1 hand for your tiles was ${a0} away when dealt and is ${a1===a0?'still '+a1:a1} away after the Charleston.`;
+  const rounds=one?'':r.passes.map((p,i)=>`<div class="pround"><h4>${PDIR[i][0]} <span>${p.hits} of 3 good</span></h4>${row('You',p.mine)}${row('MJ Finder',p.app)}${row('Received',p.got)}<details><summary>Why</summary><ul class="pwhy">${items(p)}</ul></details></div>`).join('');
+  el.innerHTML=stats+`<div class="pstep"><p class="pscore" id="pscore" tabindex="-1" style="color:var(--ink);font-size:20px">${r.hits} of ${r.of} good passes, ${r.me===r.best?'same hand':r.handGood?'a top hand':'a different hand'}</p>
+    <p>${r.good?'Good round! Your streak goes up.':`A good round is a top 3 hand and at least ${r.of*2/3} good passes. Your streak starts over.`}${one?'':' '+trip}</p>
+    <div class="pcmp">${col('You',r.tied?1:r.rank,r.me,one&&one.mine)}${col('MJ Finder',1,r.best,one&&one.app)}</div>
+    <ul class="pwhy"><li><span class="ic" aria-hidden="true">${r.handGood?'✓':'✗'}</span><span><b>Hand.</b> ${pHandWhy(r)}</span></li>${F.prob&&!pbOff&&r.best.s.miss&&!r.best.s.dead?'<li id="pchance"><span class="ic" aria-hidden="true">%</span><span><b>Chance.</b> Working it out…</span></li>':''}${one?items(one):''}</ul>${rounds}
     <button type="button" id="pnext">Next round</button></div>`;
   $('pnext').onclick=()=>{pDeal();scrollTo(0,0)};pbUpdate()}
 /* ---------- settings: which features are on ---------- */
@@ -1667,7 +1713,7 @@ renderRack();
 </script>
 <div id="updbar" class="updbar" role="status" hidden><span>A new version is ready.</span><button type="button" id="updbtn">Update</button></div>
 <script>{/* App version: bump with each release and add a line to VERSIONS.md. */
-const APP_VERSION='2.16';const bs=(document.querySelector('meta[name=app-build]')||{}).content||'';
+const APP_VERSION='2.17';const bs=(document.querySelector('meta[name=app-build]')||{}).content||'';
 window.setVer=()=>{const v=document.getElementById('setver');if(!v)return;const y=window.mjCardYear||'';v.textContent='Mahjong Hand Finder v'+APP_VERSION+(y?' · '+y+' card':'')+(bs?' · build '+bs:'')};setVer();window.APP_VERSION=APP_VERSION}</script>
 <script>{/* Update check: Home Screen apps keep the old page; this fetches the page fresh and reloads when the build stamp changes. */
 const cur=(document.querySelector('meta[name=app-build]')||{}).content||'';let busy=false,nb='';
