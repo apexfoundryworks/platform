@@ -37,11 +37,13 @@
 The **Play / Practice** switch is at the top of the main screen. The app always opens in Play.
 
 - Practice deals 13 random tiles and hides the tips. The screen turns blue so it isn't mistaken for a real game. Your real rack, dead tiles and Undo are left alone and come back when you tap **Play**.
+- **Full Charleston** or **One pass**: the switch at the top of Practice, remembered on the phone. Changing it deals new tiles.
+- **Full Charleston**: pass 3 to the right, 3 across and 3 to the left. Three other racks are dealt from the same set, and each passes the 3 tiles MJ Finder would pick for it, so you receive what a sensible player would let go. The tiles you receive are outlined on the rack. After the last pass, choose your hand and tap **Compare with MJ Finder**. Each pass is judged against the rack you had at that moment; tap **Why** under a pass for the reasons. The second Charleston, blind passes and the courtesy pass are not included.
 - **Drag** a tile to move it. **Tap** a tile to mark it to pass (3 at most, never a joker). With a keyboard: arrow keys move a tile, Enter marks it.
 - Choose the hand you'd go for. The **Page** tabs above the list match the pages of the printed card (the page set for each section in the admin Builder). Then tap **Compare with MJ Finder**. Your hand and the app's are shown one above the other, each with its rank (like **#7**) beside the name.
-- **Chance**: after Compare, each hand also shows its hand probability (see Results), worked out from the 13 tiles you were dealt, before passing. A line below says which hand has the better chance. Sometimes that's yours even when MJ Finder ranks another hand #1, because ranking goes mostly by tiles away. The percents are hidden while you choose and don't change your score or streak.
+- **Chance**: after Compare, each hand also shows its hand probability (see Results), worked out from the 13 tiles you were dealt, before passing (in a full Charleston, from your 13 tiles after it). A line below says which hand has the better chance. Sometimes that's yours even when MJ Finder ranks another hand #1, because ranking goes mostly by tiles away. The percents are hidden while you choose and don't change your score or streak.
 - **Good passes**: each tile that matches one of the app's best 3, or that sets the top 5 hands back no more than the app's tile would.
-- **Streak**: goes up when your hand is in the top 3 and at least 2 passes are good. Otherwise it starts over. **New tiles** skips a round without changing the streak.
+- **Streak**: goes up when your hand is in the top 3 and at least 2 of 3 passes are good (6 of 9 in a full Charleston). Both kinds of round share one streak. Otherwise it starts over. **New tiles** skips a round without changing the streak.
 - The hand and passes come from the same ranking as Play. Hide C, Hide pairs and Pin are ignored.
 
 ## Settings

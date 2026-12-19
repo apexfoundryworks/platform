@@ -410,7 +410,7 @@ await test('Practice: deal, arrange, choose, compare with the same answer as Pla
   const seed = n => page.evaluate(n => { let x = n; Math.random = () => (x = (x * 16807) % 2147483647) / 2147483647; }, n);
   const mark = async want => { for (const t of want) { const i = await page.$$eval('#prack .t', (l, t) => l.findIndex(x => !x.classList.contains('sel') && x.querySelector('b').textContent + x.querySelector('i').textContent === t), t); await page.locator('#prack .t').nth(i).click(); } };
   await add(page, ['1B', '1B', '2C']); const real = await tiles('#rack .t');
-  await seed(4242); await page.click('#mprac');
+  await page.click('#mprac'); await seed(4242); await page.click('[data-full=""]');
   ok((await page.$$('#prack .t')).length === 13, 'did not deal 13');
   for (const s of ['#results', '#picker', '#rack', '#undo']) ok(!(await page.isVisible(s)), `${s} shows in Practice`);
   ok(await page.isDisabled('#pcheck'), 'compare is on before any picks');
@@ -458,6 +458,53 @@ await test('Practice: deal, arrange, choose, compare with the same answer as Pla
   await page.waitForSelector('#results[data-prob="done"]', { timeout: 15000 });
   ok((await page.textContent('#results .hand .prob')) === pcts[1], 'Play and Practice give different percents');
   await page.reload(); ok(await page.isVisible('#rack') && !(await page.isVisible('#prack')), 'did not open in Play');
+  ok(!page.errors.length, page.errors.join()); await ctx.close();
+});
+await test('Practice: full Charleston passes right, across and left, then scores all 9 passes', async () => {
+  const { ctx, page } = await fresh();
+  // the app keeps its state private, so this test serves a copy that also hands it out, to check all four racks
+  await page.route(/mahjong\.html/, async r => { const mark = '/* ---------- settings: which features are on', b = fs.readFileSync(path.join(root, 'mahjong.html'), 'utf8'); ok(b.split(mark).length === 2, 'test hook not found'); await r.fulfill({ contentType: 'text/html', body: b.replace(mark, 'Object.assign(window,{PR,counts,charleston,pTop,pRank});' + mark) }); });
+  await page.reload(); await page.waitForFunction(() => window.PR && pRank({}).length > 0);
+  const tiles = sel => page.$$eval(sel, l => l.map(x => x.querySelector('b').textContent + x.querySelector('i').textContent));
+  const whole = () => page.evaluate(() => { const c = {}; [...PR.tiles.map(x => x.t), ...PR.opp.flat()].forEach(t => c[t] = (c[t] || 0) + 1); return JSON.stringify(Object.entries(c).sort()); });
+  await page.click('#mprac');
+  ok(await page.getAttribute('[data-full="1"]', 'aria-pressed') === 'true', 'Full Charleston is not the default');
+  const start = await whole();
+  for (let k = 0; k < 3; k++) {
+    ok((await page.textContent('.psteps .now')) === ['Right', 'Across', 'Left'][k], 'wrong step');
+    ok(await page.isDisabled('#ppass') && !(await page.$('#pcheck')), 'can pass with nothing marked, or compare early');
+    // MJ Finder's own answer, so the score is known; and who should hand you tiles
+    const exp = await page.evaluate(k => { const best = r => { const c = counts(r); return charleston(pTop(pRank(c)), c).sort(); }; return { mine: best(PR.tiles.map(x => x.t)), got: best(PR.opp[[2, 1, 0][k]]), ids: PR.tiles.map(x => x.t) }; }, k);
+    const left = exp.mine.slice();
+    for (let i = 0; i < 13; i++) { const j = left.indexOf(exp.ids[i]); if (j >= 0) { left.splice(j, 1); await page.locator('#prack .t').nth(i).click(); } }
+    ok((await page.textContent('#ppass')) === 'Pass 3 ' + ['to the right', 'across', 'to the left'][k], await page.textContent('#ppass'));
+    await page.click('#ppass');
+    const now = await page.evaluate(() => ({ n: PR.tiles.length, ids: new Set(PR.tiles.map(x => x.id)).size, opp: PR.opp.map(o => o.length), got: PR.tiles.filter(x => PR.got.includes(x.id)).map(x => x.t).sort(), sel: PR.sel.size }));
+    ok(now.n === 13 && now.ids === 13 && now.opp.join() === '13,13,13' && !now.sel, 'racks: ' + JSON.stringify(now));
+    ok(now.got.join() === exp.got.join() && !now.got.includes('J'), `received ${now.got}, expected ${exp.got}`);
+    ok((await page.$$('#prack .t.new')).length === 3 && (await page.$$('.pgot .t')).length === 3, 'received tiles are not shown');
+    ok((await whole()) === start, 'a tile was lost or made up');
+    ok(!(await page.locator('#practice .prob, #pscore').count()), 'the answer shows before the end');
+    if (k === 0) await page.screenshot({ path: path.join(out, `charleston-pass-${browserName}.png`) });
+  }
+  await page.locator('#prack .t').first().click(); ok(!(await page.$('#prack .sel')), 'can still mark tiles after the last pass');
+  ok(await page.isDisabled('#pcheck'), 'compare is on before choosing a hand');
+  await page.locator('#plist button').first().click(); await page.click('#pcheck');
+  ok(/^9 of 9 good passes/.test(await page.textContent('#pscore')), await page.textContent('#pscore'));
+  ok((await page.$$('.pround')).length === 3 && (await tiles('.pround .t')).length >= 27, 'the three passes are not listed');
+  await page.waitForFunction(() => { const c = document.querySelector('#pchance'); return !c || !/Working/.test(c.textContent); }, null, { timeout: 15000 });
+  await page.locator('.pround summary').first().click();
+  ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the page scrolls sideways');
+  await page.screenshot({ path: path.join(out, `charleston-result-${browserName}.png`), fullPage: true });
+  ok(JSON.parse(await page.evaluate(() => localStorage.getItem('mj.practice'))).tot === 9, 'passes not counted');
+  // a round saved by an older version counts 3 passes
+  await page.evaluate(() => localStorage.setItem('mj.practice', '{"rounds":2,"hits":3,"streak":1,"best":1}')); await page.click('#pnext');
+  ok(/Good passes 50%/.test(await page.textContent('.pstats')), await page.textContent('.pstats'));
+  // One pass is remembered
+  await page.click('[data-full=""]'); ok(!(await page.$('#ppass')) && await page.$('#pcheck'), 'One pass did not open');
+  await page.reload(); await page.click('#mprac'); ok(await page.getAttribute('[data-full=""]', 'aria-pressed') === 'true', 'One pass was not remembered');
+  await page.setViewportSize({ width: 320, height: 640 }); await page.click('[data-full="1"]');
+  ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'too wide on a small phone');
   ok(!page.errors.length, page.errors.join()); await ctx.close();
 });
 await test('no page errors', async () => { ok(!page.errors.length, page.errors.join(' | ')); });

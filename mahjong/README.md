@@ -28,7 +28,8 @@ These match the **What's new** card in the app.
 ### Practice
 
 - **Play / Practice** switch at the top. Practice is blue, deals 13 random tiles and shows no tips.
-- **Drag** tiles to arrange them, choose the hand you'd go for, and **tap 3** to pass.
+- **Full Charleston**: pass 3 right, 3 across and 3 left. The other players pass too, so new tiles come in each time. Then choose your hand and compare all 9 passes.
+- **One pass**: the short round. **Drag** tiles to arrange them, choose the hand you'd go for, and **tap 3** to pass.
 - **Compare with MJ Finder** shows your hand and passes beside the app's, the chance of making each hand, with a reason for each difference, a score and a streak.
 - Your real rack is kept, and comes back when you tap **Play**.
 
