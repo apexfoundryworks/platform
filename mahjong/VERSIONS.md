@@ -1,6 +1,6 @@
 # Mahjong Hand Finder versions
 
-Current version: **2.18** (shown at the bottom of **Settings**, with the build stamp, for example *Mahjong Hand Finder v2.18 · 2026 card · build 20261219-0100*).
+Current version: **2.19** (shown at the bottom of **Settings**, with the build stamp, for example *Mahjong Hand Finder v2.19 · 2026 card · build 20261219-1330*).
 
 The version number changes for each release. The build stamp changes every time the page is published, and phones use it to offer the update.
 
@@ -29,6 +29,7 @@ The version number changes for each release. The build stamp changes every time 
 | 2.16 | Dec 18, 2026 | Practice: after **Compare**, your hand and MJ Finder's each show their hand probability, with a line saying which has the better chance. Hidden while you choose |
 | 2.17 | Dec 19, 2026 | Practice: **Full Charleston**. Pass 3 right, 3 across and 3 left, with tiles coming in from three other racks each time, then choose a hand and see all 9 passes compared with MJ Finder's. **One pass** keeps the short round |
 | 2.18 | Dec 19, 2026 | Practice: the optional **second Charleston** (left, across, right) with a choice to stop after the first, and the **courtesy pass** across |
+| 2.19 | Dec 19, 2026 | **Game** tab: rack, tile pad, one line of advice and the top 3 hands on one phone screen. **They threw** and **I drew** replace switching between rack and dead tiles, and your own discards now count as dead |
 
 ## How to release a new version
 

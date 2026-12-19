@@ -32,9 +32,24 @@
 - **Share hand** sends a link to your rack (and your dead tiles) by Messages, email or anything on the share sheet. Opening the link loads that rack; **Undo** brings back the tiles you had.
 - **Deal a practice hand** deals 14 random tiles, for practicing hand choice and Charleston passes.
 
+## Game
+
+The **Game** tab is for use at the table. It fits your rack, a tile pad, one line of advice and your top 3 hands on one phone screen. It shares tiles, dead tiles and Undo with Play.
+
+- **Start**: tap your 13 tiles after the Charleston (or enter them in Play, which has the Charleston tips).
+- **They threw** is on whenever you're waiting. Tap each tile others throw or expose. The advice says whether to call the last one; if you do, tap **I called it**.
+- **I drew**: tap it on your turn, then the tile you drew. The advice names a tile to throw, outlined on your rack. Tap **I threw it**, or tap a different tile on the rack. The pad then goes back to **They threw** by itself.
+- If you're East, tap your 13 tiles, then **I drew** and your 14th.
+- The tile you throw is counted as dead. In Play, the same happens when you **Confirm** one tile from a full rack of 14.
+- A gold outline on the pad marks tiles your #1 hand still needs. Tap a hand to see it on the card.
+- **Hide C**, **Hide pairs** and **Pin** set in Play also apply here. Dead tiles are always counted in Game, even when that setting is off.
+- To mark jokers on other racks, use **Their jokers** in Play. Game then tells you when you can swap.
+- The app doesn't know which of your groups are exposed, so check that a suggested throw isn't one of them.
+- If the page reloads during a game, it opens in Game again.
+
 ## Practice
 
-The **Play / Practice** switch is at the top of the main screen. The app always opens in Play.
+The **Play**, **Game** and **Practice** tabs are at the top of the main screen. The app opens in Play unless you were in the middle of a game.
 
 - Practice deals 13 random tiles and hides the tips. The screen turns blue so it isn't mistaken for a real game. Your real rack, dead tiles and Undo are left alone and come back when you tap **Play**.
 - **Full Charleston** or **One pass**: the switch at the top of Practice, remembered on the phone. Changing it deals new tiles.

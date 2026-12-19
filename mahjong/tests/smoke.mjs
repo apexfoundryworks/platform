@@ -534,6 +534,60 @@ await test('Practice: both Charlestons and the courtesy pass, or stopping after 
   ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'too wide on a small phone');
   ok(!page.errors.length, page.errors.join()); await ctx.close();
 });
+await test('Game: a whole turn on one screen, with call and throw advice, and your own discards counted', async () => {
+  const { ctx, page } = await fresh(); await page.evaluate(() => { window.saved = k => JSON.parse(localStorage.getItem(k)); });
+  const st = k => page.evaluate(k => JSON.parse(localStorage.getItem(k)), k), pad = t => page.click(`#gpad .t[data-t="${t}"]`), adv = () => page.textContent('#gadv');
+  const fits = async () => page.evaluate(() => ({ bottom: Math.round(document.querySelector('.ghands').getBoundingClientRect().bottom), h: innerHeight, wide: document.documentElement.scrollWidth > innerWidth, n: document.querySelectorAll('.gmh').length, y: scrollY }));
+  await page.click('#mgame');
+  for (const x of ['#picker', '#results', '#rack', '#apptitle']) ok(!(await page.isVisible(x)), x + ' shows in Game');
+  for (const t of ['1B', '1B', '2B', '3B', '3B', '4C', '5C', '6C', '7D', '8D', 'F', 'F', 'J']) await pad(t);
+  ok((await page.getAttribute('#gthey', 'aria-pressed')) === 'true', 'not watching discards at 13 tiles');
+  // others throw: advice about that tile, nothing on the rack changes
+  await pad('9D'); ok((await st('mj.dead')).join() === '9D' && (await st('mj.hand')).length === 13, 'a discard was not marked dead');
+  ok(/call/i.test(await adv()), 'no call advice: ' + await adv());
+  // a stray tap on the rack must not lose a tile
+  await page.locator('#grack .t').first().click(); ok((await st('mj.hand')).length === 13, 'a tap on the rack lost a tile');
+  // my turn: draw, then take the suggested throw
+  await page.click('#gdrew'); await pad('2D'); ok((await st('mj.hand')).length === 14, 'the draw was not added');
+  const go = await page.getAttribute('#grack .go', 'data-t'); ok(go && go !== 'J' && /Throw the/.test(await adv()), 'no throw advice: ' + await adv());
+  ok(await page.isDisabled('#gdrew'), 'can draw twice');
+  await page.screenshot({ path: path.join(out, `game-throw-${browserName}.png`) });
+  await page.click('#gthrew');
+  ok((await st('mj.hand')).length === 13 && (await st('mj.dead')).sort().join() === ['9D', go].sort().join(), 'the throw was not counted as dead');
+  ok((await page.getAttribute('#gthey', 'aria-pressed')) === 'true', 'did not go back to watching');
+  await page.click('#gundo'); ok((await st('mj.hand')).length === 14 && (await st('mj.dead')).join() === '9D', 'Undo did not bring the throw back');
+  // throw a different tile by tapping the rack
+  const other = await page.evaluate(g => [...document.querySelectorAll('#grack .t')].map(x => x.dataset.t).find(t => t && t !== g && t !== 'J'), go);
+  await page.locator(`#grack .t[data-t="${other}"]`).first().click(); ok((await st('mj.dead')).includes(other), 'a tile tapped on the rack was not thrown');
+  // everything fits, on a tall phone and a short one
+  for (const [w, h] of [[390, 760], [375, 667], [430, 850]]) { await page.setViewportSize({ width: w, height: h }); const f = await fits(); ok(f.n === 3 && f.bottom <= h && !f.wide && f.y === 0, `does not fit ${w}x${h}: ${JSON.stringify(f)}`); await page.screenshot({ path: path.join(out, `game-${w}-${browserName}.png`) }); }
+  // percents show and match Play; a reload comes back to Game
+  await page.waitForFunction(() => { const p = [...document.querySelectorAll('#game .prob')]; return p.length && document.querySelector('#results').dataset.prob === 'done' && p.every(x => /%/.test(x.textContent)); }, null, { timeout: 15000 });
+  const line = await page.textContent('#game .gmh .cl'), pct = await page.textContent('#game .prob');
+  await page.reload(); ok(await page.isVisible('#grack'), 'a reload left Game');
+  await page.waitForSelector('.gmh'); await page.click('#mplay'); await page.waitForSelector('#results .hand');
+  ok(!(await page.isVisible('#game')) && (await page.textContent('#results .hand .cl')) === line, 'Play ranks a different hand first');
+  await page.waitForSelector('#results[data-prob="done"]', { timeout: 15000 }); ok((await page.textContent('#results .hand .prob')) === pct, 'Play and Game give different percents');
+  // in Play, confirming one tile from a full rack is a discard too
+  await page.click('#picker .t[data-t="9C"]'); const was = (await st('mj.dead')).length;
+  await page.locator('#results .pass .t').first().click(); await page.click('#passgo');
+  ok((await st('mj.hand')).length === 13 && (await st('mj.dead')).length === was + 1, 'a confirmed discard in Play was not counted');
+  ok(!page.errors.length, page.errors.join()); await ctx.close();
+});
+await test('Game: calling a discard, winning, and Simple settings still count discards', async () => {
+  const { ctx, page } = await fresh();
+  // build a finished hand from the practice card, hold back one tile, and have someone throw it
+  const pad = t => page.click(`#gpad .t[data-t="${t}"]`);
+  const full = ['1B', '1B', '3B', '3B', '3B', '5B', '5B', '5B', '5B', '7C', '7C', '7C', '9C', '9C']; await page.click('#mgame');
+  const last = full.find(t => t !== 'J'), rest = full.slice(); rest.splice(rest.indexOf(last), 1); for (const t of rest) await pad(t);
+  await pad(last); ok(/Call it for Mahjong/.test(await page.textContent('#gadv')), await page.textContent('#gadv'));
+  await page.click('#gcall'); ok(/Mahjong!/.test(await page.textContent('#gadv')), 'not a win after the call');
+  await page.click('#gwon'); ok(JSON.parse(await page.evaluate(() => localStorage.getItem('mj.log'))).length === 1, 'the win was not logged');
+  await page.click('#gnew'); ok(await page.evaluate(() => localStorage.getItem('mj.hand') === '[]' && localStorage.getItem('mj.dead') === '[]'), 'New game did not clear');
+  await page.evaluate(() => localStorage.setItem('mj.settings', JSON.stringify({ preset: 'simple' }))); await page.reload(); await page.waitForTimeout(500);
+  await page.click('#mgame'); for (const t of rest) await pad(t); await pad(last); ok(/Call it for Mahjong/.test(await page.textContent('#gadv')), 'Simple settings turned off the call advice');
+  ok(!page.errors.length, page.errors.join()); await ctx.close();
+});
 await test('no page errors', async () => { ok(!page.errors.length, page.errors.join(' | ')); });
 await page.screenshot({ path: path.join(out, `app-${browserName}.png`), fullPage: true });
 await ctx.close();

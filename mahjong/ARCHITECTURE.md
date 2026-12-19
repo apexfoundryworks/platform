@@ -373,6 +373,7 @@ A hand's result is its best variant: not dead first, then fewest missing plus th
 - **Safe to pass**: tiles that none of the top 3 hands use.
 - **Call helper**: add the last discard to the rack. If a hand becomes complete, it's Mahjong. If it completes a group of 3+ in an exposed hand, call it. Otherwise explain why not (pair, single, or concealed hand).
 - **Joker swap**: any tile on the rack that matches a joker marked on another rack.
+- **Game** (`GM`, `gRender`, `gAdvice`): a second layout over the same `hand`, `dead` and Undo. `gPhase` works out what a tap means from the number of tiles: under 13 `setup`, 13 `they` or `drew`, 14 `throw`. Ranking is `rankNow`, calls are `callCheck` (both shared with Play), and the suggested throw is the first pick of `charleston`.
 - **Full Charleston** (`PR.full`, `pPass`): one shuffle deals four racks; `PR.opp` is the racks to the right, across and left. On each pass all four pass at once, the other three by `charleston` on their own ranking, so one pass ranks the card four times. `PR.at` is the step: passes 0 to 5, `ask`, `court` (courtesy) or `done`. For the courtesy pass, `pGo` sets `PR.offer` to how many tiles the player across can give up without setting back their own #1 hand. `PR.passes` keeps each pass already judged, and nothing is shown until Compare.
 - **Practice** (`PR`, `pJudgeHand`, `pJudgePass`): the same ranking (`bestVar`, `byRank`) and the same `charleston` picks, run on a separate 13-tile rack. A pass that differs still counts when it costs the top 5 hands no more than the app's tile. The real rack's state is never touched. After Compare, `pbUpdate` works out the percents for the 13 tiles dealt, and `pChance` writes the line comparing them; nothing is worked out before that. The percents don't affect the score or streak.
 
@@ -407,6 +408,7 @@ Measured with a made-up 73-hand card and the CPU slowed 6× (standing in for an 
 | `mj.settings`, `mj.defset`, `mj.hidec`, `mj.hidep`, `mj.match` | Own settings, card's starting settings, hide concealed, hide hands with pairs, match rack to #1 hand |
 | `mj.big`, `mj.login` | Personal settings: bigger tiles, ask for the password |
 | `mj.practice` | Practice totals: rounds, good passes, passes made (`tot`), streak, best streak |
+| `mj.game` | `1` while the Game tab is open, so a reload comes back to it |
 | `mj.pfull` | `0` when Practice is set to One pass |
 | `mj.log`, `mj.seennews` | Game log (up to 500 wins), last What's new seen |
 
