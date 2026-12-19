@@ -460,43 +460,70 @@ await test('Practice: deal, arrange, choose, compare with the same answer as Pla
   await page.reload(); ok(await page.isVisible('#rack') && !(await page.isVisible('#prack')), 'did not open in Play');
   ok(!page.errors.length, page.errors.join()); await ctx.close();
 });
-await test('Practice: full Charleston passes right, across and left, then scores all 9 passes', async () => {
+await test('Practice: both Charlestons and the courtesy pass, or stopping after the first, then every pass is scored', async () => {
   const { ctx, page } = await fresh();
-  // the app keeps its state private, so this test serves a copy that also hands it out, to check all four racks
-  await page.route(/mahjong\.html/, async r => { const mark = '/* ---------- settings: which features are on', b = fs.readFileSync(path.join(root, 'mahjong.html'), 'utf8'); ok(b.split(mark).length === 2, 'test hook not found'); await r.fulfill({ contentType: 'text/html', body: b.replace(mark, 'Object.assign(window,{PR,counts,charleston,pTop,pRank});' + mark) }); });
-  await page.reload(); await page.waitForFunction(() => window.PR && pRank({}).length > 0);
   const tiles = sel => page.$$eval(sel, l => l.map(x => x.querySelector('b').textContent + x.querySelector('i').textContent));
+  // the app keeps its state private, so this test serves a copy that also hands it out, to check all four racks
+  await page.route(/mahjong\.html/, async r => { const mark = '/* ---------- settings: which features are on', b = fs.readFileSync(path.join(root, 'mahjong.html'), 'utf8'); ok(b.split(mark).length === 2, 'test hook not found'); await r.fulfill({ contentType: 'text/html', body: b.replace(mark, 'Object.assign(window,{PR,counts,charleston,pTop,pRank,pGo});' + mark) }); });
+  await page.reload(); await page.waitForFunction(() => window.PR && pRank({}).length > 0);
   const whole = () => page.evaluate(() => { const c = {}; [...PR.tiles.map(x => x.t), ...PR.opp.flat()].forEach(t => c[t] = (c[t] || 0) + 1); return JSON.stringify(Object.entries(c).sort()); });
-  await page.click('#mprac');
-  ok(await page.getAttribute('[data-full="1"]', 'aria-pressed') === 'true', 'Full Charleston is not the default');
-  const start = await whole();
-  for (let k = 0; k < 3; k++) {
-    ok((await page.textContent('.psteps .now')) === ['Right', 'Across', 'Left'][k], 'wrong step');
-    ok(await page.isDisabled('#ppass') && !(await page.$('#pcheck')), 'can pass with nothing marked, or compare early');
-    // MJ Finder's own answer, so the score is known; and who should hand you tiles
-    const exp = await page.evaluate(k => { const best = r => { const c = counts(r); return charleston(pTop(pRank(c)), c).sort(); }; return { mine: best(PR.tiles.map(x => x.t)), got: best(PR.opp[[2, 1, 0][k]]), ids: PR.tiles.map(x => x.t) }; }, k);
+  // pass MJ Finder's own answer for this rack, n tiles, and check what comes back from the player in seat `from` (0 right, 1 across, 2 left)
+  const pass = async (n, from, label, start) => {
+    const exp = await page.evaluate(([n, from]) => { const best = r => { const c = counts(r); return charleston(pTop(pRank(c)), c).slice(0, n).sort(); }; return { mine: best(PR.tiles.map(x => x.t)), got: best(PR.opp[from]), ids: PR.tiles.map(x => x.t) }; }, [n, from]);
     const left = exp.mine.slice();
     for (let i = 0; i < 13; i++) { const j = left.indexOf(exp.ids[i]); if (j >= 0) { left.splice(j, 1); await page.locator('#prack .t').nth(i).click(); } }
-    ok((await page.textContent('#ppass')) === 'Pass 3 ' + ['to the right', 'across', 'to the left'][k], await page.textContent('#ppass'));
+    ok((await page.textContent('#ppass')) === label, `button says ${await page.textContent('#ppass')}, not ${label}`);
     await page.click('#ppass');
     const now = await page.evaluate(() => ({ n: PR.tiles.length, ids: new Set(PR.tiles.map(x => x.id)).size, opp: PR.opp.map(o => o.length), got: PR.tiles.filter(x => PR.got.includes(x.id)).map(x => x.t).sort(), sel: PR.sel.size }));
     ok(now.n === 13 && now.ids === 13 && now.opp.join() === '13,13,13' && !now.sel, 'racks: ' + JSON.stringify(now));
     ok(now.got.join() === exp.got.join() && !now.got.includes('J'), `received ${now.got}, expected ${exp.got}`);
-    ok((await page.$$('#prack .t.new')).length === 3 && (await page.$$('.pgot .t')).length === 3, 'received tiles are not shown');
+    ok((await page.$$('#prack .t.new')).length === n && (await page.$$('.pgot .t')).length === n, 'received tiles are not shown');
     ok((await whole()) === start, 'a tile was lost or made up');
     ok(!(await page.locator('#practice .prob, #pscore').count()), 'the answer shows before the end');
-    if (k === 0) await page.screenshot({ path: path.join(out, `charleston-pass-${browserName}.png`) });
-  }
-  await page.locator('#prack .t').first().click(); ok(!(await page.$('#prack .sel')), 'can still mark tiles after the last pass');
-  ok(await page.isDisabled('#pcheck'), 'compare is on before choosing a hand');
-  await page.locator('#plist button').first().click(); await page.click('#pcheck');
-  ok(/^9 of 9 good passes/.test(await page.textContent('#pscore')), await page.textContent('#pscore'));
-  ok((await page.$$('.pround')).length === 3 && (await tiles('.pround .t')).length >= 27, 'the three passes are not listed');
+  };
+  const WAY = [['Right', 'to the right', 2], ['Across', 'across', 1], ['Left', 'to the left', 0]];
+  const round = async (order, title, start) => { for (const k of order) {
+    ok((await page.textContent('.psteps .now')) === WAY[k][0] && (await page.textContent('.pround-n')) === title, 'wrong step');
+    ok(await page.isDisabled('#ppass') && !(await page.$('#pcheck')), 'can pass with nothing marked, or compare early');
+    await pass(3, WAY[k][2], 'Pass 3 ' + WAY[k][1], start);
+  } };
+  const finish = async (good, names) => {
+    await page.locator('#prack .t').first().click(); ok(!(await page.$('#prack .sel')), 'can still mark tiles at the end');
+    ok(await page.isDisabled('#pcheck'), 'compare is on before choosing a hand');
+    await page.locator('#plist button').first().click(); await page.click('#pcheck');
+    ok((await page.textContent('#pscore')).startsWith(`${good} of ${good} good passes`), await page.textContent('#pscore'));
+    const got = await page.$$eval('.pround h4', l => l.map(x => x.firstChild.textContent.trim())); ok(got.join() === names.join(), 'passes listed: ' + got);
+    ok(JSON.parse(await page.evaluate(() => localStorage.getItem('mj.practice'))).hits >= good, 'passes not counted');
+  };
+  await page.click('#mprac');
+  ok(await page.getAttribute('[data-full="1"]', 'aria-pressed') === 'true', 'Full Charleston is not the default');
+  // round 1: both Charlestons, then a courtesy pass of 2
+  let start = await whole(); await round([0, 1, 2], 'First Charleston', start);
+  await page.locator('#prack .t').first().click(); ok(!(await page.$('#prack .sel')), 'can mark tiles before choosing to go on');
+  await page.screenshot({ path: path.join(out, `charleston-ask-${browserName}.png`) });
+  await page.click('#pmore'); await round([2, 1, 0], 'Second Charleston', start);
+  ok(/Courtesy/.test(await page.textContent('#pstage')), 'no courtesy pass after the second Charleston');
+  const offer = await page.evaluate(() => PR.offer); ok(offer >= 0 && offer <= 3, 'offer ' + offer);
+  ok((await page.textContent('#ppass')) === (offer ? 'No courtesy pass' : 'Continue'), 'cannot skip the courtesy pass');
+  // the offer depends on the deal, so set it to 2 and check it is the limit
+  await page.evaluate(() => { PR.offer = 2; }); await page.locator('#plist button').first().click(); await page.click('#prepick');
+  await page.screenshot({ path: path.join(out, `charleston-courtesy-${browserName}.png`) });
+  const plain = await page.evaluate(() => PR.tiles.map((x, i) => [x.t, i]).filter(x => x[0] !== 'J').slice(0, 3).map(x => x[1]));
+  for (const i of plain) await page.locator('#prack .t').nth(i).click();
+  ok((await page.$$('#prack .sel')).length === 2, 'can pass more than the player across wants'); for (const i of plain.slice(0, 2)) await page.locator('#prack .t').nth(i).click();
+  await pass(2, 1, 'Pass 2 across', start);
+  await finish(20, ['1. Right', '2. Across', '3. Left', '4. Left', '5. Across', '6. Right', 'Courtesy pass']);
   await page.waitForFunction(() => { const c = document.querySelector('#pchance'); return !c || !/Working/.test(c.textContent); }, null, { timeout: 15000 });
   await page.locator('.pround summary').first().click();
   ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the page scrolls sideways');
   await page.screenshot({ path: path.join(out, `charleston-result-${browserName}.png`), fullPage: true });
-  ok(JSON.parse(await page.evaluate(() => localStorage.getItem('mj.practice'))).tot === 9, 'passes not counted');
+  ok(JSON.parse(await page.evaluate(() => localStorage.getItem('mj.practice'))).tot === 20, 'passes not counted');
+  // round 2: stop after the first, and the player across doesn't want to trade
+  await page.click('#pnext'); start = await whole(); await round([0, 1, 2], 'First Charleston', start);
+  await page.click('#pstop'); ok(/Courtesy/.test(await page.textContent('#pstage')), 'no courtesy pass after stopping');
+  await page.evaluate(() => { PR.offer = 0; }); await page.locator('#plist button').first().click(); await page.click('#prepick');
+  ok((await page.textContent('#ppass')) === 'Continue', 'no way past a refused courtesy pass'); await page.click('#ppass');
+  await finish(9, ['1. Right', '2. Across', '3. Left']);
   // a round saved by an older version counts 3 passes
   await page.evaluate(() => localStorage.setItem('mj.practice', '{"rounds":2,"hits":3,"streak":1,"best":1}')); await page.click('#pnext');
   ok(/Good passes 50%/.test(await page.textContent('.pstats')), await page.textContent('.pstats'));
