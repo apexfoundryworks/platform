@@ -2,11 +2,14 @@ name: Copy site to second repo
 # Keeps https://github.com/apexfoundryworksapp/platform up to date with this repo.
 # Runs on every change to main. Only edit this repo: edits made in the copy are replaced.
 #
-# The copy differs in three ways:
+# The copy is the backup site, so its links stay on it and work if the main site is down.
+# It differs in four ways:
 #   - no CNAME file, so apexfoundryworks.com stays with this repo
 #   - no .github folder, so these automatic jobs only run here
 #   - links that start with "/" start with "/platform/" instead, because the copy
 #     lives at https://apexfoundryworksapp.github.io/platform/
+#   - links that spell out https://apexfoundryworks.com/ use the copy's address, except
+#     the "canonical" tags, which tell search engines that the main site is the original
 #
 # SECOND_REPO_DEPLOY_KEY is a key that can write to that one repo and nothing else.
 on:
@@ -40,6 +43,8 @@ jobs:
           rsync -a --delete --exclude=/.git --exclude=/.github --exclude=/CNAME source/ copy/
           find copy -name '*.html' -not -path 'copy/.git/*' -print0 |
             xargs -0 perl -pi -e 's{\b(href|src|action|poster)=(["\x27])/(?!/)}{$1=$2/platform/}g'
+          find copy \( -name '*.html' -o -path copy/blog/feed.xml \) -not -path 'copy/.git/*' -not -path 'copy/mahjong/flyer-source/*' -print0 |
+            xargs -0 perl -pi -e 'next if /rel="canonical"/; s{(https://|>)apexfoundryworks\.com/}{$1apexfoundryworksapp.github.io/platform/}g'
       - name: Publish the copy
         working-directory: copy
         run: |
