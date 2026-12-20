@@ -1,13 +1,519 @@
 {
-  "locked": true,
-  "admin": "p2$150000$OrxtwKi2B+slBIj0sSzBQw==$4PJpUmMCneFIPOZzCR/XjuVNw7tCwT8UUk7heswN14U=",
-  "encrypted": {
-    "v": 1,
-    "alg": "AES-GCM",
-    "kdf": "PBKDF2-SHA256",
-    "iter": 250000,
-    "salt": "HbL9+4VRm26ArlUbZW/brQ==",
-    "iv": "4z1P8LpTctjvNJlR",
-    "data": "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"
-  }
+  "card": "Practice hands (made up, not the NMJL card)",
+  "year": 2026,
+  "sections": [
+    {
+      "name": "2026",
+      "totalrows": 4,
+      "page": 1,
+      "sectionorder": 1,
+      "hands": [
+        {
+          "row": 1,
+          "name": "Hand",
+          "description": "Any 2 Suits",
+          "pattern": "222/1 000 2222/2 6666/2",
+          "concealed": false,
+          "points": 25
+        },
+        {
+          "row": 2,
+          "name": "Hand",
+          "description": "Any 2 Suits w Matching Dragons, Kong 2 or 6",
+          "pattern": "2026/1 yyy/1 2222/2 yyy/2",
+          "concealed": false,
+          "points": 25
+        },
+        {
+          "row": 3,
+          "name": "Hand",
+          "description": "Any 3 Suits",
+          "pattern": "FFF 2026/1 222/2 6666/3",
+          "concealed": false,
+          "points": 25
+        },
+        {
+          "row": 4,
+          "name": "Hand",
+          "description": "Any 2 Suits",
+          "pattern": "22/1 00 222/2 666/2 NEWS",
+          "concealed": false,
+          "points": 30
+        }
+      ]
+    },
+    {
+      "name": "2468",
+      "totalrows": 8,
+      "page": 1,
+      "sectionorder": 2,
+      "hands": [
+        {
+          "row": 1,
+          "name": "Hand",
+          "description": "Any 1 or 2 Suits",
+          "pattern": "222/3 444/3 6666/3 8888/3 -or- 222/1 444/1 6666/1 8888/2",
+          "concealed": false,
+          "points": 25
+        },
+        {
+          "row": 2,
+          "name": "Hand",
+          "description": "Any 2 Suits",
+          "pattern": "FF 2222/1 44/2 66/2 8888/1",
+          "concealed": false,
+          "points": 30
+        },
+        {
+          "row": 3,
+          "name": "Hand",
+          "description": "Any 1 Suit, East and West Only",
+          "pattern": "EE 22/3 444/3 666/3 88/3 WW",
+          "concealed": false,
+          "points": 30
+        },
+        {
+          "row": 4,
+          "name": "Hand",
+          "description": "Any 2 Suits w Matching Dragons, These Nos. Only",
+          "pattern": "2222/1 DDD/1 8888/2 DDD/2",
+          "concealed": false,
+          "points": 25
+        },
+        {
+          "row": 5,
+          "name": "Hand",
+          "description": "Any 1 Suit",
+          "pattern": "FFF 22/3 44/3 666/3 8888/3",
+          "concealed": false,
+          "points": 25
+        },
+        {
+          "row": 6,
+          "name": "Hand",
+          "description": "Any 3 Suits, Like Kongs 2,4,6 or 8 w Matching Dragon",
+          "pattern": "2468/1 2222/2 D/2 2222/3 D/3",
+          "concealed": false,
+          "points": 25
+        },
+        {
+          "row": 7,
+          "name": "Hand",
+          "description": "Any 2 Suits, Kongs 2,4,6 or 8",
+          "pattern": "FFF 2468/1 FFF 2222/2",
+          "concealed": false,
+          "points": 30
+        },
+        {
+          "row": 8,
+          "name": "Hand",
+          "description": "Any 2 Suits",
+          "pattern": "FF 246/1 888/1 246/2 888/2",
+          "concealed": true,
+          "points": 30
+        }
+      ]
+    },
+    {
+      "name": "ANY LIKE NUMBERS",
+      "totalrows": 3,
+      "page": 1,
+      "sectionorder": 3,
+      "hands": [
+        {
+          "row": 1,
+          "name": "Hand",
+          "description": "Any 2 Suits",
+          "pattern": "1111/1 FFFFFF 1111/2",
+          "concealed": false,
+          "points": 30
+        },
+        {
+          "row": 2,
+          "name": "Hand",
+          "description": "Any 3 Suits w Matching Dragon",
+          "pattern": "1111/1 D/1 111/2 D/1 1111/3 D/3",
+          "concealed": false,
+          "points": 25
+        },
+        {
+          "row": 3,
+          "name": "Hand",
+          "description": "Any 3 Suits w Any Dragon",
+          "pattern": "FF 1111/1 11/2 1111/3 DD/1",
+          "concealed": false,
+          "points": 25
+        }
+      ]
+    },
+    {
+      "name": "QUINTS",
+      "totalrows": 3,
+      "page": 2,
+      "sectionorder": 4,
+      "hands": [
+        {
+          "row": 1,
+          "name": "Hand",
+          "description": "Any 3 Suits, Any Like Nos.",
+          "pattern": "11111/1 1111/2 11111/3",
+          "concealed": false,
+          "points": 40
+        },
+        {
+          "row": 2,
+          "name": "Hand",
+          "description": "Any 1 Suit, Any 3 Consec. Nos.",
+          "pattern": "FF 11111/3 22/3 33333/3",
+          "concealed": false,
+          "points": 45
+        },
+        {
+          "row": 3,
+          "name": "Hand",
+          "description": "Any 2 Nos. in Any 1 Suit w Opp. Dragon",
+          "pattern": "11111/1 44444/1 DDDD/2",
+          "concealed": false,
+          "points": 40
+        }
+      ]
+    },
+    {
+      "name": "CONSECUTIVE RUN",
+      "totalrows": 8,
+      "page": 2,
+      "sectionorder": 5,
+      "hands": [
+        {
+          "row": 1,
+          "name": "Hand",
+          "description": "Any 1 Suit, These Nos. Only",
+          "pattern": "11/3 222/3 33/3 444/3 5555/3 -or- 55/3 666/3 77/3 888/3 9999/3",
+          "concealed": false,
+          "points": 25
+        },
+        {
+          "row": 2,
+          "name": "Hand",
+          "description": "Any 1 or 2 Suits, Any 5 Consec. Nos.",
+          "pattern": "FFF/3 1111/3 234/3 5555/3 -or- FFF/3 1111/1 234/2 5555/1",
+          "concealed": false,
+          "points": 25
+        },
+        {
+          "row": 3,
+          "name": "Hand",
+          "description": "Any 3 Suits, Any 3 Consec. Nos.",
+          "pattern": "11/1 22/1 111/2 222/2 3333/3",
+          "concealed": false,
+          "points": 25
+        },
+        {
+          "row": 4,
+          "name": "Hand",
+          "description": "Any 1 or 2 Suits, Any 4 Consec. Nos.",
+          "pattern": "111/3 222/3 3333/3 4444/3 -or- 111/1 222/1 3333/2 4444/2",
+          "concealed": false,
+          "points": 25
+        },
+        {
+          "row": 5,
+          "name": "Hand",
+          "description": "1 or 2 Suits, Any Run, Ds Match Middle No.",
+          "pattern": "FFF/3 11/3 22/3 333/3 DDDD/3 -or- FFF/3 11/1 22/2 333/1 DDDD/2",
+          "concealed": false,
+          "points": 25
+        },
+        {
+          "row": 6,
+          "name": "Hand",
+          "description": "Any 1 Suit, Any 2 Consec. Nos.",
+          "pattern": "1111/3 FFFFFF/3 2222/3",
+          "concealed": false,
+          "points": 30
+        },
+        {
+          "row": 7,
+          "name": "Hand",
+          "description": "Any 1 or 3 Suits, Any 3 Consec. Nos.",
+          "pattern": "FF/3 1111/3 2222/3 3333/3 -or- FF/3 1111/1 2222/2 3333/3",
+          "concealed": false,
+          "points": 25
+        },
+        {
+          "row": 8,
+          "name": "Hand",
+          "description": "Any 3 Suits, Any 4 Consec. Nos.",
+          "pattern": "1/1 22/1 333/1 1/2 22/2 333/2 44/3",
+          "concealed": true,
+          "points": 25
+        }
+      ]
+    },
+    {
+      "name": "13579",
+      "totalrows": 9,
+      "page": 2,
+      "sectionorder": 6,
+      "hands": [
+        {
+          "row": 1,
+          "name": "Hand",
+          "description": "Any 1 or 3 Suits",
+          "pattern": "11/3 333/3 55/3 777/3 9999/3 -or- 11/1 333/1 55/2 777/2 9999/3",
+          "concealed": false,
+          "points": 25
+        },
+        {
+          "row": 2,
+          "name": "Hand",
+          "description": "Any 2 Suits",
+          "pattern": "111/1 333/1 3333/2 5555/2 -or- 555/1 777/1 7777/2 9999/2",
+          "concealed": false,
+          "points": 25
+        },
+        {
+          "row": 3,
+          "name": "Hand",
+          "description": "Any 1 Suit, North and South Only",
+          "pattern": "NN/3 1111/3 33/3 5555/3 SS/3 -or- NN/3 5555/3 77/3 9999/3 SS/3",
+          "concealed": false,
+          "points": 30
+        },
+        {
+          "row": 4,
+          "name": "Hand",
+          "description": "Any 3 Suits, Pair Any Odd No., Kings Match Pair",
+          "pattern": "113579/1 1111/2 1111/3",
+          "concealed": false,
+          "points": 25
+        },
+        {
+          "row": 5,
+          "name": "Hand",
+          "description": "Any 1 Suit w Matching Dragon",
+          "pattern": "FFF/3 11/3 33/3 555/3 DDDD/3 -or- FFF/3 55/3 77/3 999/3 DDDD/3",
+          "concealed": false,
+          "points": 25
+        },
+        {
+          "row": 6,
+          "name": "Hand",
+          "description": "Any 3 Suits",
+          "pattern": "11/1 33/1 111/2 333/2 5555/3 -or- 55/1 77/1 555/2 777/2 9999/3",
+          "concealed": false,
+          "points": 25
+        },
+        {
+          "row": 7,
+          "name": "Hand",
+          "description": "Any 1 or 2 Suits",
+          "pattern": "1111/3 22/3 55/3 77/3 9999/3 -or- 1111/1 33/2 55/2 77/2 9999/1",
+          "concealed": false,
+          "points": 30
+        },
+        {
+          "row": 8,
+          "name": "Hand",
+          "description": "Amy 3 Suits, These Nos. Only",
+          "pattern": "FF/3 11/1 33/1 55/1 111/2 111/3 -or- FF/3 55/1 77/1 99/1 555/2 555/3",
+          "concealed": true,
+          "points": 35
+        },
+        {
+          "row": 9,
+          "name": "Hand",
+          "description": "Any 1 Suit w Opp. Dragon",
+          "pattern": "FF/3 135/1 777/1 999/1 DDD/2",
+          "concealed": true,
+          "points": 30
+        }
+      ]
+    },
+    {
+      "name": "WINDS - DRAGONS",
+      "totalrows": 8,
+      "page": 3,
+      "sectionorder": 7,
+      "hands": [
+        {
+          "row": 1,
+          "name": "Hand",
+          "description": "",
+          "pattern": "NNNN/3 EEE/3 WWW/3 SSSS/3 -or- NNN/3 EEEE/3 WWWW/3 SSS/3",
+          "concealed": false,
+          "points": 25
+        },
+        {
+          "row": 2,
+          "name": "Hand",
+          "description": "Any 4 Consec. Nos. in Any 1 Suit, Any 3 Dragons",
+          "pattern": "1234/3 DDD/1 DDD/2 DDDD/3",
+          "concealed": false,
+          "points": 25
+        },
+        {
+          "row": 3,
+          "name": "Hand",
+          "description": "Any Like Odd Nos. in Any 2 Suits",
+          "pattern": "NNN/3 1111/1 1111/2 SSS/3",
+          "concealed": false,
+          "points": 25
+        },
+        {
+          "row": 4,
+          "name": "Hand",
+          "description": "Any Like Even Nos. in Any 2 Suits",
+          "pattern": "EEE/3 2222/1 2222/2 WWW/3",
+          "concealed": false,
+          "points": 25
+        },
+        {
+          "row": 5,
+          "name": "Hand",
+          "description": "Any Wind, Any Dragon",
+          "pattern": "FFF/3 NNNN/3 FFF/3 DDDD/3",
+          "concealed": false,
+          "points": 25
+        },
+        {
+          "row": 6,
+          "name": "Hand",
+          "description": "Any 1 Suit, These Nos. Only",
+          "pattern": "1/3 N/3 2/3 EE/3 3/3 WWW/3 4/3 SSSS/3",
+          "concealed": false,
+          "points": 25
+        },
+        {
+          "row": 7,
+          "name": "Hand",
+          "description": "Any 2 Dragons",
+          "pattern": "FF/3 NNNN/3 SSSS/3 DD/1 DD/2 -or- FF/3 EEEE/3 WWWW/3 DD/1 DD/2",
+          "concealed": false,
+          "points": 25
+        },
+        {
+          "row": 8,
+          "name": "Hand",
+          "description": "2026 Any 1 Suit",
+          "pattern": "NN/3 EEE/3 2026/3 WWW/3 SS/3",
+          "concealed": true,
+          "points": 30
+        }
+      ]
+    },
+    {
+      "name": "369",
+      "totalrows": 6,
+      "page": 3,
+      "sectionorder": 8,
+      "hands": [
+        {
+          "row": 1,
+          "name": "Hand",
+          "description": "Any 2 or 3 Suits",
+          "pattern": "333/1 666/1 6666/2 9999/2 -or- 333/1 666/1 6666/2 9999/3",
+          "concealed": false,
+          "points": 25
+        },
+        {
+          "row": 2,
+          "name": "Hand",
+          "description": "Any 3 Suits",
+          "pattern": "33/1 66/1 333/2 666/2 9999/3",
+          "concealed": false,
+          "points": 25
+        },
+        {
+          "row": 3,
+          "name": "Hand",
+          "description": "1 Suit w Matching or Opp. Dragon",
+          "pattern": "FFF/3 33/3 666/3 99/3 DDDD/3 -or- FFF/3 33/1 666/1 99/1 DDDD/2",
+          "concealed": false,
+          "points": 25
+        },
+        {
+          "row": 4,
+          "name": "Hand",
+          "description": "Any 2 Suits",
+          "pattern": "33/1 66/1 666/2 999/2 NEWS/3",
+          "concealed": false,
+          "points": 30
+        },
+        {
+          "row": 5,
+          "name": "Hand",
+          "description": "Any 3 Suits, Pair 3,6, or 9, Kings Match Pair",
+          "pattern": "FF/3 3369/1 3333/2 3333/3",
+          "concealed": false,
+          "points": 25
+        },
+        {
+          "row": 6,
+          "name": "Hand",
+          "description": "Any 2 Suits",
+          "pattern": "FF/3 333/1 666/1 999/1 369/2",
+          "concealed": true,
+          "points": 30
+        }
+      ]
+    },
+    {
+      "name": "SINGLE AND PAIRS",
+      "totalrows": 6,
+      "page": 3,
+      "sectionorder": 9,
+      "hands": [
+        {
+          "row": 1,
+          "name": "Hand",
+          "description": "Any 3 Suits, Any Like No. w Matching Dragon",
+          "pattern": "NN/3 EE/3 WW/3 SS/3 1D/1 1D/2 1D/3",
+          "concealed": true,
+          "points": 50
+        },
+        {
+          "row": 2,
+          "name": "Hand",
+          "description": "Any 3 Suits, These Nos. Only",
+          "pattern": "2/1 4/1 66/1 88/1 2/2 4/2 66/2 88/2 88/3",
+          "concealed": true,
+          "points": 50
+        },
+        {
+          "row": 3,
+          "name": "Hand",
+          "description": "Any 3 Suits",
+          "pattern": "FF/3 3369/1 3669/2 3699/3",
+          "concealed": true,
+          "points": 50
+        },
+        {
+          "row": 4,
+          "name": "Hand",
+          "description": "Any 1 Suit, Any 7 Consec. Nos.",
+          "pattern": "11/3 22/3 33/3 44/3 55/3 66/3 77/3",
+          "concealed": true,
+          "points": 50
+        },
+        {
+          "row": 5,
+          "name": "Hand",
+          "description": "Any 2 Suits",
+          "pattern": "11/1 357/1 99/1 11/2 357/2 99/2",
+          "concealed": true,
+          "points": 50
+        },
+        {
+          "row": 6,
+          "name": "Hand",
+          "description": "Any 3 Suits",
+          "pattern": "FF/3 2026/1 2026/2 2026/3",
+          "concealed": true,
+          "points": 75
+        }
+      ]
+    }
+  ],
+  "admin": "p2$150000$OrxtwKi2B+slBIj0sSzBQw==$4PJpUmMCneFIPOZzCR/XjuVNw7tCwT8UUk7heswN14U="
 }
