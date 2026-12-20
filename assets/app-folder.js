@@ -129,6 +129,8 @@
     if (!a) return;
     if (editing || skipClick) { e.preventDefault(); skipClick = false; return; }
     markSeen(a);
+    // lets Mahjong and BoltForge show the "‹ Apex apps" bar back to this folder (assets/back-to-apps.js)
+    try { sessionStorage.setItem('apexFromFolder', '1'); } catch (err) { /* private mode */ }
   });
   done.addEventListener('click', function () { setEditing(false); });
   folder.addEventListener('click', function (e) {

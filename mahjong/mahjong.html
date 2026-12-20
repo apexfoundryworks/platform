@@ -1894,5 +1894,6 @@ function go(){sessionStorage.setItem('mj.upd',nb);location.replace(location.path
 document.getElementById('updbtn').onclick=go;
 if('serviceWorker' in navigator&&/(^|\.)github\.io$|^apexfoundryworks\.com$|^localhost$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 check(true);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check(false)});}</script>
+<script src="/assets/back-to-apps.js" defer></script>
 </body>
 </html>

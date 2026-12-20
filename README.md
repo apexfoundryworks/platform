@@ -4,7 +4,7 @@ Source for https://apexfoundryworks.com: free game, golf and 3D printing apps. G
 
 | Path | What it is |
 |---|---|
-| `index.html` | Homepage. Opened from the Home Screen on iPhone or iPad it shows the app view instead: an iPhone-style folder of app icons (`assets/app-folder.css` and `.js`). Anyone can switch views with the link at the bottom; for testing, add `?view=app` or `?view=site`, and `?dots=1` shows the new-version dots |
+| `index.html` | Homepage. Opened from the Home Screen on iPhone or iPad it shows the app view instead: an iPhone-style folder of app icons (`assets/app-folder.css` and `.js`). Apps opened from the folder show a "‹ Apex apps" bar at the top to get back (`assets/back-to-apps.js`; Mahjong loads it, BoltForge inlines it, so rebuild BoltForge after changing it). Anyone can switch views with the link at the bottom; for testing, add `?view=app` or `?view=site`, and `?dots=1` shows the new-version dots |
 | `blog/` | Blog posts, one folder each, plus `feed.xml` (RSS). Add new posts to `blog/index.html` and `feed.xml` too |
 | `about/` | About page |
 | `faq/` | FAQ page |
