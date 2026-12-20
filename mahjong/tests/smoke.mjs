@@ -215,6 +215,11 @@ await test('call helper says to call a tile that completes an exposed group', as
   ok((await page.textContent('.callbox')).includes('Call it'), await page.textContent('.callbox'));
   await page.click('#callit');
   ok((await page.$$eval('#rack .t', l => l.length)) === 14, 'called tile not moved to rack');
+  // the called group is locked as exposed; unlock it so the tests below see the whole card
+  ok((await page.evaluate(() => localStorage.getItem('mj.exp'))) === '[["6B","6B","6B","6B"]]', 'the called group was not locked: ' + await page.evaluate(() => localStorage.getItem('mj.exp')));
+  ok((await page.$$eval('#rack .t.xp', l => l.length)) === 4 && (await page.textContent('.xnote')).includes('Exposed'), 'the locked group does not show');
+  await page.click('#xpose'); await page.locator('#rack .t.xp').first().click(); await page.click('#xpose');
+  ok((await page.evaluate(() => localStorage.getItem('mj.exp'))) === '[]' && (await page.$$eval('#rack .t', l => l.length)) === 14, 'unlocking lost a tile or kept the group');
   await page.click('#mrack');
 });
 
@@ -587,6 +592,41 @@ await test('Game: calling a discard, winning, and Simple settings still count di
   await page.evaluate(() => localStorage.setItem('mj.settings', JSON.stringify({ preset: 'simple' }))); await page.reload(); await page.waitForTimeout(500);
   await page.click('#mgame'); for (const t of rest) await pad(t); await pad(last); ok(/Call it for Mahjong/.test(await page.textContent('#gadv')), 'Simple settings turned off the call advice');
   ok(!page.errors.length, page.errors.join()); await ctx.close();
+});
+await test('Game: card page labels, and locking exposed groups rules out hands and never throws from them', async () => {
+  const { ctx, page } = await fresh(); const pad = t => page.click(`#gpad .t[data-t="${t}"]`), adv = () => page.textContent('#gadv'), st = k => page.evaluate(k => JSON.parse(localStorage.getItem(k)), k);
+  await page.click('#mgame');
+  for (const t of ['2C', '2C', '3C', '3C', '3C', '4C', '4C', '4C', '4C', 'F', 'F', 'N', 'W']) await pad(t);
+  // each hand says where it is on the printed card
+  ok(await page.$$eval('.gmh .gn', l => l.length && l.every(x => /^Page \d+, \S/.test(x.textContent))), 'no page label: ' + await page.$$eval('.gmh .gn', l => l.map(x => x.textContent).join(' / ')));
+  const before = await page.$$eval('.gmh .gn', l => l.map(x => x.textContent));
+  // someone throws a 2 Crak: calling it locks the group as exposed
+  await pad('2C'); ok(/Call it/.test(await adv()) && /exposed/.test(await adv()), 'no call advice: ' + await adv());
+  await page.click('#gcall'); const ex = await st('mj.exp');
+  ok(ex.length === 1 && ex[0].length >= 3 && ex[0].every(t => t === '2C' || t === 'J'), 'the called group was not locked: ' + JSON.stringify(ex));
+  ok((await page.$$eval('#grack .t.xp', l => l.length)) === ex[0].length, 'the locked tiles do not show on the rack');
+  // the throw never comes from the exposed group, and a tap on it does not throw it
+  const go = await page.getAttribute('#grack .go', 'data-t'); ok(go && !(await page.$('#grack .t.xp.go')), 'the suggested throw is in the exposed group');
+  await page.locator('#grack .t.xp').first().click(); ok((await st('mj.hand')).length === 14 && /exposed/.test(await adv()), 'a tap on an exposed tile threw it');
+  // every hand left has a matching group, and none is concealed
+  const names = await page.$$eval('.gmh', l => l.map(x => x.textContent));
+  ok(names.length && names.every(n => !/ C \d/.test(n)), 'a concealed hand is still shown');
+  await page.screenshot({ path: path.join(out, `game-exposed-${browserName}.png`) });
+  // lock a second group by hand, then unlock it; Undo brings back the state before
+  await page.click('#gthrew'); await page.click('#gxp'); ok(/Expose/.test(await adv()) && await page.isDisabled('#xglock'), 'Expose did not start');
+  for (const t of ['4C', '4C', '4C', '4C']) await page.locator(`#grack .t[data-t="${t}"]:not(.xp):not(.sel)`).first().click();
+  await page.click('#xglock'); ok((await st('mj.exp')).length === 2 && (await page.$$eval('#grack .t.xp', l => l.length)) === ex[0].length + 4, 'locking by hand did not work');
+  await page.click('#gxp'); await page.locator('#grack .t.xp').last().click(); await page.click('#gxp');
+  ok((await st('mj.exp')).length === 1, 'unlocking did not work');
+  await page.click('#gundo'); ok((await st('mj.exp')).length === 2, 'Undo did not bring the group back');
+  // Play shows the same lock and hides what can't be made; New game clears it
+  await page.click('#mplay'); await page.waitForSelector('#results .hand');
+  ok((await page.textContent('.xnote')).includes('Exposed') && (await page.$$eval('#rack .t.xp', l => l.length)) === ex[0].length + 4, 'Play does not show the exposed groups');
+  ok(await page.$$eval('#results .hand .nm', l => l.every(x => /^Page \d+, /.test(x.textContent))), 'Play has no page labels');
+  await page.screenshot({ path: path.join(out, `play-exposed-${browserName}.png`) });
+  const pass = await page.$$eval('#results .pass .t', l => l.map(x => x.dataset.t)); ok(!pass.includes('4C') && !pass.includes('2C'), 'Play suggests passing an exposed tile: ' + pass);
+  await page.click('#newgame'); ok((await st('mj.exp')).length === 0, 'New game kept the exposed groups');
+  ok(before.length === 3, 'Game did not show 3 hands'); ok(!page.errors.length, page.errors.join()); await ctx.close();
 });
 await test('no page errors', async () => { ok(!page.errors.length, page.errors.join(' | ')); });
 await page.screenshot({ path: path.join(out, `app-${browserName}.png`), fullPage: true });

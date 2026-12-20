@@ -30,6 +30,7 @@ These match the **What's new** card in the app.
 - **Game** tab at the top: everything for a turn on one phone screen, with no scrolling.
 - **They threw**: tap what others discard, and it says whether to call.
 - **I drew**: tap the tile you drew, and it suggests what to throw. Your throw counts as a dead tile.
+- **Exposed groups**: a called group is locked on your rack, so you only see hands you can still make and the suggested throw never comes from it. **Expose** locks or unlocks a group by hand.
 - Same tiles as Play, so you can switch back and forth.
 
 ### Practice
@@ -49,6 +50,7 @@ These match the **What's new** card in the app.
 - **Still need** lists the exact tiles each hand is missing.
 - **Pin** keeps your target hand at the top.
 - **Hide C** button: hides concealed (C) hands, for after you've exposed tiles.
+- **Card page labels**: each hand says where it is on the printed card, such as *Page 2, Consecutive Run*.
 - **Hide pairs** button: hides all hands that have pairs, for when you want hands jokers can help with.
 - **Match #1** button: your rack is laid out in your best hand's groups, with faded tiles for the ones you still need.
 - **View** shows the whole card with your top 3 hands highlighted, opened at your #1 pick.
