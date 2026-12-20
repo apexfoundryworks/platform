@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-build" content="20261220-1915">
+<meta name="app-build" content="20261220-2030">
 <meta name="theme-color" content="#0f5a3c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -397,7 +397,8 @@ body:not(.admin) .admin-only{display:none!important}
     </div>
     <div id="ghready" hidden>
       <p class="bhint">Token saved on this device. Publish locks your hands with the card password and replaces <code>mahjong_hands.json</code> on GitHub. The old file is saved as a backup first.</p>
-      <label class="bf">Card password<input id="ghpw" type="password" autocomplete="off"></label>
+      <label class="sw"><span><b>Publish without a password</b><small>Players open the card with no password screen, and anyone with the link can read the hands. Turn off and publish again to lock it.</small></span><input type="checkbox" role="switch" id="ghopen"></label>
+      <label class="bf" id="ghpwrow">Card password<input id="ghpw" type="password" autocomplete="off"></label>
       <label class="bf" id="ghpw2row" hidden>New card password again<input id="ghpw2" type="password" autocomplete="off"></label>
       <div class="cbar"><button id="ghpub" type="button" class="primary">Publish to GitHub</button></div>
       <p id="ghmsg" class="bmsg" aria-live="polite"></p>
@@ -1650,26 +1651,30 @@ let ghNewPw=false,ghArm='';
 $('cardtxt').addEventListener('input',()=>ghDisarm());$('ghpw2').addEventListener('input',()=>ghDisarm());
 function ghDisarm(){if(ghArm){ghArm='';$('ghpub').textContent='Publish to GitHub'}}
 $('ghpw').addEventListener('input',()=>{ghNewPw=false;ghDisarm();$('ghpw2row').hidden=true;$('ghmsg').textContent='';$('ghmsg').className='bmsg'});
+/* Publish without a password: uploads the card as plain JSON. The loader already opens plain files with no password screen. */
+$('ghopen').onchange=()=>{const o=$('ghopen').checked;ghDisarm();ghNewPw=false;$('ghpwrow').hidden=o;$('ghpw2row').hidden=true;$('ghmsg').textContent='';$('ghmsg').className='bmsg'};
 function ghSay(id,t,ok){$(id).textContent=t;$(id).className='bmsg '+(ok===true?'ok':ok===false?'err':'')}
-$('ghpub').onclick=async()=>{const btn=$('ghpub');if(btn.disabled)return;const pw=$('ghpw').value;
+$('ghpub').onclick=async()=>{const btn=$('ghpub');if(btn.disabled)return;const open=$('ghopen').checked,pw=open?'':$('ghpw').value;
   const plain=textToJson($('cardtxt').value),n=plain.sections.reduce((a,x)=>a+x.hands.length,0);
   if(!n)return ghSay('ghmsg','There are no hands to publish.',false);
   if(card.errs&&card.errs.length)return ghSay('ghmsg',`Fix the ${card.errs.length} problem${card.errs.length>1?'s':''} listed above first, then tap Save card.`,false);
-  if(pw.length<6)return ghSay('ghmsg','Enter the card password (at least 6 characters).',false);
-  const armKey=JSON.stringify([$('cardtxt').value,pw,ghNewPw]),confirmed=ghArm===armKey;
+  if(!open&&pw.length<6)return ghSay('ghmsg','Enter the card password (at least 6 characters).',false);
+  const armKey=JSON.stringify([$('cardtxt').value,pw,ghNewPw,open]),confirmed=ghArm===armKey;
   btn.disabled=true;let label=btn.textContent;btn.textContent=confirmed?'Publishing…':'Checking…';
   try{ghSay('ghmsg','Reading the current file on GitHub…');const cur=await ghGetFile();let old=cur.json.encrypted?null:cur.json;
-    if(cur.json.encrypted&&!ghNewPw){let ok=true;try{old=await unlockJson(cur.json,pw)}catch(e){ok=false}
+    if(!open&&!cur.json.encrypted&&!ghNewPw){ghNewPw=true;$('ghpw2row').hidden=false;$('ghpw2').value='';$('ghpw2').focus();return ghSay('ghmsg','The card on GitHub has no password now. Type the new card password again below and tap Publish. Players will need it.',false)}
+    if(!open&&cur.json.encrypted&&!ghNewPw){let ok=true;try{old=await unlockJson(cur.json,pw)}catch(e){ok=false}
       if(!ok){ghNewPw=true;$('ghpw2row').hidden=false;$('ghpw2').value='';$('ghpw2').focus();return ghSay('ghmsg','That is not the password of the file on GitHub. To use it as a NEW card password, type it again below and tap Publish. Players will need the new password.',false)}}
     if(ghNewPw&&$('ghpw2').value!==pw)return ghSay('ghmsg','The two passwords don\'t match.',false);
     if(!confirmed){const parts=old?ghDiff(old,plain):null;ghArm=armKey;label='Confirm publish';
-      return ghSay('ghmsg',`Ready to publish ${n} hands. `+(parts===null?'The file on GitHub uses a different password, so the changes can\'t be listed. ':parts.length?`Changes from the GitHub version: ${parts.join('; ')}. `:'No changes from the GitHub version. ')+'Tap Confirm publish to send it.')}
+      return ghSay('ghmsg',(open?'Without a password: anyone with the link can read these hands. ':'')+`Ready to publish ${n} hands. `+(parts===null?'The file on GitHub uses a different password, so the changes can\'t be listed. ':parts.length?`Changes from the GitHub version: ${parts.join('; ')}. `:'No changes from the GitHub version. ')+'Tap Confirm publish to send it.')}
     ghArm='';label='Publish to GitHub';
     ghSay('ghmsg','Saving a backup of the old file…');const bk=await ghBackup(cur,'publish');
-    ghSay('ghmsg','Locking and uploading your hands…');const locked=await lockJson(plain,pw);
-    await ghPut(`${GH.dir}/${GH.file}`,txt64(JSON.stringify(locked,null,2)+'\n'),`mahjong: publish ${n} hands from the app`,cur.sha);
-    lockedMode=true;store.set('mj.locked',JSON.stringify(locked));store.set('mj.filesig',fileSig(locked));try{localStorage.removeItem('mj.card')}catch(e){}saveText($('cardtxt').value,false);$('ghpw').value='';$('ghpw2').value='';$('ghpw2row').hidden=true;ghNewPw=false;
-    ghSay('ghmsg',`Published ${n} hands. Players get them within about a minute. Old file saved as backups/${bk}.`,true);ghPrune();
+    ghSay('ghmsg',open?'Uploading your hands without a password…':'Locking and uploading your hands…');const outJ=open?plain:await lockJson(plain,pw);
+    await ghPut(`${GH.dir}/${GH.file}`,txt64(JSON.stringify(outJ,null,2)+'\n'),`mahjong: publish ${n} hands from the app${open?' (no password)':''}`,cur.sha);
+    if(open){lockedMode=false;try{localStorage.removeItem('mj.locked');sessionStorage.removeItem('mj.card');sessionStorage.removeItem('mj.dirty')}catch(e){}}else{lockedMode=true;store.set('mj.locked',JSON.stringify(outJ));try{localStorage.removeItem('mj.card')}catch(e){}}
+    store.set('mj.filesig',fileSig(outJ));saveText($('cardtxt').value,false);$('ghpw').value='';$('ghpw2').value='';$('ghpw2row').hidden=true;ghNewPw=false;
+    ghSay('ghmsg',`Published ${n} hands${open?' without a password':''}. Players get them within about a minute. Old file saved as backups/${bk}.`,true);ghPrune();
   }catch(e){ghSay('ghmsg',e.message||String(e),false)}
   finally{btn.disabled=false;btn.textContent=label}};
 let ghRestArm=false;
@@ -1880,7 +1885,7 @@ if(store.get('mj.game')==='1'&&hand.length&&!PR.on&&!GM.on)setView('game');else 
 </script>
 <div id="updbar" class="updbar" role="status" hidden><span>A new version is ready.</span><button type="button" id="updbtn">Update</button></div>
 <script>{/* App version: bump with each release and add a line to VERSIONS.md. */
-const APP_VERSION='2.22';const bs=(document.querySelector('meta[name=app-build]')||{}).content||'';
+const APP_VERSION='2.23';const bs=(document.querySelector('meta[name=app-build]')||{}).content||'';
 window.setVer=()=>{const v=document.getElementById('setver');if(!v)return;const y=window.mjCardYear||'';v.textContent='Mahjong Hand Finder v'+APP_VERSION+(y?' · '+y+' card':'')+(bs?' · build '+bs:'')};setVer();window.APP_VERSION=APP_VERSION}</script>
 <script>{/* Update check: Home Screen apps keep the old page; this fetches the page fresh and reloads when the build stamp changes. */
 const cur=(document.querySelector('meta[name=app-build]')||{}).content||'';let busy=false,nb='';

@@ -653,6 +653,57 @@ await test('starting settings in the card file reach a new player', async () => 
   await ctx.close();
 });
 
+await test('Publish without a password uploads a plain card, and publishing locked again asks for the new password twice', async () => {
+  const { webcrypto: c } = await import('node:crypto'); const b = x => Buffer.from(x).toString('base64');
+  const salt = c.getRandomValues(new Uint8Array(16)), iv = c.getRandomValues(new Uint8Array(12));
+  const base = await c.subtle.importKey('raw', Buffer.from('card-pass-1'), 'PBKDF2', false, ['deriveKey']);
+  const key = await c.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 1000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+  let repo = JSON.stringify({ locked: true, encrypted: { iter: 1000, salt: b(salt), iv: b(iv), data: b(await c.subtle.encrypt({ name: 'AES-GCM', iv }, key, Buffer.from(FIXTURE))) } });
+  const puts = [];
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+  const page = await ctx.newPage(); page.errors = []; page.on('pageerror', e => page.errors.push(e.message));
+  await page.route('**/fonts.g*/**', r => r.abort());
+  await page.route('**/mahjong/mahjong_hands.json', r => r.fulfill({ contentType: 'application/json', body: FIXTURE }));
+  await page.route('https://api.github.com/**', r => {
+    const u = new URL(r.request().url()), m = r.request().method();
+    if (m === 'PUT') { const body = JSON.parse(r.request().postData()); puts.push({ path: u.pathname, text: Buffer.from(body.content, 'base64').toString('utf8') });
+      if (u.pathname.endsWith('/mahjong/mahjong_hands.json')) repo = puts.at(-1).text;
+      return r.fulfill({ contentType: 'application/json', body: '{"content":{"sha":"new"}}' }); }
+    if (u.pathname.endsWith('/mahjong/backups')) return r.fulfill({ contentType: 'application/json', body: '[]' });
+    if (u.pathname.endsWith('/mahjong/mahjong_hands.json')) return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ sha: 'old', content: Buffer.from(repo).toString('base64') }) });
+    return r.fulfill({ status: 404, body: '{}' });
+  });
+  await page.addInitScript(() => localStorage.setItem('mj.ghtoken', 'github_pat_' + 'x'.repeat(30)));
+  await page.goto(APP); await page.waitForTimeout(1200);
+  await page.click('#setbtn'); await page.click('#admsign');
+  await page.fill('#lpw', 'admin123'); await page.fill('#lpw2', 'admin123'); await page.press('#lpw2', 'Enter');
+  await page.waitForSelector('#setdlg:not([hidden])'); await page.click('#admtools'); await page.waitForTimeout(700);
+  await page.click('#atab-publish');
+  ok(await page.isVisible('#ghpw') && !(await page.isChecked('#ghopen')), 'Publish should start locked, with the password box');
+  await page.click('.sw:has(#ghopen)');
+  ok(await page.isHidden('#ghpw'), 'password box still shown without a password');
+  const msg = () => page.textContent('#ghmsg');
+  await page.click('#ghpub'); await page.waitForFunction(() => /Confirm publish/.test(document.querySelector('#ghpub').textContent));
+  ok(/anyone with the link/.test(await msg()), 'no warning before publishing without a password: ' + await msg());
+  await page.click('#ghpub'); await page.waitForFunction(() => /Published/.test(document.querySelector('#ghmsg').textContent));
+  ok(/without a password/.test(await msg()), 'done message: ' + await msg());
+  const main = puts.find(x => x.path.endsWith('/mahjong/mahjong_hands.json')), bk = puts.find(x => x.path.includes('/backups/'));
+  ok(bk && JSON.parse(bk.text).encrypted, 'the locked file was not backed up first');
+  const plain = JSON.parse(main.text);
+  ok(!plain.encrypted && Array.isArray(plain.sections) && plain.sections.length, 'uploaded card is not plain');
+  // lock it again: the file on GitHub has no password, so the new one is typed twice
+  await page.click('.sw:has(#ghopen)');
+  await page.fill('#ghpw', 'card-pass-2'); await page.click('#ghpub');
+  await page.waitForFunction(() => !document.querySelector('#ghpw2row').hidden);
+  ok(/no password now/.test(await msg()), 'did not ask to type the new password again: ' + await msg());
+  await page.fill('#ghpw2', 'card-pass-2'); await page.click('#ghpub');
+  await page.waitForFunction(() => /Confirm publish/.test(document.querySelector('#ghpub').textContent)); await page.click('#ghpub');
+  await page.waitForFunction(() => /Published/.test(document.querySelector('#ghmsg').textContent));
+  ok(JSON.parse(repo).encrypted, 'publishing with a password did not lock the card');
+  ok(!page.errors.length, page.errors.join(' | '));
+  await ctx.close();
+});
+
 await test('Ask for the password: off by default and stays signed in, even after a card update; on asks again', async () => {
   const { webcrypto: c } = await import('node:crypto'); const b = x => Buffer.from(x).toString('base64');
   const lock = async pw => { const salt = c.getRandomValues(new Uint8Array(16)), iv = c.getRandomValues(new Uint8Array(12));
