@@ -37,4 +37,5 @@ The version number changes for each release. The build stamp changes every time 
 
 1. Change `APP_VERSION` in `mahjong.html` (search for `APP_VERSION=`).
 2. Add a row to the table above, and change **Current version**.
+   Also change the Mahjong icon's `data-version` in the homepage app view (`index.html`, search for `data-id="mahjong"`), so Home Screen users see the blue "new version" dot.
 3. If players should hear about it, add the feature to the **What's new** card (`NEWS` in `mahjong.html`) and to the README feature list.

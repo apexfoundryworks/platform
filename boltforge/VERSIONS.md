@@ -29,6 +29,8 @@ Current version: **4.13** (web and Mac) (shown next to the name in the web app, 
 | 4.12 | Dec 2026 | PLA+ and the default nut clearance are now 0.60 mm, the best fit on the printed clearance test. The "nut will be loose" warning now starts above 0.65 mm | yes | yes |
 | 4.13 | Dec 2026 | 📲 Add to Home Screen button in the More menu: one tap to install on Android, Chrome and Edge, and a short guide with an arrow to the right Safari button on iPhone, iPad and Mac. Hidden once installed. Real app manifest and icons (192 px and maskable 512 px) | - | yes |
 
+When the version changes, also change the BoltForge icon's `data-version` in the homepage app view (`index.html`, search for `data-id="boltforge"`), so Home Screen users see the blue "new version" dot.
+
 ## Not built
 Click-to-measure, print-in-place, web worker, precise print-time estimate, other languages.
 
