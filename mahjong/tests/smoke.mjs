@@ -212,12 +212,13 @@ await test('call helper says to call a tile that completes an exposed group', as
   await page.click('#newgame');
   await add(page, ['F', 'F', '2B', '2B', '2B', '4B', '4B', '4B', '4B', '6B', '6B', '6B', 'N']);
   await page.click('#mdead'); await page.click('#picker .t[data-t="6B"]');
-  ok((await page.textContent('.callbox')).includes('Call it'), await page.textContent('.callbox'));
+  const box = await page.$eval('#results', r => (r.querySelector('.callbox') || {}).textContent || 'no call box: ' + r.textContent.slice(0, 300));
+  ok(box.includes('Call it'), box);
   await page.click('#callit');
   ok((await page.$$eval('#rack .t', l => l.length)) === 14, 'called tile not moved to rack');
   // the called group is locked as exposed; unlock it so the tests below see the whole card
   ok((await page.evaluate(() => localStorage.getItem('mj.exp'))) === '[["6B","6B","6B","6B"]]', 'the called group was not locked: ' + await page.evaluate(() => localStorage.getItem('mj.exp')));
-  ok((await page.$$eval('#rack .t.xp', l => l.length)) === 4 && (await page.textContent('.xnote')).includes('Exposed'), 'the locked group does not show');
+  ok((await page.$$eval('#rack .t.xp', l => l.length)) === 4 && (await page.$eval('#results', r => (r.querySelector('.xnote') || {}).textContent || '')).includes('Exposed'), 'the locked group does not show: ' + (await page.textContent('#results')).slice(0, 300));
   await page.click('#xpose'); await page.locator('#rack .t.xp').first().click(); await page.click('#xpose');
   ok((await page.evaluate(() => localStorage.getItem('mj.exp'))) === '[]' && (await page.$$eval('#rack .t', l => l.length)) === 14, 'unlocking lost a tile or kept the group');
   await page.click('#mrack');
