@@ -3,13 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-build" content="20261220-0400">
+<meta name="app-build" content="20261220-1830">
 <meta name="theme-color" content="#0f5a3c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MJ Finder">
 <link rel="apple-touch-icon" href="mahjong_icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script src="../assets/install.js" data-target="header .hwrap, #lockcover .lhelp, #lhelp" data-name="MJ Finder" data-icon="icons/icon-192.png" defer></script>
 <link rel="icon" type="image/png" href="mahjong_icon.png">
 <title>Mahjong Hand Finder</title>
 <meta name="claude:search" content="A phone-friendly helper for American mahjong. Tap in your tiles, and it ranks the hands from your own card by how many tiles you are away, with jokers counted only where allowed. Green felt table look with ivory tiles; a hand editor holds your card's patterns.">
@@ -47,6 +49,7 @@ body.big .rack .t b{font-size:clamp(22px,6.4vw,30px)}body.big .rack .t i{font-si
 body.big .pat .t,body.big .need .t,body.big .deadbox .t{width:clamp(30px,8.6vw,40px)}body.big .pat .t b,body.big .need .t b,body.big .deadbox .t b{font-size:clamp(17px,4.9vw,21px)}
 body.big .pat .t i,body.big .need .t i,body.big .deadbox .t i{font-size:clamp(8px,2.3vw,10px)}
 body.big .cl{font-size:clamp(18px,5.2vw,22px)}body.big .hint,body.big .leg,body.big .meta{font-size:16px}body.big .hand .nm{font-size:20px}
+header .a2hs-btn{margin:12px 0 4px;min-height:40px;padding:0 14px;color:#fff}
 header p{margin:6px 0 0;color:#bfe0cc;max-width:60ch;font-size:clamp(15px,4vw,17px)}
 .dock{position:sticky;top:0;z-index:5;background:var(--felt);color:#fff;padding:8px 0 10px;padding-top:max(8px,env(safe-area-inset-top));box-shadow:0 6px 12px -8px #0008}
 .rack{background:#7a4a24;border-radius:12px;padding:8px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;min-height:calc((100vw - 28px - 46px)/7*4/3 + 16px);box-shadow:inset 0 -5px 0 #5d3618;align-content:center}
@@ -562,6 +565,8 @@ body.f-no-dead.f-no-jx .mode{display:none!important}
 #lockcover .lhelp a{background:#ffffff14;border-color:#ffffff33;color:#fff}
 #lockcover .lhelp small{color:#cfe8da}
 #lockcover .lh-ic{background:#e8be46;color:#3c230a}
+.lhelp .a2hs-btn{justify-content:center;min-height:52px;border-radius:12px;background:var(--bg);border:1px solid var(--line);color:var(--ink);font-size:16px}
+#lockcover .lhelp .a2hs-btn{background:#ffffff14;border-color:#ffffff33;color:#fff}
 </style>
 <div id="setdlg" class="setdlg" hidden role="dialog" aria-modal="true" aria-labelledby="settitle"><div class="setsheet">
   <div class="sethead"><h2 id="settitle">Settings</h2><button type="button" id="setclose" class="cx" aria-label="Close settings">✕</button></div>
@@ -1875,7 +1880,7 @@ if(store.get('mj.game')==='1'&&hand.length&&!PR.on&&!GM.on)setView('game');else 
 </script>
 <div id="updbar" class="updbar" role="status" hidden><span>A new version is ready.</span><button type="button" id="updbtn">Update</button></div>
 <script>{/* App version: bump with each release and add a line to VERSIONS.md. */
-const APP_VERSION='2.20';const bs=(document.querySelector('meta[name=app-build]')||{}).content||'';
+const APP_VERSION='2.21';const bs=(document.querySelector('meta[name=app-build]')||{}).content||'';
 window.setVer=()=>{const v=document.getElementById('setver');if(!v)return;const y=window.mjCardYear||'';v.textContent='Mahjong Hand Finder v'+APP_VERSION+(y?' · '+y+' card':'')+(bs?' · build '+bs:'')};setVer();window.APP_VERSION=APP_VERSION}</script>
 <script>{/* Update check: Home Screen apps keep the old page; this fetches the page fresh and reloads when the build stamp changes. */
 const cur=(document.querySelector('meta[name=app-build]')||{}).content||'';let busy=false,nb='';

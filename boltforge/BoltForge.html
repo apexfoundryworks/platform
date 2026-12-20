@@ -2155,7 +2155,7 @@ if (typeof module !== 'undefined') module.exports = BF;
  *
  * Use: a script tag with src="/assets/install.js" defer and these data attributes
  * (no closing script tag in this comment: BoltForge inlines this file):
- *   data-target  where the button goes (appended to the first match)
+ *   data-target  where the button goes (appended to every match, e.g. "header, #help")
  *   data-name    app name used in the guide
  *   data-icon    icon shown in the guide
  * BoltForge inlines this file when it is built (boltforge/web/build.py), so rebuild BoltForge after changing it.
@@ -2204,12 +2204,9 @@ if (typeof module !== 'undefined') module.exports = BF;
   if (otherIOSBrowser && guide !== 'ioschrome') guide = null;
 
   var deferred = null;
-  var btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'a2hs-btn';
-  btn.hidden = true;
+  var btns = [];
   var desktop = guide === 'mac' || !/Android|iPhone|iPad|iPod/.test(ua) && !touchMac;
-  btn.innerHTML = '<span aria-hidden="true">📲</span> ' + (guide === 'mac' ? 'Add to Dock' : desktop ? 'Install app' : 'Add to Home Screen');
+  function show(on) { btns.forEach(function (b) { b.hidden = !on; }); }
 
   var css = [
     '.a2hs-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(255,255,255,.1);color:inherit;font:inherit;font-size:.88rem;font-weight:700;line-height:1.1;cursor:pointer;white-space:nowrap}',
@@ -2320,36 +2317,43 @@ if (typeof module !== 'undefined') module.exports = BF;
     back.querySelector('.a2hs-ok').focus();
   }
 
-  btn.addEventListener('click', function () {
+  function onClick() {
     if (deferred) {
       var p = deferred;
       deferred = null;
       p.prompt();
-      p.userChoice.then(function (c) { if (c && c.outcome === 'accepted') btn.hidden = true; });
+      p.userChoice.then(function (c) { if (c && c.outcome === 'accepted') show(false); });
     } else {
       open();
     }
-  });
+  }
 
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault();
     deferred = e;
-    btn.hidden = false;
+    show(true);
   });
-  window.addEventListener('appinstalled', function () { deferred = null; btn.hidden = true; close(); });
+  window.addEventListener('appinstalled', function () { deferred = null; show(false); close(); });
   if (window.matchMedia) {
     var dm = matchMedia('(display-mode: standalone)');
-    if (dm.addEventListener) dm.addEventListener('change', function () { if (installed()) { btn.hidden = true; close(); } });
+    if (dm.addEventListener) dm.addEventListener('change', function () { if (installed()) { show(false); close(); } });
   }
 
   function mount() {
     var style = document.createElement('style');
     style.textContent = css;
     document.head.appendChild(style);
-    var target = data.target && document.querySelector(data.target);
-    if (!target) return;
-    target.appendChild(btn);
-    if (guide) btn.hidden = false;
+    var targets = data.target ? document.querySelectorAll(data.target) : [];
+    Array.prototype.forEach.call(targets, function (t) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'a2hs-btn';
+      b.hidden = !(guide || deferred);
+      b.innerHTML = '<span aria-hidden="true">📲</span> ' + (guide === 'mac' ? 'Add to Dock' : desktop ? 'Install app' : 'Add to Home Screen');
+      b.addEventListener('click', onClick);
+      t.appendChild(b);
+      btns.push(b);
+    });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
   else mount();
@@ -2358,7 +2362,7 @@ if (typeof module !== 'undefined') module.exports = BF;
   var forced = (location.search.match(/[?&]a2hs=(\w+)/) || [])[1];
   if (forced && GUIDES[forced]) {
     guide = forced;
-    var go = function () { btn.hidden = false; open(); };
+    var go = function () { show(true); open(); };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else setTimeout(go);
   }
 })();
