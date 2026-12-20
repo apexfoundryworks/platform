@@ -213,7 +213,7 @@
     return h('label', { class: 'field' }, h('span', null, label), s);
   }
   function seg(options, get, set) {
-    return h('div', { class: 'seg' }, options.map(o => h('button', { type: 'button', class: get() === o.value ? 'on' : '', onclick: () => { set(o.value); } }, o.label)));
+    return h('div', { class: 'seg' }, options.map(o => h('button', { type: 'button', class: get() === o.value ? 'on' : '', 'aria-pressed': String(get() === o.value), onclick: () => { set(o.value); } }, o.label)));
   }
   function group(title, ...kids) { return h('section', { class: 'group' }, h('h3', null, title), ...kids); }
   const note = t => h('p', { class: 'note' }, t);
@@ -221,10 +221,10 @@
   const thumbs = {};
   function cardGrid(kind, names, current, pick) {
     return h('div', { class: 'cards' }, names.map(n => {
-      const cv = h('canvas', { width: 96, height: 96 });
+      const cv = h('canvas', { width: 96, height: 96, 'aria-hidden': 'true' });
       const t = thumbs[kind + n]; if (t) cv.getContext('2d').drawImage(t, 0, 0, 96, 96);
       cv.dataset.key = kind + n;
-      return h('button', { type: 'button', class: 'card' + (current === n ? ' on' : ''), onclick: () => pick(n) }, cv, h('span', null, n));
+      return h('button', { type: 'button', class: 'card' + (current === n ? ' on' : ''), 'aria-pressed': String(current === n), onclick: () => pick(n) }, cv, h('span', null, n));
     }));
   }
 
@@ -432,7 +432,7 @@
       ctl.append(h('div', { class: 'note ver' }, 'BoltForge v' + BF.VERSION + ' · what\'s new is in VERSIONS.md'));
     }
     ctl.scrollTop = y;
-    document.getElementById('modePart').classList.toggle('on', S.mode === 'part'); document.getElementById('modePlate').classList.toggle('on', S.mode === 'plate');
+    for (const [id, m] of [['modePart', 'part'], ['modePlate', 'plate']]) { const b = document.getElementById(id); b.classList.toggle('on', S.mode === m); b.setAttribute('aria-pressed', String(S.mode === m)); }
     document.getElementById('addPlate').hidden = S.mode !== 'part';
     document.getElementById('addPlate').disabled = plateCount() >= Plate.maxParts;
     document.getElementById('orientWrap').hidden = S.mode !== 'part';

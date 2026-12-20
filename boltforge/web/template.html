@@ -5,7 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#2f6fed">
-<title>BoltForge</title>
+<title>BoltForge: free 3D-printable bolts, nuts and washers</title>
+<meta name="description" content="Free 3D-printable bolts, nuts, washers and standoffs. Pick a size, see it in 3D and download an STL or 3MF file. Runs in your browser, no install.">
+<link rel="canonical" href="https://apexfoundryworks.com/boltforge/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Apex Foundry Works">
+<meta property="og:url" content="https://apexfoundryworks.com/boltforge/">
+<meta property="og:title" content="BoltForge: free 3D-printable bolts, nuts and washers">
+<meta property="og:description" content="Free 3D-printable bolts, nuts, washers and standoffs. Pick a size, see it in 3D and download an STL or 3MF file. Runs in your browser, no install.">
+<meta property="og:image" content="https://apexfoundryworks.com/assets/boltforge-preview.jpg">
+<meta property="og:image:width" content="960">
+<meta property="og:image:height" content="540">
+<meta property="og:image:alt" content="BoltForge showing a 3D bolt with size and thread settings">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://apexfoundryworks.com/assets/boltforge-preview.jpg">
 <meta name="apple-mobile-web-app-title" content="BoltForge">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%232f6fed%22/%3E%3Cpath%20d%3D%22M32%2012l15%208.5v17L32%2046%2017%2037.5v-17z%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2229%22%20r%3D%226%22%20fill%3D%22%232f6fed%22/%3E%3C/svg%3E">
@@ -18,7 +31,9 @@
 html,body{height:100%;margin:0}
 body{font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
 header{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
-header h1{font-size:17px;margin:0 8px 0 0;letter-spacing:.2px}
+header h1{font-size:17px;margin:0 8px 0 0;letter-spacing:.2px;display:flex;flex-direction:column;line-height:1.15}
+header h1 .by{font-size:11px;font-weight:400;color:var(--mute);text-decoration:none;letter-spacing:0}
+header h1 .by:hover{color:var(--accent);text-decoration:underline}
 .tabs{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .tabs button{border:0;border-radius:0}
 button,select,input{font:inherit;color:inherit}
@@ -131,10 +146,10 @@ body{height:100vh;height:100dvh}
 </head>
 <body>
 <header>
-  <h1>BoltForge</h1>
-  <div class="tabs"><button id="modePart" class="on">Part</button><button id="modePlate">Plate</button></div>
+  <h1>BoltForge <a class="by" href="https://apexfoundryworks.com/" target="_blank" rel="noopener">by Apex Foundry Works</a></h1>
+  <div class="tabs" role="group" aria-label="Part or plate"><button id="modePart" class="on" aria-pressed="true">Part</button><button id="modePlate" aria-pressed="false">Plate</button></div>
   <button id="addPlate" title="Put this part on the plate (up to 10 parts)"><span class="long">Add to plate</span><span class="short">+ Plate</span></button>
-  <span id="toast"></span>
+  <span id="toast" role="status" aria-live="polite"></span>
   <span class="grow"></span>
   <button id="viewToggle" class="mobileonly" aria-pressed="true">3D view: On</button>
   <details class="more" id="more"><summary aria-label="More options">More</summary><div class="morebody">
@@ -151,10 +166,10 @@ body{height:100vh;height:100dvh}
 <main>
   <div id="controls"></div>
   <div class="stage">
-    <canvas id="gl"></canvas>
+    <canvas id="gl" role="img" aria-label="3D preview of the part. Drag to turn it, scroll or pinch to zoom."></canvas>
     <div id="nogl" hidden>3D preview is not available in this browser. Open this file in Safari, Chrome or Firefox (not a file preview). Exporting still works.</div>
     <div class="viewbtns"><label id="orientWrap"><input type="checkbox" id="orient"> Print pose</label><button id="topView">Top</button><button id="resetView">Reset view</button></div>
-    <div class="hud" id="hud"><div id="status"></div><div id="sbSum"></div><div id="sbRows"></div><div id="warn"></div><div id="ver"></div></div>
+    <div class="hud" id="hud"><div id="status"></div><div id="sbSum"></div><div id="sbRows"></div><div id="warn" aria-live="polite"></div><div id="ver"></div></div>
   </div>
 </main>
 <section id="tipCard" role="status" hidden></section>

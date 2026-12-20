@@ -17,3 +17,4 @@ console.log(n,'cases',bad,'bad');
 for(const pr of Object.values(BF.PROFILE)) for(const sz of ['M4','M8','M20']){const c=BF.defaultConfig();BF.applyStandard(c,M(sz),false);c.profile=pr;const b=BF.generate(c);chk('prof bolt '+pr+sz,b);c.kind='Nut';chk('prof nut '+pr+sz,BF.generate(c));}
 const st=BF.setItems(BF.defaultConfig());for(const i of st)chk('set '+i.label,BF.generate(i.config));
 console.log('after',n,bad);
+if(bad)process.exitCode=1;
