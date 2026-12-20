@@ -120,6 +120,8 @@
   document.addEventListener('pointercancel', release);
   // Keep the page still while an icon is dragged (iOS Safari)
   document.addEventListener('touchmove', function (e) { if (drag) e.preventDefault(); }, { passive: false });
+  // a mouse drag on a link would otherwise start the browser's own link drag
+  folder.addEventListener('dragstart', function (e) { e.preventDefault(); });
   folder.addEventListener('contextmenu', function (e) { if (closest(e.target, '.af-app')) e.preventDefault(); });
 
   grid.addEventListener('click', function (e) {

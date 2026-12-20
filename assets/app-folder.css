@@ -124,6 +124,7 @@ html.app-view body > footer { display: none; }
   color: var(--af-label);
   text-decoration: none;
   -webkit-touch-callout: none;
+  -webkit-user-drag: none;
   touch-action: manipulation;
   outline: none;
 }
