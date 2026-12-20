@@ -85,7 +85,7 @@ The **Call helper** needs **Dead tiles**: turning the call helper on also turns 
 
 **Personal settings:** **Bigger tiles** and **Ask for the password** (admin only) stay as you set them when you tap Simple or Everything, and they aren't part of the card's starting settings.
 
-- **Ask for the password** (on at first, shown after the admin signs in): turn it off to stay signed in on this phone. The app may ask one more time, and it asks again if the card password changes. The card file itself stays locked, and the admin password is separate.
+- **Ask for the password** (off at first, shown after the admin signs in): while it's off, a phone asks for the card password once and then stays signed in, and asks again only if the card password changes. Turn it on to ask every time the browser is closed. The card file itself stays locked, and the admin password is separate.
 
 **Starting settings:** the card can include starting settings chosen by the admin. A player who hasn't changed anything follows them, and changing a personal setting alone doesn't count as a change. Once a player changes a setting, their own choices stay; **Use the card's starting settings** goes back. Without starting settings in the card, everything is on.
 

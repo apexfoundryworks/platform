@@ -215,7 +215,7 @@ sequenceDiagram
 
 `unlockJson(j, pw)` derives an AES-256 key from the password with PBKDF2-SHA256 (salt and iteration count from the file) and decrypts `data` with AES-GCM. A wrong password fails the GCM check, and the app shows "wrong password". The decrypted text is kept in `sessionStorage` (`mj.card`) for the session, so the password is asked once per session, not on every reload.
 
-With **Ask for the password** off, the app also saves the password as a non-extractable PBKDF2 `CryptoKey` in IndexedDB (database `mjfinder`, store `keys`). `askUnlock` tries it first and only shows the password box if it fails, so it keeps working after the card is republished, until the password changes. The card file stays encrypted. Turning the setting back on deletes the key.
+With **Ask for the password** off (the default since v2.22; stored as `mj.ask`), the app also saves the password as a non-extractable PBKDF2 `CryptoKey` in IndexedDB (database `mjfinder`, store `keys`). `askUnlock` tries it first and only shows the password box if it fails, so it keeps working after the card is republished, until the password changes. The card file stays encrypted. Turning the setting back on deletes the key.
 
 ---
 

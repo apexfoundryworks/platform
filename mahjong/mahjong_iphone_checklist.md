@@ -33,7 +33,7 @@ The sound only plays where the Guru shows: on the lock screen. To see it, swipe 
 
 - [X] Tap the **gear** once. Settings opens after a moment, with tabs **Display, Charleston, During play, Extras**.
 - [X] Tap **Simple**, close Settings: the Dead tiles / Their jokers switch and the pass box are gone. Turn **Everything** back on.
-- [ ] In Settings tap **Admin** at the bottom and type the admin password. Settings opens again with the admin section. Turn off **Ask for the password**. Swipe the app away and open it twice. The second time it doesn't ask.
+- [ ] In Settings tap **Admin** at the bottom and type the admin password. Settings opens again with the admin section. **Ask for the password** is off at first. Swipe the app away and open it: it doesn't ask. Turn it on, swipe away and open: it asks.
 
 ## 6. Share hand
 

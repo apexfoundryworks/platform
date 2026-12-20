@@ -653,7 +653,7 @@ await test('starting settings in the card file reach a new player', async () => 
   await ctx.close();
 });
 
-await test('Ask for the password: off stays signed in, even after a card update; on asks again', async () => {
+await test('Ask for the password: off by default and stays signed in, even after a card update; on asks again', async () => {
   const { webcrypto: c } = await import('node:crypto'); const b = x => Buffer.from(x).toString('base64');
   const lock = async pw => { const salt = c.getRandomValues(new Uint8Array(16)), iv = c.getRandomValues(new Uint8Array(12));
     const base = await c.subtle.importKey('raw', Buffer.from(pw), 'PBKDF2', false, ['deriveKey']);
@@ -669,16 +669,20 @@ await test('Ask for the password: off stays signed in, even after a card update;
   const unlock = async (p, pw) => { await p.fill('#lpw', pw); await p.press('#lpw', 'Enter'); await loaded(p); };
   const flip = async p => { await p.click('#setbtn'); if (await p.isVisible('#admsign')) { await p.click('#admsign'); await p.fill('#lpw', 'admin123'); if (await p.isVisible('#lpw2')) await p.fill('#lpw2', 'admin123'); await p.press('#lpw', 'Enter'); await p.waitForSelector('#setdlg:not([hidden])'); }
     await p.click('.sw:has(#setlogin)'); await p.click('#setclose'); };
-  let p = await open(); ok(await p.isVisible('#lock'), 'a locked card did not ask'); await unlock(p, 'test-pass-1'); await p.close();
-  p = await open(); ok(await p.isVisible('#lock'), 'on: a new session did not ask'); await unlock(p, 'test-pass-1');
-  await flip(p); await p.waitForTimeout(300); await p.close();
-  p = await open(); ok(!(await p.isVisible('#lock')), 'off: still asked'); await loaded(p); await p.close();
+  // off by default: asks once, then stays signed in
+  let p = await open(); ok(await p.isVisible('#lock'), 'a locked card did not ask the first time'); await unlock(p, 'test-pass-1'); await p.close();
+  p = await open(); ok(!(await p.isVisible('#lock')), 'default (off): asked again'); await loaded(p); await p.close();
   body = await lock('test-pass-1');
   p = await open(); ok(!(await p.isVisible('#lock')), 'off: asked after a card update with the same password'); await loaded(p); await p.close();
   body = await lock('test-pass-2');
   p = await open(); ok(await p.isVisible('#lock'), 'a changed password did not ask'); await unlock(p, 'test-pass-2'); await p.close();
+  // turned on: asks in every new session
   p = await open(); await loaded(p); await flip(p); await p.waitForTimeout(300); await p.close();
-  p = await open(); ok(await p.isVisible('#lock'), 'turned back on: did not ask');
+  p = await open(); ok(await p.isVisible('#lock'), 'turned on: did not ask'); await unlock(p, 'test-pass-2'); await p.close();
+  p = await open(); ok(await p.isVisible('#lock'), 'on: a new session did not ask'); await unlock(p, 'test-pass-2');
+  // turned off again: stays signed in
+  await flip(p); await p.waitForTimeout(300); await p.close();
+  p = await open(); ok(!(await p.isVisible('#lock')), 'turned back off: still asked'); await loaded(p);
   await ctx.close();
 });
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-build" content="20261220-1830">
+<meta name="app-build" content="20261220-1915">
 <meta name="theme-color" content="#0f5a3c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -589,7 +589,7 @@ body.f-no-dead.f-no-jx .mode{display:none!important}
     <div class="cbar" id="admsignrow"><button type="button" id="admsign">Admin</button></div></div>
   <div class="admin-only"><p class="setnote">You're signed in as admin. These are only shown to the admin.</p>
     <div class="cbar"><button type="button" id="admtools" class="primary">Open the admin tools</button><button type="button" id="admout">Sign out of admin</button></div>
-    <label class="sw"><span><b>Ask for the password</b><small>Turn off to stay signed in on this phone. It may ask one more time, and again if the password changes. Other players' phones still ask</small></span><input type="checkbox" role="switch" id="setlogin"></label>
+    <label class="sw"><span><b>Ask for the password</b><small>Off at first: after the first unlock, phones stay signed in until the password changes. Turn on to ask every time the browser is closed</small></span><input type="checkbox" role="switch" id="setlogin"></label>
     <h3>Starting settings for players</h3>
     <p class="setnote">Players who haven't changed their own settings get these. They're saved in the card file, so they reach players when you publish the card.</p>
     <p class="setnote" id="setdef"></p>
@@ -1433,7 +1433,7 @@ const FEATS=[['Display',[['big','Bigger tiles and text','5 tiles per row in the 
     ['dead','Dead tiles','Mark discards and exposures; hands that can\'t be made are marked Dead'],['call','Call helper','Says whether to call the last discard (needs Dead tiles)'],['jx','Their jokers and joker swap','Tells you when you can swap a tile for a joker on another rack']]],
   ['Extras',[['share','Share hand','A button that sends a link to your rack'],['log','Game log','Save your wins and see the hands you make most'],['deal','Deal a practice hand','A button that deals 14 random tiles'],['guru','Mahjong Guru sound','Double-tap the Guru on the lock screen']]]];
 /* personal settings: kept on this phone only, never part of Simple, Everything or the card's starting settings. [storage key, value when on, value when off, on by default] */
-const LOCAL={big:['mj.big','1','0',false],login:['mj.login','1','0',true]};
+const LOCAL={big:['mj.big','1','0',false],login:['mj.ask','1','0',false]};  // Ask for the password: off by default (v2.22). New key, so phones that saved the old on value get the new default
 const getLocal=k=>{const[key,on,,def]=LOCAL[k],v=store.get(key);return v===null?def:v===on};
 const locals=o=>Object.fromEntries(Object.keys(LOCAL).map(k=>[k,o[k]]));
 const FKEYS=FEATS.flatMap(g=>g[1].map(f=>f[0])),ALL=Object.fromEntries(FKEYS.map(k=>[k,LOCAL[k]?LOCAL[k][3]:true]));
@@ -1880,7 +1880,7 @@ if(store.get('mj.game')==='1'&&hand.length&&!PR.on&&!GM.on)setView('game');else 
 </script>
 <div id="updbar" class="updbar" role="status" hidden><span>A new version is ready.</span><button type="button" id="updbtn">Update</button></div>
 <script>{/* App version: bump with each release and add a line to VERSIONS.md. */
-const APP_VERSION='2.21';const bs=(document.querySelector('meta[name=app-build]')||{}).content||'';
+const APP_VERSION='2.22';const bs=(document.querySelector('meta[name=app-build]')||{}).content||'';
 window.setVer=()=>{const v=document.getElementById('setver');if(!v)return;const y=window.mjCardYear||'';v.textContent='Mahjong Hand Finder v'+APP_VERSION+(y?' · '+y+' card':'')+(bs?' · build '+bs:'')};setVer();window.APP_VERSION=APP_VERSION}</script>
 <script>{/* Update check: Home Screen apps keep the old page; this fetches the page fresh and reloads when the build stamp changes. */
 const cur=(document.querySelector('meta[name=app-build]')||{}).content||'';let busy=false,nb='';
