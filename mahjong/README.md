@@ -105,6 +105,7 @@ Open the app link in Safari, tap **Share → Add to Home Screen**. It appears as
 | `flyer.pdf`, `qr.png` | Printable flyer and its QR code (both open apexfoundryworks.com/mahjong); linked from the home page |
 | `flyer-source/` | Source for the flyer and QR code, and how to rebuild them |
 | `mahjong_icon.png`, `mahjong_guru_*`, `mahjong_guru_voice.mp3` | Icon, Mahjong Guru pictures and sound |
+| `manifest.webmanifest`, `icons/` | Makes the app installable, with 192 px and maskable 512 px icons. The 📲 Add to Home Screen button comes from `/assets/install.js` |
 | `tests/` | Automatic checks (see below) |
 | `mahjong.md`, `mahjong_updating_hands.md`, `mahjong_iphone_checklist.md` | Guides |
 | `ARCHITECTURE.md` | Technical architecture: data formats, reading and writing the card, ranking engine, offline, tests |
