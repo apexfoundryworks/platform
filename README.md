@@ -56,3 +56,7 @@ GitHub is the source of truth. The Mac folders are copies, so pull before you st
 4. Tag releases per app, for example `mahjong-v2.6.0`.
 
 This repo is public. Never commit an unlocked card file or card photos.
+
+## License
+
+Copyright (c) 2026 Apex Foundry Works. All rights reserved. The code is public so the site can be hosted, but it is not open source. See [LICENSE](LICENSE).
