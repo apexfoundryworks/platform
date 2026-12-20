@@ -375,6 +375,7 @@ A hand's result is its best variant: not dead first, then fewest missing plus th
 - **Joker swap**: any tile on the rack that matches a joker marked on another rack.
 - **Game** (`GM`, `gRender`, `gAdvice`): a second layout over the same `hand`, `dead` and Undo. `gPhase` works out what a tap means from the number of tiles: under 13 `setup`, 13 `they` or `drew`, 14 `throw`. Ranking is `rankNow`, calls are `callCheck` (both shared with Play), and the suggested throw is the first pick of `charleston`.
 - **Full Charleston** (`PR.full`, `pPass`): one shuffle deals four racks; `PR.opp` is the racks to the right, across and left. On each pass all four pass at once, the other three by `charleston` on their own ranking, so one pass ranks the card four times. `PR.at` is the step: passes 0 to 5, `ask`, `court` (courtesy) or `done`. For the courtesy pass, `pGo` sets `PR.offer` to how many tiles the player across can give up without setting back their own #1 hand. `PR.passes` keeps each pass already judged, and nothing is shown until Compare.
+- **Exposed groups** (`exp`, `expCtx`, `expFit`, `xVars`, `xScore`): each group is a list of tiles (jokers as `J`) that stays in `hand`. `expFit` finds, for a variant, a separate group of 3+ of the same size and tile for each exposed group; variants without one are skipped, and so are concealed hands, so a hand with none left drops out of the ranking. `xScore` scores the concealed tiles against the groups still to fill and puts the exposed groups back as filled. `charleston`, `minMiss` and `natUse` take the same context, so a pass or throw never uses an exposed tile. The probability worker gets the allowed variants per hand (`ok`). **I called it** locks the group `callCheck` found; **Expose** (`XS`) locks or unlocks one by hand.
 - **Practice** (`PR`, `pJudgeHand`, `pJudgePass`): the same ranking (`bestVar`, `byRank`) and the same `charleston` picks, run on a separate 13-tile rack. A pass that differs still counts when it costs the top 5 hands no more than the app's tile. The real rack's state is never touched. After Compare, `pbUpdate` works out the percents for the 13 tiles dealt, and `pChance` writes the line comparing them; nothing is worked out before that. The percents don't affect the score or streak.
 
 ### 8.4 Hand probability
@@ -400,7 +401,7 @@ Measured with a made-up 73-hand card and the CPU slowed 6× (standing in for an 
 
 | Key | Holds |
 |---|---|
-| `mj.hand`, `mj.dead`, `mj.jx`, `mj.lastdisc`, `mj.pin` | Current rack, dead tiles, jokers on other racks, last discard, pinned hand |
+| `mj.hand`, `mj.dead`, `mj.jx`, `mj.lastdisc`, `mj.pin`, `mj.exp` | Current rack, dead tiles, jokers on other racks, last discard, pinned hand, exposed groups |
 | `mj.locked` | Saved locked card (encrypted) |
 | `mj.card`, `mj.title`, `mj.dirty` | Plain card text, title, unpublished-edits flag |
 | `mj.filesig`, `mj.lastfile`, `mj.cardfile`, `mj.cardidx` | Which card file was loaded, which is chosen, saved card list |

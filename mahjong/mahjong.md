@@ -44,7 +44,8 @@ The **Game** tab is for use at the table. It fits your rack, a tile pad, one lin
 - A gold outline on the pad marks tiles your #1 hand still needs. Tap a hand to see it on the card.
 - **Hide C**, **Hide pairs** and **Pin** set in Play also apply here. Dead tiles are always counted in Game, even when that setting is off.
 - To mark jokers on other racks, use **Their jokers** in Play. Game then tells you when you can swap.
-- The app doesn't know which of your groups are exposed, so check that a suggested throw isn't one of them.
+- **Exposed groups** are locked on your rack, with a blue edge and a lock on the first tile. **I called it** locks the group you called for. To lock a group yourself, such as one you exposed before switching to Game, tap **Expose a group**, tap its tiles, then **Lock**. Tap a locked group there to unlock it. Locked tiles are never suggested as a throw, and a tap on one doesn't throw it.
+- Each hand shows where it is on the printed card, such as *Page 2, Consecutive Run*.
 - If the page reloads during a game, it opens in Game again.
 
 ## Practice
@@ -98,6 +99,8 @@ The **Call helper** needs **Dead tiles**: turning the call helper on also turns 
 - **Pin** – keeps your target hand at the top. **Unpin** lets the list re-rank. The pass suggestions favor the pinned hand.
 - **Hide C**, **Hide pairs** and **Match #1** are buttons in one row above the hands. Tap one to turn it on (green with a check) and again to turn it off.
 - **Hide C** – hides concealed (C) hands, for after you've exposed tiles.
+- **Card page labels** – each hand's title says where it is on the printed card, such as *Page 2, Consecutive Run*.
+- **Exposed groups** – **Expose** under the rack locks a group you've put face up: tap its 3 to 6 tiles (one kind of tile, jokers allowed), then **Lock**. **I called it** locks the called group by itself. While a group is locked, concealed hands and hands without a matching group are hidden (a note above the hands says how many), and the pass and discard suggestions never include its tiles. To unlock, tap **Expose**, then the group. Undo, Clear and New game work as usual.
 - **Hide pairs** – hides every hand with exactly two of a tile together as printed, such as FF, 11 or DD. 2026 doesn't count as a pair.
 - **Match #1** – lays out your rack in the top hand's groups as printed, like 222 · 5555 · DDDD. Faded tiles are the ones you still need (tapping them does nothing), jokers sit in the spots they fill, and tiles the hand doesn't use go below under **Not in this hand**. It follows along when the top hand changes, or stays on your pinned hand. Off, the rack goes Bams, Craks, Dots, Winds, Other.
 - **Card** menu – shown when there is more than one card (for example 2026 and 2027). Pick the one you're playing.
@@ -109,7 +112,7 @@ The **Call helper** needs **Dead tiles**: turning the call helper on also turns 
 - **Safe to pass or discard** – tiles none of your top 3 hands use.
 - The tiles in both lists are the same size as your rack tiles. **Tap the ones you're passing or discarding** (tap again to unmark), then tap **Confirm** to take them all off your rack at once. The suggestions don't change until you confirm. Undo puts them all back.
 - **Last discard** (call helper) – after you tap a discard in Dead tiles mode, a box says:
-  - **Call it** – it completes a group of 3 or more for one of your top exposed (X) hands. **I called it** moves the tile to your rack.
+  - **Call it** – it completes a group of 3 or more for one of your top exposed (X) hands. **I called it** moves the tile to your rack and locks the group as exposed.
   - **Call it for Mahjong!** – it finishes a hand.
   - **Don't call it** – with the reason: it's only needed for a pair or single, or the hand is concealed (C), so it can only be called for Mahjong.
   - With 14 tiles on your rack, it reminds you to take your own discard off first.
