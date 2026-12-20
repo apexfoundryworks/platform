@@ -22,8 +22,8 @@
 <meta name="apple-mobile-web-app-title" content="BoltForge">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%232f6fed%22/%3E%3Cpath%20d%3D%22M32%2012l15%208.5v17L32%2046%2017%2037.5v-17z%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2229%22%20r%3D%226%22%20fill%3D%22%232f6fed%22/%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%232f6fed%22/%3E%3Cpath%20d%3D%22M32%2012l15%208.5v17L32%2046%2017%2037.5v-17z%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2229%22%20r%3D%226%22%20fill%3D%22%232f6fed%22/%3E%3C/svg%3E">
-<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%20%22BoltForge%22%2C%20%22short_name%22%3A%20%22BoltForge%22%2C%20%22display%22%3A%20%22standalone%22%2C%20%22start_url%22%3A%20%22.%22%2C%20%22background_color%22%3A%20%22%23f4f5f8%22%2C%20%22theme_color%22%3A%20%22%232f6fed%22%2C%20%22icons%22%3A%20%5B%7B%22src%22%3A%20%22data%3Aimage/svg%2Bxml%2C%253Csvg%2520xmlns%253D%2522http%253A//www.w3.org/2000/svg%2522%2520viewBox%253D%25220%25200%252064%252064%2522%253E%253Crect%2520width%253D%252264%2522%2520height%253D%252264%2522%2520rx%253D%252214%2522%2520fill%253D%2522%25232f6fed%2522/%253E%253Cpath%2520d%253D%2522M32%252012l15%25208.5v17L32%252046%252017%252037.5v-17z%2522%2520fill%253D%2522%2523fff%2522/%253E%253Ccircle%2520cx%253D%252232%2522%2520cy%253D%252229%2522%2520r%253D%25226%2522%2520fill%253D%2522%25232f6fed%2522/%253E%253C/svg%253E%22%2C%20%22sizes%22%3A%20%22any%22%2C%20%22type%22%3A%20%22image/svg%2Bxml%22%7D%5D%7D">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <style>
 :root{--bg:#f4f5f8;--panel:#ffffff;--ink:#1d2330;--mute:#5d6577;--line:#d9dde6;--accent:#2f6fed;--accent-ink:#fff;--field:#f1f3f8;--stage:#e6e9f0}
 @media (prefers-color-scheme:dark){:root{--bg:#14171d;--panel:#1c2029;--ink:#e8ebf2;--mute:#9aa3b5;--line:#2b3140;--accent:#5b8cff;--accent-ink:#0d1220;--field:#252a36;--stage:#10131a}}
@@ -102,6 +102,8 @@ details.more summary::-webkit-details-marker{display:none}
 .exports{display:flex;gap:8px}
 .short{display:none}
 .mobileonly{display:none}
+header .a2hs-btn{background:var(--field);color:var(--accent);border-color:var(--line);border-radius:7px;font-size:14px;padding:6px 11px}
+header .a2hs-btn:hover{border-color:var(--accent)}
 input,select,textarea{font-size:16px}
 body{height:100vh;height:100dvh}
 @media (max-width:760px){
@@ -178,6 +180,9 @@ body{height:100vh;height:100dvh}
 </script>
 <script>
 /*UI*/
+</script>
+<script data-target=".morebody" data-name="BoltForge" data-icon="icons/icon-192.png">
+/*INSTALL*/
 </script>
 </body>
 </html>

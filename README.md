@@ -9,8 +9,9 @@ Source for https://apexfoundryworks.com: free game, golf and 3D printing apps. G
 | `about/` | About page |
 | `faq/` | FAQ page |
 | `contact/` | Contact form (Web3Forms, using the Apex Foundry Works key). The public email is hello@apexfoundryworks.com (About page and business card) |
-| `assets/` | Shared icon, `site.css`, homepage preview images, and `share.png` (the 1200 × 630 picture shown when a link to the site is shared) |
+| `assets/` | Shared icon, `site.css`, `install.js` (the 📲 Add to Home Screen button and its iPhone, iPad and Mac guide; BoltForge inlines it, so rebuild BoltForge after changing it), `icons/` (Home Screen icons), homepage preview images, and `share.png` (the 1200 × 630 picture shown when a link to the site is shared) |
 | `brand/` | Business card source and print files, see its README |
+| `manifest.webmanifest` | Makes the site installable (Home Screen app). BoltForge has its own in `boltforge/` |
 | `sitemap.xml`, `robots.txt` | For search engines. Add new pages to `sitemap.xml` |
 | `404.html` | Page-not-found page |
 | `mahjong/` | Mahjong Hand Finder, see its README |
