@@ -13,3 +13,4 @@ for(const sz of ['M3','M5','M8','M12','M20']){
 console.log(n,'cases',bad,'bad');
 const c=BF.defaultConfig();c.kind='Standoff';console.log(BF.suggestedFileName(c),BF.warnings(c));
 const e=BF.defaultConfig();e.head='Eye ring';BF.applyHeadDefaults(e,M('M8'));const m=BF.generate(e);const b=m.bounds();console.log('eye bbox',b.min,b.max, m.signedVolume());
+if(bad)process.exitCode=1;

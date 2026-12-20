@@ -1,0 +1,32 @@
+name: BoltForge tests
+on:
+  pull_request:
+    paths: ['boltforge/**', '.github/workflows/boltforge-tests.yml']
+  push:
+    branches: [main]
+    paths: ['boltforge/**', '.github/workflows/boltforge-tests.yml']
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: boltforge/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Shapes, sizes and print tips
+        run: |
+          node test.js
+          node test2.js
+          node test3.js
+      - name: Clearance test print (slow)
+        run: node test4.js
+      - name: The published pages match the source
+        run: |
+          python3 build.py
+          git diff --exit-code BoltForge.html || { echo "Run python3 build.py in boltforge/web and commit BoltForge.html"; exit 1; }
+          cmp BoltForge.html ../index.html || { echo "boltforge/index.html is out of date: copy boltforge/web/BoltForge.html over it"; exit 1; }
+          cmp BoltForge.html ../BoltForge.html || { echo "boltforge/BoltForge.html is out of date: copy boltforge/web/BoltForge.html over it"; exit 1; }

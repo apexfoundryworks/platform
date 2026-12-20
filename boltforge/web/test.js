@@ -28,3 +28,4 @@ const z=BF.threeMF(parts,'#C7CCD6'); require('fs').writeFileSync('/tmp/t.3mf',z)
 // preset
 const pj=BF.presetJSON({name:'x',config:BF.defaultConfig(),system:'Metric',sizeName:'M8',fine:false,partialThread:false,colorHex:'#112233',plate:[],plateSettings:BF.Plate.defaults()}); const pl=BF.loadPreset(pj); console.log('preset',pl.colorHex,pl.config.diameter);
 console.log(n,'cases',bad,'bad');
+if(bad)process.exitCode=1;
