@@ -12,6 +12,20 @@
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-title" content="Apex">
   <script src="/assets/install.js" data-target=".site-nav" data-name="Apex Foundry Works" data-icon="/assets/icons/icon-192.png" defer></script>
+  <link rel="stylesheet" href="/assets/app-folder.css">
+  <script>
+    // App view (iPhone-style folder) when opened from the Home Screen on iPhone or iPad.
+    // A saved choice from the "Switch to ..." links wins; ?view=app or ?view=site shows that view once.
+    (function () {
+      var ua = navigator.userAgent;
+      var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+      var home = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+      var asked = (location.search.match(/[?&]view=(app|site)/) || [])[1], saved;
+      try { saved = localStorage.getItem('apexView'); } catch (e) {}
+      if ((asked || saved || (home && ios ? 'app' : 'site')) === 'app') document.documentElement.classList.add('app-view');
+    })();
+  </script>
+  <script src="/assets/app-folder.js" defer></script>
   <meta name="theme-color" content="#0b1f3a">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Apex Foundry Works">
@@ -158,6 +172,33 @@
   </style>
 </head>
 <body>
+  <div id="app-folder" class="af">
+    <div class="af-wall" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <button class="af-done" type="button" hidden>Done</button>
+    <div class="af-stage">
+      <h2 class="af-title">Apex Foundry Works</h2>
+      <nav class="af-panel" aria-label="Apps">
+        <!-- One icon per app. data-version: change it with each release (see the app's VERSIONS.md) so the blue "new version" dot shows. -->
+        <ul class="af-grid">
+        <li><a class="af-app" href="/mahjong/" data-id="mahjong" data-version="2.21"><span class="af-icon"><img src="/mahjong/icons/icon-192.png" alt="" width="192" height="192"></span><span class="af-label"><span>Mahjong</span></span></a></li>
+        <li><a class="af-app" href="https://centerlinesports.app/zamboni-race/" data-id="zamboni"><span class="af-icon ice"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="50" width="56" height="6" rx="3" fill="#dceefb" stroke="#0b1f3a" stroke-width="2.5"/><path d="M8 44 V28 H26 V16 H44 L50 28 H56 V44 Z" fill="#f9f6ee" stroke="#0b1f3a" stroke-width="3" stroke-linejoin="round"/><path d="M30 19 H42 L46 27 H30 Z" fill="#9cc7f0" stroke="#0b1f3a" stroke-width="2"/><rect x="8" y="34" width="48" height="5" fill="#c8102e"/><text x="17" y="33" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#0b1f3a">7</text><circle cx="18" cy="46" r="5" fill="#0b1f3a"/><circle cx="46" cy="46" r="5" fill="#0b1f3a"/></svg></span><span class="af-label"><span>Zamboni Race</span></span></a></li>
+        <li><a class="af-app" href="/boltforge/" data-id="boltforge" data-version="4.13"><span class="af-icon"><img src="/boltforge/icons/icon-192.png" alt="" width="192" height="192"></span><span class="af-label"><span>BoltForge</span></span></a></li>
+        <li><a class="af-app af-later" href="/contact/?topic=Coming%20soon&amp;sport=Pinochle" data-id="pinochle" aria-label="Pinochle, coming soon"><span class="af-icon felt"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-14 24 33)"><rect x="12" y="16" width="24" height="34" rx="3.5" fill="#fff" stroke="#0b1f3a" stroke-width="2.5"/><text x="17" y="27" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#0b1f3a">Q</text><text x="24" y="42" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#0b1f3a">&#9824;</text></g><g transform="rotate(12 40 31)"><rect x="28" y="14" width="24" height="34" rx="3.5" fill="#fff" stroke="#0b1f3a" stroke-width="2.5"/><text x="33" y="25" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#c8102e">J</text><text x="40" y="40" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#c8102e">&#9830;</text></g></svg><span class="af-soon">Soon</span></span><span class="af-label"><span>Pinochle</span></span></a></li>
+        <li><a class="af-app af-later" href="/contact/?topic=Coming%20soon&amp;sport=Euchre" data-id="euchre" aria-label="Euchre, coming soon"><span class="af-icon felt"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-20 20 35)"><rect x="8" y="18" width="24" height="34" rx="3.5" fill="#fff" stroke="#0b1f3a" stroke-width="2.5"/><text x="13" y="29" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#0b1f3a">9</text><text x="20" y="44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#0b1f3a">&#9827;</text></g><g transform="rotate(0 32 30)"><rect x="20" y="13" width="24" height="34" rx="3.5" fill="#fff" stroke="#0b1f3a" stroke-width="2.5"/><text x="25" y="24" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#0b1f3a">A</text><text x="32" y="39" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#0b1f3a">&#9824;</text></g><g transform="rotate(18 44 33)"><rect x="32" y="16" width="24" height="34" rx="3.5" fill="#fff" stroke="#0b1f3a" stroke-width="2.5"/><text x="37" y="27" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#c8102e">J</text><text x="44" y="42" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#c8102e">&#9829;</text></g></svg><span class="af-soon">Soon</span></span><span class="af-label"><span>Euchre</span></span></a></li>
+        <li><a class="af-app af-later" href="/contact/?topic=Coming%20soon&amp;sport=FairwayWorks" data-id="fairwayworks" aria-label="FairwayWorks, coming soon"><span class="af-icon grass"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="46" width="52" height="10" rx="3" fill="#2e7d4f" stroke="#0b1f3a" stroke-width="2.5"/><path d="M26 30 H38 L34 35 V46 H30 V35 Z" fill="#c8102e" stroke="#0b1f3a" stroke-width="2" stroke-linejoin="round"/><circle cx="32" cy="20" r="10" fill="#fff" stroke="#0b1f3a" stroke-width="2.5"/><g fill="#9aa8b8"><circle cx="28" cy="17" r="1.3"/><circle cx="33" cy="15" r="1.3"/><circle cx="36" cy="20" r="1.3"/><circle cx="30" cy="22" r="1.3"/></g></svg><span class="af-soon">Soon</span></span><span class="af-label"><span>FairwayWorks</span></span></a></li>
+        <li><a class="af-app af-later" href="/contact/?topic=Coming%20soon&amp;sport=ShopForge" data-id="shopforge" aria-label="ShopForge, coming soon"><span class="af-icon wood"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 14 H22 V42 H50 V54 H10 Z" fill="#e8c9a0" stroke="#0b1f3a" stroke-width="2.5" stroke-linejoin="round"/><g stroke="#8a5a2b" stroke-width="1.6" stroke-linecap="round"><path d="M14 20 V48"/><path d="M18 24 V50"/><path d="M28 46 H46"/></g><g transform="rotate(-35 42 22)"><rect x="34" y="18" width="20" height="8" rx="2" fill="#c8102e" stroke="#0b1f3a" stroke-width="2"/><rect x="28" y="20" width="7" height="4" fill="#9aa8b8" stroke="#0b1f3a" stroke-width="1.5"/></g></svg><span class="af-soon">Soon</span></span><span class="af-label"><span>ShopForge</span></span></a></li>
+        </ul>
+      </nav>
+      <p class="af-hint" hidden>Drag to move. Tap Done to finish.</p>
+      <ul class="af-links" aria-label="More">
+        <li><a href="/blog/">Blog</a></li>
+        <li><a href="/about/">About</a></li>
+        <li><a href="/faq/">FAQ</a></li>
+        <li><a href="/contact/">Contact</a></li>
+      </ul>
+      <a class="af-switch" href="/?view=site" data-view="site">Switch to website view</a>
+    </div>
+  </div>
   <header>
     <a class="wordmark" href="/">APEX FOUNDRY WORKS</a>
     <nav class="site-nav" aria-label="Site">
@@ -216,7 +257,7 @@
       <a class="help-card dark" href="/contact/"><span class="eyebrow">Get in touch</span><strong>Send us a message</strong><span>Ask a question, report a problem, or suggest the next game.</span><em>Contact us →</em></a>
     </section>
   </main>
-  <footer>© <span id="year">2026</span> Apex Foundry Works · <a href="/mahjong/" style="color:inherit">Mahjong</a> · <a href="/boltforge/" style="color:inherit">BoltForge</a> · <a href="/blog/" style="color:inherit">Blog</a> · <a href="/about/" style="color:inherit">About</a> · <a href="/faq/" style="color:inherit">FAQ</a> · <a href="/contact/" style="color:inherit">Contact</a></footer>
+  <footer>© <span id="year">2026</span> Apex Foundry Works · <a href="/mahjong/" style="color:inherit">Mahjong</a> · <a href="/boltforge/" style="color:inherit">BoltForge</a> · <a href="/blog/" style="color:inherit">Blog</a> · <a href="/about/" style="color:inherit">About</a> · <a href="/faq/" style="color:inherit">FAQ</a> · <a href="/contact/" style="color:inherit">Contact</a> · <a href="/?view=app" data-view="app" style="color:inherit">Switch to app view</a></footer>
   <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
 </body>
 </html>

@@ -1,0 +1,245 @@
+/* App view: an iPhone-style Home Screen folder that holds every app.
+   Shown when the site is opened from the Home Screen on iPhone or iPad,
+   or when someone picks "Switch to app view". See assets/app-folder.js. */
+html:not(.app-view) #app-folder { display: none; }
+html.app-view, html.app-view body { height: 100%; overflow: hidden; }
+html.app-view body > header,
+html.app-view body > main,
+html.app-view body > footer { display: none; }
+
+.af {
+  --af-ink: #0b1f3a;
+  --af-label: #0b1f3a;
+  --af-title: #0b1f3a;
+  --af-panel: rgba(255, 255, 255, .42);
+  --af-panel-edge: rgba(255, 255, 255, .7);
+  --af-pill: rgba(255, 255, 255, .5);
+  --af-icon: 62px;
+  --af-dot: #0a84ff;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  color: var(--af-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (prefers-color-scheme: dark) {
+  .af {
+    --af-ink: #fff;
+    --af-label: #fff;
+    --af-title: #fff;
+    --af-panel: rgba(34, 40, 52, .42);
+    --af-panel-edge: rgba(255, 255, 255, .14);
+    --af-pill: rgba(255, 255, 255, .14);
+  }
+}
+
+/* Wallpaper: soft brand colours and faint "icons", blurred like a Home Screen behind an open folder */
+.af-wall {
+  position: absolute;
+  inset: -60px;
+  background:
+    radial-gradient(40% 35% at 18% 20%, rgba(79, 168, 216, .75), transparent 70%),
+    radial-gradient(38% 30% at 85% 30%, rgba(200, 16, 46, .45), transparent 70%),
+    radial-gradient(50% 40% at 70% 85%, rgba(79, 168, 216, .55), transparent 70%),
+    radial-gradient(45% 35% at 15% 90%, rgba(255, 196, 120, .45), transparent 70%),
+    linear-gradient(160deg, #e6f1fa, #cfe0ef 55%, #f4e7ea);
+  filter: blur(26px) saturate(1.2);
+  transform: scale(1.05);
+}
+.af-wall i {
+  position: absolute;
+  width: 15vmin;
+  height: 15vmin;
+  border-radius: 24%;
+  background: rgba(255, 255, 255, .7);
+}
+.af-wall i:nth-child(1) { top: 14%; left: 16%; background: #10603e; }
+.af-wall i:nth-child(2) { top: 14%; left: 42%; background: #f29a3a; }
+.af-wall i:nth-child(3) { top: 14%; left: 68%; background: #0b1f3a; }
+.af-wall i:nth-child(4) { top: 72%; left: 22%; background: #4fa8d8; }
+.af-wall i:nth-child(5) { top: 72%; left: 48%; background: #c8102e; }
+.af-wall i:nth-child(6) { top: 72%; left: 74%; background: #fff; }
+@media (prefers-color-scheme: dark) {
+  .af-wall {
+    background:
+      radial-gradient(40% 35% at 18% 20%, rgba(79, 168, 216, .55), transparent 70%),
+      radial-gradient(38% 30% at 85% 30%, rgba(200, 16, 46, .5), transparent 70%),
+      radial-gradient(50% 40% at 70% 85%, rgba(40, 90, 160, .6), transparent 70%),
+      linear-gradient(160deg, #0b1f3a, #071427 60%, #1d0d1a);
+  }
+  .af-wall i { opacity: .55; }
+}
+
+.af-stage {
+  position: relative;
+  height: 100%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: max(24px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+}
+.af-title {
+  margin: 0;
+  max-width: 100%;
+  color: var(--af-title);
+  font-size: clamp(1.5rem, 7.5vw, 2.1rem);
+  font-weight: 700;
+  letter-spacing: -.02em;
+  text-align: center;
+}
+
+/* The frosted glass folder */
+.af-panel {
+  width: min(100%, 340px);
+  padding: 22px 14px 10px;
+  border-radius: 38px;
+  background: var(--af-panel);
+  box-shadow: inset 0 0 0 .5px var(--af-panel-edge), 0 20px 50px rgba(0, 0, 0, .12);
+  -webkit-backdrop-filter: blur(40px) saturate(1.8);
+  backdrop-filter: blur(40px) saturate(1.8);
+}
+.af-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.af-grid li { min-width: 0; }
+.af-app {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 0 2px 12px;
+  color: var(--af-label);
+  text-decoration: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  outline: none;
+}
+.af-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--af-icon);
+  height: var(--af-icon);
+  overflow: hidden;
+  border-radius: 23%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .14);
+  /* the spring back when a finger lifts */
+  transition: transform .5s cubic-bezier(.28, 1.9, .5, 1), filter .2s ease;
+}
+.af-icon img, .af-icon svg { display: block; width: 100%; height: 100%; pointer-events: none; -webkit-user-drag: none; }
+.af-icon svg { width: 78%; height: 78%; }
+.af-icon.ice { background: linear-gradient(180deg, #ffffff, #dceefb); }
+.af-icon.felt { background: linear-gradient(180deg, #2a7a52, #155c3a); }
+.af-icon.grass { background: linear-gradient(180deg, #d9f0de, #a9d9b4); }
+.af-icon.wood { background: linear-gradient(180deg, #fbf1e2, #ecd3ae); }
+.af-app.pressed .af-icon { transform: scale(.86); filter: brightness(.82); transition: transform .12s ease-out, filter .12s ease-out; }
+.af-app:focus-visible .af-icon { box-shadow: 0 0 0 3px var(--af-dot); }
+.af-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  max-width: 100%;
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.af-label span { overflow: hidden; text-overflow: ellipsis; }
+/* New version: a blue dot before the name, like iOS shows after an app updates */
+.af-app.is-new .af-label::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--af-dot);
+}
+/* Coming soon: dimmed, with a small tag */
+.af-app.af-later .af-icon > svg { opacity: .55; }
+.af-soon {
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  transform: translateX(-50%);
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(11, 31, 58, .82);
+  color: #fff;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+/* Below the folder */
+.af-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.af-links a, .af-done {
+  display: inline-block;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--af-pill);
+  color: var(--af-ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+}
+.af-switch { color: var(--af-ink); font-size: 13px; opacity: .8; }
+.af-hint { margin: -6px 0 0; font-size: 12px; opacity: .65; text-align: center; }
+
+/* Edit mode: touch and hold an icon, then drag to move it */
+.af-done {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top));
+  right: 16px;
+  z-index: 2;
+  padding: 7px 16px;
+  font-weight: 700;
+}
+.af-done[hidden] { display: none; }
+.af.editing .af-stage { touch-action: none; }
+.af.editing .af-app .af-icon { animation: af-jiggle .28s ease-in-out infinite alternate; }
+.af.editing .af-grid li:nth-child(2n) .af-icon { animation-delay: -.14s; animation-direction: alternate-reverse; }
+.af.editing .af-app.dragging { z-index: 3; transition: none; }
+.af.editing .af-app.dragging .af-icon { animation: none; transform: scale(1.12); box-shadow: 0 10px 24px rgba(0, 0, 0, .25); }
+.af.editing .af-app.dragging .af-label { opacity: 0; }
+@keyframes af-jiggle { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
+
+/* iPhone Display Zoom (320 wide) and other small screens */
+@media (max-width: 340px) {
+  .af { --af-icon: 56px; }
+  .af-stage { gap: 14px; padding-left: 12px; padding-right: 12px; }
+  .af-panel { padding: 18px 8px 6px; border-radius: 32px; }
+  .af-label { font-size: 11px; }
+}
+/* iPad */
+@media (min-width: 700px) {
+  .af { --af-icon: 84px; }
+  .af-stage { gap: 24px; }
+  .af-title { font-size: 2.6rem; }
+  .af-panel { width: 480px; padding: 34px 24px 18px; border-radius: 48px; }
+  .af-grid { gap: 14px 10px; }
+  .af-label { font-size: 14px; }
+  .af-soon { font-size: 10px; bottom: 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .af-icon, .af-app.pressed .af-icon { transition: none; }
+  .af.editing .af-app .af-icon { animation: none; }
+}
