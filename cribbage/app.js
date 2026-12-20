@@ -51,6 +51,8 @@ function localLink(code, mine, h) {
   const ch = new BroadcastChannel('apex-cribbage-' + code);
   ch.onmessage = (e) => {
     if (e.data.from === mine) return;
+    if (e.data.t === 'ping' && mine === 'host') { ch.postMessage({ from: mine, t: 'welcome', probe: true }); return; }
+    if (e.data.t === 'welcome' && e.data.probe) return;
     if (e.data.t === 'knock' && mine === 'host') { ch.postMessage({ from: mine, t: 'welcome' }); h.onOpen(); return; }
     if (e.data.t === 'welcome' && mine === 'guest') { h.onOpen(); return; }
     h.onData(e.data);
@@ -61,7 +63,9 @@ function localLink(code, mine, h) {
 }
 
 async function hostLink(code, h) {
-  if (LOCAL) return localLink(code, 'host', h);
+  // Always listen on this browser too, so a second tab can join without network.
+  const local = localLink(code, 'host', h);
+  if (LOCAL) return local;
   const Peer = await loadPeer();
   let conn = null;
   const peer = new Peer(ID_PREFIX + code, { debug: 1 });
@@ -76,11 +80,22 @@ async function hostLink(code, h) {
   });
   peer.on('disconnected', () => setTimeout(() => !peer.destroyed && peer.reconnect(), 1500));
   peer.on('error', (e) => h.onError?.(e));
-  return { send: (m) => conn?.open && conn.send(m), peer };
+  return { send: (m) => { local.send(m); if (conn?.open) conn.send(m); }, peer };
+}
+
+// Is the game's host open in another tab of this browser?
+function localProbe(code) {
+  return new Promise((res) => {
+    const ch = new BroadcastChannel('apex-cribbage-' + code);
+    const done = (v) => { ch.close(); res(v); };
+    ch.onmessage = (e) => e.data.t === 'welcome' && done(true);
+    ch.postMessage({ from: 'probe', t: 'ping' });
+    setTimeout(() => done(false), 700);
+  });
 }
 
 async function guestLink(code, h) {
-  if (LOCAL) return localLink(code, 'guest', h);
+  if (LOCAL || (await localProbe(code))) return localLink(code, 'guest', h);
   const Peer = await loadPeer();
   const peer = new Peer({ debug: 1 });
   let conn = null;
