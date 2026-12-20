@@ -79,7 +79,7 @@ Open **Settings**, tap **Admin** at the bottom and type the admin password. The 
 
 - **Builder**: add or change hands by picking groups; move or rename sections.
 - **Hands**: the card as text, Save card, Copy as JSON, Lock with password.
-- **Publish**: publish the card to GitHub, locked with the card password, after a review of what changed.
+- **Publish**: publish the card to GitHub after a review of what changed, locked with the card password, or with **Publish without a password** so players see no password screen.
 - **Cards**: start a new card year and choose the players' default card.
 - **Backups**: restore any of the last 20 copies saved before each publish.
 - **Help**: how to write a hand by hand.

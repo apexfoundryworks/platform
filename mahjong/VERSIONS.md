@@ -1,6 +1,6 @@
 # Mahjong Hand Finder versions
 
-Current version: **2.22** (shown at the bottom of **Settings**, with the build stamp, for example *Mahjong Hand Finder v2.20 · 2026 card · build 20261220-0400*).
+Current version: **2.23** (shown at the bottom of **Settings**, with the build stamp, for example *Mahjong Hand Finder v2.20 · 2026 card · build 20261220-0400*).
 
 The version number changes for each release. The build stamp changes every time the page is published, and phones use it to offer the update.
 
@@ -33,6 +33,7 @@ The version number changes for each release. The build stamp changes every time 
 | 2.20 | Dec 20, 2026 | **Card page labels** on each hand, such as *Page 2, Consecutive Run*. **Exposed groups**: **I called it** locks the called group on your rack, and **Expose** locks or unlocks one by hand. Only hands you can still make are shown, and passes and throws never come from a locked group |
 | 2.21 | Dec 20, 2026 | **📲 Add to Home Screen** button under the title and on the password screen: a short guide with an arrow to the right Safari button on iPhone (iOS 26 and earlier), iPad and Mac, and one-tap install on Android. Hidden once installed. App manifest with 192 px and maskable 512 px icons |
 | 2.22 | Dec 20, 2026 | **Ask for the password** is off by default: after the first unlock, phones stay signed in until the card password changes. The admin can turn it on in Settings |
+| 2.23 | Dec 20, 2026 | Admin **Publish** tab: **Publish without a password** uploads the card unlocked, so players see no password screen. Publishing with a password again locks it |
 
 ## How to release a new version
 

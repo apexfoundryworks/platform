@@ -12,7 +12,7 @@ Open **Settings** (the gear, top right), tap **Admin** at the bottom and type th
 |---|---|
 | **Builder** | The Hand builder: pick a section, add or change hands, move or rename sections |
 | **Hands** | The card as text, Save card, Open JSON file, Copy as JSON, Lock with password |
-| **Publish** | GitHub token, card password, Publish to GitHub, Forget token |
+| **Publish** | GitHub token, Publish without a password, card password, Publish to GitHub, Forget token |
 | **Cards** | The list of cards, start a new card year, make a card the players' default |
 | **Backups** | Show backups and restore one |
 | **Help** | How to write a hand by hand |
@@ -106,6 +106,8 @@ Each time:
 4. The app saves the old file to `mahjong/backups/`, then uploads the new locked `mahjong_hands.json`. Only the newest 20 backups are kept.
 
 If the password doesn't match the file on GitHub, the app stops and asks you to type it again. Do that only if you mean to **change** the card password.
+
+**Publish without a password:** turn on **Publish without a password** above the password box, then tap **Publish to GitHub** and **Confirm publish**. The card is uploaded unlocked: players open it with no password screen, and anyone with the link can read the hands. To lock it again, turn the switch off, type a card password, type it again in the box that appears, and publish.
 
 **More than one card (for example 2026 and 2027):** on the **Cards** tab, type the card password, type the new year and tap **Start new card**. It starts as a copy of the hands open now, and the app switches to it so you can edit and publish it. Players keep the current card and can pick either one from the **Card** menu above their results. When the new card should be what everyone sees first, open it and tap **Make this the players' default card**. The list of cards is kept in `mahjong_cards.json`. Each card has its own backups.
 
