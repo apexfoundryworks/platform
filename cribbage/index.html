@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cribbage</title>
+<meta name="description" content="Two-phone cribbage. Pair two phones with a code, deal, peg and count together.">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../assets/favicon.svg">
+<style>
+:root{color-scheme:dark;--navy:#0b1f3a;--felt:#123358;--red:#e0344f;--blue:#4fa8d8;--ink:#fff;--muted:#a9bbd0;--gold:#ffd770;--wood:#b9793f;--wood2:#8d5527}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--navy);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+.app{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:max(8px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}
+.screen[hidden]{display:none!important}
+h1{margin:0;font-size:1.25rem;letter-spacing:-.01em}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 2px 8px}
+.top a{color:var(--muted);text-decoration:none;font-size:.9rem}
+.dot{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:.8rem}
+.dot::before{content:"";width:8px;height:8px;border-radius:50%;background:#5fd38a}
+.dot.off::before{background:var(--red)}
+.btn{display:block;width:100%;min-height:48px;padding:12px 16px;border-radius:12px;background:var(--red);color:#fff;font-weight:700;font-size:1.05rem}
+.btn.alt{background:#24436b}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:focus-visible,.card:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input{font:inherit;font-size:16px;width:100%;min-height:48px;padding:10px 14px;border-radius:12px;border:1px solid #33557f;background:#0f2948;color:#fff}
+label{display:block;font-size:.9rem;color:var(--muted);margin:0 0 6px}
+/* start + lobby */
+.start{display:grid;gap:18px;padding:8px 4px}
+.hero{display:flex;justify-content:center;gap:4px;padding:28px 0 6px}
+.hero .card{transform:rotate(var(--r));}
+.start p{margin:0;color:var(--muted)}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.code{font-size:3.4rem;font-weight:800;letter-spacing:.18em;text-align:center;margin:4px 0}
+.qr{display:block;margin:6px auto;width:180px;height:180px;background:#fff;border-radius:12px;padding:10px}
+.qr svg{width:100%;height:100%;display:block}
+.center{text-align:center}
+.small{font-size:.85rem;color:var(--muted)}
+/* board */
+.board{background:linear-gradient(180deg,var(--wood),var(--wood2));border-radius:12px;padding:6px 6px 4px;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.board svg{display:block;width:100%;height:auto}
+.peg{transition:transform .9s cubic-bezier(.4,1.4,.5,1)}
+.scores{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.score{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;background:#112b4c;border-left:5px solid var(--c)}
+.score b{font-size:1.5rem;margin-left:auto;font-variant-numeric:tabular-nums}
+.score .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.tag{font-size:.7rem;background:var(--gold);color:#3a2a00;border-radius:6px;padding:1px 6px;font-weight:700;flex:none}
+/* table */
+.table{position:relative;flex:1;display:grid;grid-template-rows:auto 1fr auto;gap:6px;background:radial-gradient(ellipse at center,#1a4a7c,var(--felt) 70%);border-radius:16px;padding:8px;min-height:210px}
+.opp{display:flex;justify-content:center;gap:0;min-height:54px}
+.opp .card{margin:0 -8px}
+.mid{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center}
+.deck{position:relative;width:52px}
+.deck .card{position:relative}
+.deck .starter{position:absolute;left:10px;top:10px;transform:rotate(8deg)}
+.pile{display:flex;align-items:center;flex-wrap:wrap;gap:4px 0;padding-left:12px;min-height:76px}
+.pile .card{margin-left:-12px}
+.pile.old{opacity:.45}
+.count{font-size:.95rem;color:var(--muted)}
+.count b{font-size:1.9rem;color:#fff;font-variant-numeric:tabular-nums;margin-left:4px}
+.msg{min-height:2.6em;font-size:.95rem;text-align:center;color:#dbe6f2;padding:0 4px}
+.crib{display:flex;align-items:center;gap:6px;font-size:.8rem;color:var(--muted)}
+.crib .card{margin-right:-30px}
+.show{display:flex;justify-content:center;flex-wrap:wrap;gap:4px}
+.show .plus{align-self:center;color:var(--muted);padding:0 2px}
+/* cards */
+.card{--w:46px;flex:none;position:relative;width:var(--w);height:calc(var(--w)*1.42);border-radius:7px;background:#fff;color:#111;box-shadow:0 1px 3px rgba(0,0,0,.35);display:grid;place-items:center;font-weight:700;font-size:1.15rem;line-height:1;padding:0;user-select:none;-webkit-user-select:none}
+.card.red{color:#c8102e}
+.card .r{position:absolute;left:4px;top:4px;font-size:.85rem}
+.card .s{font-size:1.4rem}
+.card.back{background:repeating-linear-gradient(45deg,#c8102e 0 4px,#a80d26 4px 8px);border:3px solid #fff}
+.card.sm{--w:38px;font-size:1rem}
+.card.sm .s{font-size:1.1rem}
+.card.p0{box-shadow:0 0 0 2px var(--red),0 1px 3px rgba(0,0,0,.35)}
+.card.p1{box-shadow:0 0 0 2px var(--blue),0 1px 3px rgba(0,0,0,.35)}
+.hand{display:flex;justify-content:center;gap:4px;padding:16px 0 6px;min-height:92px}
+.hand .card{transition:transform .15s}
+.hand .card.sel{transform:translateY(-14px);box-shadow:0 0 0 3px var(--gold),0 6px 10px rgba(0,0,0,.4)}
+.hand .card.dim{opacity:.45}
+.act{display:grid;gap:8px;min-height:56px}
+.prompt{text-align:center;font-weight:600}
+.enter{display:grid;grid-template-columns:56px 1fr 56px;gap:8px;align-items:center}
+.enter .num{font-size:2.2rem;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
+.enter button{min-height:52px;border-radius:12px;background:#24436b;font-size:1.6rem;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.chips button{min-width:44px;min-height:40px;border-radius:10px;background:#1a3a62;font-weight:600}
+.toast{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.8);background:var(--gold);color:#3a2a00;font-weight:800;padding:12px 18px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:.25s;text-align:center;z-index:9}
+.toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.banner{background:var(--red);color:#fff;text-align:center;padding:8px;border-radius:10px;margin-bottom:8px;font-size:.9rem}
+.note{font-size:.8rem;color:var(--muted);text-align:center}
+@media(prefers-reduced-motion:reduce){.peg,.hand .card,.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top"><h1>Cribbage</h1><span id="status"></span></div>
+
+  <section class="screen start" id="s-start">
+    <div class="hero" aria-hidden="true">
+      <div class="card" style="--r:-12deg"><span class="r">5</span><span class="s">♠</span></div>
+      <div class="card red" style="--r:-4deg"><span class="r">5</span><span class="s">♥</span></div>
+      <div class="card red" style="--r:4deg"><span class="r">5</span><span class="s">♦</span></div>
+      <div class="card" style="--r:12deg"><span class="r">J</span><span class="s">♣</span></div>
+    </div>
+    <p class="center">Two phones, one game. One phone starts, the other joins with the code.</p>
+    <div><label for="name">Your name</label><input id="name" maxlength="14" autocomplete="nickname" placeholder="Your name"></div>
+    <button class="btn" id="b-host">Start a game</button>
+    <div>
+      <label for="join-code">Have a code?</label>
+      <div class="row"><input id="join-code" inputmode="numeric" maxlength="4" placeholder="4-digit code"><button class="btn alt" id="b-join" style="flex:0 0 96px">Join</button></div>
+    </div>
+    <p class="small center" id="start-err"></p>
+  </section>
+
+  <section class="screen start" id="s-lobby" hidden>
+    <p class="center">On the other phone, scan this or enter the code.</p>
+    <div class="code" id="lobby-code">····</div>
+    <div class="qr" id="qr"></div>
+    <button class="btn alt" id="b-copy">Copy join link</button>
+    <p class="small center" id="lobby-msg">Waiting for the other phone…</p>
+  </section>
+
+  <section class="screen" id="s-game" hidden style="display:flex;flex-direction:column;flex:1">
+    <div id="banner"></div>
+    <div class="board"><svg id="board" viewBox="0 0 300 156" role="img" aria-label="Cribbage board"></svg></div>
+    <div class="scores" id="scores"></div>
+    <div class="table">
+      <div class="opp" id="opp"></div>
+      <div id="middle"></div>
+      <div class="msg" id="msg"></div>
+    </div>
+    <div class="hand" id="hand"></div>
+    <div class="act" id="act"></div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
