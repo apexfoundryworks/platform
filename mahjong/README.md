@@ -83,7 +83,7 @@ Open **Settings**, tap **Admin** at the bottom and type the admin password. The 
 - **Cards**: start a new card year and choose the players' default card.
 - **Backups**: restore any of the last 20 copies saved before each publish.
 - **Help**: how to write a hand by hand.
-- **Ask for the password** (in Settings): turn it off to stay signed in on this phone.
+- **Ask for the password** (in Settings): off at first, so phones stay signed in after the first unlock; turn it on to ask every time.
 - **Starting settings for players** (in Settings): choose what new players see, such as *Simple*.
 
 ## Install on iPhone / iPad
