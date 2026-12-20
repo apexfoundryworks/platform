@@ -8,6 +8,7 @@ Source for https://apexfoundryworks.com: free game, golf and 3D printing apps. G
 | `blog/` | Blog posts, one folder each, plus `feed.xml` (RSS). Add new posts to `blog/index.html` and `feed.xml` too |
 | `about/` | About page |
 | `faq/` | FAQ page |
+| `terms/` | Terms of Use, in plain English and in Kurt's own name. Every page footer links to it. If an app or the site ever shuts down, post a notice in the app and on the site a few weeks ahead reminding people to Export |
 | `contact/` | Contact form (Web3Forms, using the Apex Foundry Works key). The public email is hello@apexfoundryworks.com (About page and business card) |
 | `assets/` | Shared icon, `site.css`, `install.js` (the 📲 Add to Home Screen button and its iPhone, iPad and Mac guide; BoltForge inlines it, so rebuild BoltForge after changing it), `icons/` (Home Screen icons), homepage preview images, and `share.png` (the 1200 × 630 picture shown when a link to the site is shared) |
 | `brand/` | Business card source and print files, see its README |
